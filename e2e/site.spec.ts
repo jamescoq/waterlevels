@@ -102,6 +102,19 @@ test.describe("layout (site-availability spec)", () => {
     expect(overflow).toBe(0);
   });
 
+  test("the page ends at the footer, with no empty space to scroll into", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: /^(Všechny nádrže|Seznam)$/ }).click();
+    await expect(page.locator(".list .row").first()).toBeVisible();
+    const { footerBottom, pageHeight } = await page.evaluate(() => ({
+      footerBottom:
+        document.querySelector(".site-footer")!.getBoundingClientRect().bottom + scrollY,
+      pageHeight: document.documentElement.scrollHeight,
+    }));
+    // The page's own bottom padding is allowed; a list unrolled below the footer is not.
+    expect(pageHeight).toBeLessThanOrEqual(Math.ceil(footerBottom) + 80);
+  });
+
   test("phones show the map above the sheet, which opens on the list", async ({ page }) => {
     test.skip(!isPhone(page), "phone layout only");
     await page.goto("/");

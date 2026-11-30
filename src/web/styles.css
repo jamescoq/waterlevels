@@ -439,6 +439,9 @@ button {
   color: var(--text-muted);
 }
 .list-scroll {
+  /* Positioned so the rows' visually hidden text is laid out and clipped inside the
+     scroll box instead of stretching the page below the footer. */
+  position: relative;
   max-height: 620px;
   overflow-y: auto;
   display: flex;
@@ -463,6 +466,7 @@ button {
   color: var(--eyebrow);
 }
 .row {
+  position: relative;
   display: grid;
   grid-template-columns: 12px minmax(0, 1fr) 56px 46px;
   gap: 10px;
