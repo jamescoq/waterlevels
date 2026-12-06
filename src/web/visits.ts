@@ -6,14 +6,13 @@
  * host, only when a GoatCounter site is configured at build time (VITE_GOATCOUNTER_HOST, e.g.
  * "stavvody.goatcounter.com"), and never throws.
  */
-import { STATION_PARAM } from "./data.ts";
-
 export const PRODUCTION_HOST = "stavvody.cz";
 
 export interface VisitEnvironment {
   counterHost: string | undefined;
   hostname: string;
-  search: string;
+  /** location.pathname, after an old ?stanice= link has been turned into the station's path. */
+  pathname: string;
   referrer: string;
   title: string;
   screen: { width: number; height: number; ratio: number };
@@ -24,11 +23,9 @@ export interface VisitEnvironment {
 /** The count URL for this page load, or null when nothing should be counted. */
 export function visitUrl(env: Omit<VisitEnvironment, "send">): string | null {
   if (!env.counterHost || env.hostname !== PRODUCTION_HOST) return null;
-  // One visit per page load; a visit through a shared link records its station.
-  const station = new URLSearchParams(env.search).get(STATION_PARAM);
-  const path = station ? `/?${STATION_PARAM}=${encodeURIComponent(station)}` : "/";
+  // One visit per page load, to the page's path: "/" or a station page "/nadrz/orlik/".
   const params = new URLSearchParams({
-    p: path,
+    p: env.pathname,
     t: env.title,
     r: env.referrer,
     s: `${env.screen.width},${env.screen.height},${env.screen.ratio}`,
@@ -57,7 +54,7 @@ export function countThisVisit(): void {
     countVisit({
       counterHost: import.meta.env.VITE_GOATCOUNTER_HOST as string | undefined,
       hostname: location.hostname,
-      search: location.search,
+      pathname: location.pathname,
       referrer: document.referrer,
       title: document.title,
       screen: { width: screen.width, height: screen.height, ratio: devicePixelRatio || 1 },

@@ -1,0 +1,15 @@
+# Stav nádrží
+
+> Neoficiální denně aktualizovaná mapa naplnění českých přehrad a vodních nádrží (stavvody.cz). Data přebírá jednou denně z veřejných webů státních podniků Povodí Vltavy, Labe, Ohře, Moravy a Odry; nejde o službu Povodí ani státu.
+
+Naplnění je procento zásobního prostoru nádrže, tedy vody pro odběry a nadlepšování průtoků. Každá hodnota má u sebe čas měření; měření starší než 36 hodin se zobrazuje jako „Bez dat“. Pro rozhodování se řiďte daty Povodí.
+
+## Data
+
+- [Dnešní stav všech nádrží (Markdown)](https://stavvody.cz/stav.md): souhrn a tabulka po Povodích s naplněním, hladinou, změnou od včerejška a časem měření
+- [Data pro mapu (JSON)](https://stavvody.cz/data/latest.json): stejná data strojově, včetně objemů, přítoků a odtoků
+- [Stránky jednotlivých nádrží](https://stavvody.cz/sitemap.xml): každá nádrž má stránku /nadrz/{název}/
+
+## Jak data vznikají
+
+- [Metodika](https://stavvody.cz/metodika/): zdroje, význam stavů a barev, výpočet souhrnných čísel, licence mapových podkladů

@@ -6,7 +6,7 @@ const env = (over: Partial<VisitEnvironment> = {}): VisitEnvironment & { sent: s
   return {
     counterHost: "stavvody.goatcounter.com",
     hostname: "stavvody.cz",
-    search: "",
+    pathname: "/",
     referrer: "https://www.google.com/",
     title: "Stav nádrží – mapa ČR",
     screen: { width: 1440, height: 900, ratio: 2 },
@@ -32,10 +32,10 @@ describe("visit counting (visit-statistics spec)", () => {
     });
   });
 
-  it("records the station of a shared link (spec: Arriving through a shared link)", () => {
-    const e = env({ search: "?stanice=pod-slezska-harta" });
+  it("records a station page by its path (spec: Arriving on a station page)", () => {
+    const e = env({ pathname: "/nadrz/slezska-harta/" });
     countVisit(e);
-    expect(params(e.sent[0]!).p).toBe("/?stanice=pod-slezska-harta");
+    expect(params(e.sent[0]!).p).toBe("/nadrz/slezska-harta/");
   });
 
   it("sends nothing in local development or from another host (spec: Production only)", () => {

@@ -1,0 +1,6 @@
+# Stav nádrží (stavvody.cz): every page may be crawled and indexed, by search engines and AI
+# assistants alike. The data comes from the public portals of the Povodí state enterprises.
+User-agent: *
+Allow: /
+
+Sitemap: https://stavvody.cz/sitemap.xml

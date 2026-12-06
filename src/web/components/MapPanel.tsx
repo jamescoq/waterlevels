@@ -34,6 +34,8 @@ const PHONE_FRAME_WIDTH = 358;
 export interface MapPanelProps {
   /** Phone layout: phone circle positions, no hover preview, fewer labels. */
   phone: boolean;
+  /** Size of the map frame (latest.json), for the placeholder shown until the shapes load. */
+  frame: { width: number; height: number };
   stations: ViewStation[];
   selectedId: string | null;
   hoveredId: string | null;
@@ -54,7 +56,12 @@ export function MapPanel(props: MapPanelProps) {
       {geometry ? (
         <MapView geometry={geometry} {...props} />
       ) : (
-        <div class="map" style={{ aspectRatio: "880 / 505" }} />
+        // Exactly the map's size: a larger map would replace the relief as the page's largest
+        // image (LCP) and move what is below it.
+        <div
+          class="map map-placeholder"
+          style={{ aspectRatio: `${props.frame.width} / ${props.frame.height}` }}
+        />
       )}
       <Legend />
       {/* OpenStreetMap and Copernicus ask for the credit where the map is seen; the full
@@ -90,7 +97,9 @@ function MapView({
   const placed = stations.filter((s) => s.desktop !== null && s.phone !== null);
 
   return (
-    <div class="map" style={{ aspectRatio: `${W} / ${H}` }}>
+    // The relief stays behind the drawn map too: the same picture at the same size, so the
+    // placeholder's paint remains the page's largest (LCP) instead of being replaced by it.
+    <div class="map map-placeholder" style={{ aspectRatio: `${W} / ${H}` }}>
       <svg class="layers" viewBox={`0 0 ${W} ${H}`} aria-hidden="true" focusable="false">
         <defs>
           <linearGradient id="landfill" x1="0" y1="0" x2="0" y2="1">

@@ -16,6 +16,8 @@ pnpm typecheck
 pnpm test
 ```
 
+`pnpm dev:data && pnpm build` builds the site from the saved test pages: Vite builds the app, then `scripts/site/prerender.ts` writes the home page, a page per reservoir (`/nadrz/{name}/`), `404.html`, `sitemap.xml` and `stav.md` with the data already in the HTML. `pnpm preview` serves the result like GitHub Pages; `pnpm e2e` runs the browser tests against it. `pnpm og:build` renders the share image `public/og.png` again after the map or the stations change.
+
 `pnpm probe` fetches robots.txt, the overview and the volumes page from each of the five portals (15 requests) and writes a report to `probe-out/`. Run it sparingly.
 
 ## Deployment

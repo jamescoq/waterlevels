@@ -10,10 +10,16 @@
     />
     <meta name="theme-color" content="#050B16" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- The map's relief is the largest image: fetch it with the stylesheet, not after it. -->
+    <link rel="preload" as="image" href="/map/hillshade-1760.webp" media="(min-width: 641px)" />
+    <link rel="preload" as="image" href="/map/hillshade-880.webp" media="(max-width: 640px)" />
   </head>
   <body>
     <div id="app"></div>
-    <noscript>Mapa nádrží potřebuje zapnutý JavaScript.</noscript>
+    <noscript
+      >Interaktivní mapa potřebuje zapnutý JavaScript; souhrn, seznam nádrží a odpovědi na stránce
+      fungují i bez něj.</noscript
+    >
     <script type="module" src="./main.tsx"></script>
   </body>
 </html>
