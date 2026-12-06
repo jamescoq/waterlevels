@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "preact/hooks";
-import { STATION_PARAM, loadLatest, pageNow } from "./data.ts";
+import { loadLatest, pageNow, resolveLocation, selectionUrl } from "./data.ts";
 import { formatDateTime } from "./format.ts";
 import { buildView } from "./model.ts";
 import { usePhone } from "./usePhone.ts";
+import { Faq } from "./components/Faq.tsx";
 import { Footer } from "./components/Footer.tsx";
 import { Header } from "./components/Header.tsx";
 import { Hero } from "./components/Hero.tsx";
@@ -14,30 +15,41 @@ import type { Latest } from "../shared/latest.ts";
 export function App({
   load = loadLatest,
   now = pageNow,
+  initial = null,
+  initialSelectedId = null,
 }: {
   load?: () => Promise<Latest>;
   now?: () => Date;
+  /** Data embedded in a prerendered page: the first render then matches its HTML. */
+  initial?: Latest | null;
+  /** Station of a station page, already resolved from the address. */
+  initialSelectedId?: string | null;
 }) {
-  const [latest, setLatest] = useState<Latest | null>(null);
+  const [latest, setLatest] = useState<Latest | null>(initial);
   const [error, setError] = useState(false);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(initialSelectedId);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [tab, setTab] = useState<Tab>("list");
+  const [tab, setTab] = useState<Tab>(initialSelectedId ? "detail" : "list");
 
   useEffect(() => {
+    if (initial) return;
     load().then(
       (data) => {
         setLatest(data);
-        const wanted = new URLSearchParams(location.search).get(STATION_PARAM);
         // An unknown id selects nothing and shows no error (station-detail spec).
-        if (wanted && data.stations.some((s) => s.id === wanted)) {
+        const wanted = resolveLocation(
+          data.stations.map((s) => s.id),
+          location,
+          (url) => history.replaceState(null, "", url),
+        );
+        if (wanted) {
           setSelectedId(wanted);
           setTab("detail");
         }
       },
       () => setError(true),
     );
-  }, [load]);
+  }, [load, initial]);
 
   const view = useMemo(() => (latest ? buildView(latest, now()) : null), [latest, now]);
   const phone = usePhone();
@@ -49,10 +61,9 @@ export function App({
     // A list row disappears when the card replaces the list; keep keyboard users in the card.
     if (from === "list")
       requestAnimationFrame(() => document.getElementById("card-title")?.focus());
-    // Replace, not push: the back button leaves the site instead of stepping through selections.
-    const url = new URL(location.href);
-    url.searchParams.set(STATION_PARAM, id);
-    history.replaceState(null, "", url);
+    // The address becomes the station's page. Replace, not push: the back button leaves the
+    // site instead of stepping through selections.
+    history.replaceState(null, "", selectionUrl(id, location));
   };
 
   return (
@@ -82,6 +93,7 @@ export function App({
           <div class="main">
             <MapPanel
               phone={phone}
+              frame={latest!.map.desktop}
               stations={view.stations}
               selectedId={selectedId}
               hoveredId={hoveredId}
@@ -99,6 +111,7 @@ export function App({
               onSelect={(id) => select(id, "list")}
             />
           </div>
+          {view.lastSuccessfulFetch !== null && <Faq view={view} />}
         </>
       )}
       <Footer />

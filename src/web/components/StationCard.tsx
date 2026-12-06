@@ -20,7 +20,7 @@ import {
   UpIcon,
 } from "../icons.tsx";
 import { noteFor, shownFill, statusLabel, statusVars, type ViewStation } from "../model.ts";
-import { STATION_PARAM } from "../data.ts";
+import { stationPath } from "../../shared/pages.ts";
 
 const TREND = {
   up: { icon: <UpIcon />, color: "#3DB9F2" },
@@ -38,8 +38,7 @@ export function StationCard({ station: s }: { station: ViewStation }) {
   const values = noData && !s.isLastKnown ? null : s;
 
   const copyLink = async () => {
-    const url = new URL(location.origin);
-    url.searchParams.set(STATION_PARAM, s.id);
+    const url = new URL(stationPath(s.id), location.origin);
     try {
       await navigator.clipboard.writeText(url.href);
       setCopied(true);
@@ -60,7 +59,7 @@ export function StationCard({ station: s }: { station: ViewStation }) {
             {s.river} · {s.sourceName}
           </span>
         </div>
-        <span class="status-chip">
+        <span class={s.status === "no-data" ? "status-chip muted" : "status-chip"}>
           <span class="dot" aria-hidden="true" />
           {statusLabel(s.status)}
         </span>

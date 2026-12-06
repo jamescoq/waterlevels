@@ -27,6 +27,8 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+      # The build prerenders the pages from latest.json; CI builds from the fixture data.
+      - run: pnpm dev:data
       - run: pnpm build
 
   e2e:

@@ -20,10 +20,22 @@ const selectFromList = async (page: Page, name: RegExp) => {
   await page.locator(".row").filter({ hasText: name }).first().click();
 };
 
-test.describe("shared links (station-detail spec, tasks 8.7)", () => {
-  test("open with the station selected", async ({ page }) => {
+/** Title of the open station card. */
+const cardTitle = (page: Page) => page.locator("#card-title");
+
+test.describe("station pages and shared links (search-visibility spec, station-detail spec)", () => {
+  test("a station page opens with its card", async ({ page }) => {
+    await page.goto("/nadrz/slezska-harta/");
+    await expect(cardTitle(page)).toHaveText("VD Slezská Harta");
+    await expect(page).toHaveTitle(
+      "VD Slezská Harta – aktuální stav vody a naplnění | Stav nádrží",
+    );
+  });
+
+  test("an old shared link opens the station and becomes its page address", async ({ page }) => {
     await page.goto("/?stanice=pod-slezska-harta");
-    await expect(page.getByRole("heading", { level: 2 })).toHaveText("VD Slezská Harta");
+    await expect(cardTitle(page)).toHaveText("VD Slezská Harta");
+    expect(new URL(page.url()).pathname + new URL(page.url()).search).toBe("/nadrz/slezska-harta/");
   });
 
   test("ignore an unknown station without an error page", async ({ page }) => {
@@ -31,7 +43,24 @@ test.describe("shared links (station-detail spec, tasks 8.7)", () => {
     expect(response?.status()).toBe(200);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     // No station card is open.
-    await expect(page.locator("#card-title")).toHaveCount(0);
+    await expect(cardTitle(page)).toHaveCount(0);
+    expect(new URL(page.url()).search).toBe("");
+  });
+
+  test("an unknown station page gets the 404 page", async ({ page }) => {
+    const response = await page.goto("/nadrz/neexistuje/");
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Stránka nenalezena");
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
+    await page.getByRole("link", { name: "Zpět na mapu nádrží" }).click();
+    await expect(page).toHaveURL(/\/$/);
+  });
+
+  test("selecting a station puts its page in the address", async ({ page }) => {
+    await page.goto("/");
+    await selectFromList(page, /Slezská Harta/);
+    await expect(cardTitle(page)).toHaveText("VD Slezská Harta");
+    expect(new URL(page.url()).pathname).toBe("/nadrz/slezska-harta/");
   });
 
   test("the back button leaves the site instead of stepping through selections", async ({
@@ -41,9 +70,9 @@ test.describe("shared links (station-detail spec, tasks 8.7)", () => {
     await page.goto("/");
     for (const name of [/Slezská Harta/, /Lipno 1/, /Orlík/, /Vranov/, /Rozkoš/]) {
       await selectFromList(page, name);
-      await expect(page.getByRole("heading", { level: 2 })).toHaveText(name);
+      await expect(cardTitle(page)).toHaveText(name);
     }
-    expect(page.url()).toContain("stanice=pla-rozkos");
+    expect(new URL(page.url()).pathname).toBe("/nadrz/rozkos/");
     await page.goBack();
     expect(page.url()).toMatch(/^data:text\/html/);
   });
@@ -61,7 +90,7 @@ test.describe("keyboard use (site-accessibility spec, tasks 8.9)", () => {
       if (/\b(resbtn|row)\b/.test(focused)) break;
     }
     await page.keyboard.press("Enter");
-    await expect(page.getByRole("heading", { level: 2 })).toBeVisible();
+    await expect(cardTitle(page)).toBeVisible();
     await expect(page.locator(":focus-visible, :focus")).toHaveCount(1);
     // The card's links are reachable.
     const reached = new Set<string>();
@@ -84,9 +113,16 @@ test.describe("accessibility checks (tasks 8.9)", () => {
     expect(violations.map((v) => `${v.id}: ${v.nodes.length}× ${v.help}`)).toEqual([]);
   });
 
-  test("no violations with a station card open", async ({ page }) => {
-    await page.goto("/?stanice=pvl-orlik");
-    await expect(page.getByRole("heading", { level: 2 })).toBeVisible();
+  test("no violations on a station page without data", async ({ page }) => {
+    await page.goto("/nadrz/flaje/");
+    await expect(cardTitle(page)).toHaveText("VD Fláje");
+    const { violations } = await axe(page).analyze();
+    expect(violations.map((v) => `${v.id}: ${v.nodes.length}× ${v.help}`)).toEqual([]);
+  });
+
+  test("no violations on a station page", async ({ page }) => {
+    await page.goto("/nadrz/orlik/");
+    await expect(cardTitle(page)).toBeVisible();
     const { violations } = await axe(page).analyze();
     expect(violations.map((v) => `${v.id}: ${v.nodes.length}× ${v.help}`)).toEqual([]);
   });
@@ -94,8 +130,8 @@ test.describe("accessibility checks (tasks 8.9)", () => {
 
 test.describe("layout (site-availability spec)", () => {
   test("nothing overflows the screen width", async ({ page }) => {
-    await page.goto("/?stanice=pvl-orlik");
-    await expect(page.getByRole("heading", { level: 2 })).toBeVisible();
+    await page.goto("/nadrz/orlik/");
+    await expect(cardTitle(page)).toBeVisible();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
@@ -179,14 +215,23 @@ test.describe("visit counting (visit-statistics spec, tasks 8.11)", () => {
     page,
   }) => {
     const counted = await asProduction(page, "ok");
-    await page.goto("https://stavvody.cz/?stanice=pvl-orlik");
-    await expect(page.getByRole("heading", { level: 2 })).toHaveText("VD Orlík");
+    await page.goto("https://stavvody.cz/nadrz/orlik/");
+    await expect(cardTitle(page)).toHaveText("VD Orlík");
     await selectFromList(page, /Slezská Harta/);
     await page.clock.runFor(4000);
     await expect.poll(() => counted.length).toBe(1);
-    expect(new URL(counted[0]!).searchParams.get("p")).toBe("/?stanice=pvl-orlik");
+    expect(new URL(counted[0]!).searchParams.get("p")).toBe("/nadrz/orlik/");
     const cookies = await page.context().cookies();
     expect(cookies).toEqual([]);
+  });
+
+  test("an old shared link is counted as the station page", async ({ page }) => {
+    const counted = await asProduction(page, "ok");
+    await page.goto("https://stavvody.cz/?stanice=pvl-orlik");
+    await expect(cardTitle(page)).toHaveText("VD Orlík");
+    await page.clock.runFor(4000);
+    await expect.poll(() => counted.length).toBe(1);
+    expect(new URL(counted[0]!).searchParams.get("p")).toBe("/nadrz/orlik/");
   });
 
   test("the site works with the counter blocked", async ({ page }) => {
@@ -196,8 +241,61 @@ test.describe("visit counting (visit-statistics spec, tasks 8.11)", () => {
     await page.goto("https://stavvody.cz/");
     await page.clock.runFor(4000);
     await selectFromList(page, /Slezská Harta/);
-    await expect(page.getByRole("heading", { level: 2 })).toHaveText("VD Slezská Harta");
+    await expect(cardTitle(page)).toHaveText("VD Slezská Harta");
     expect(errors).toEqual([]);
+  });
+});
+
+test.describe("prerendered pages (search-visibility spec, Readable without JavaScript)", () => {
+  test("the built HTML already has the headline, every station and the answers", async ({
+    request,
+  }) => {
+    const html = await (await request.get("/")).text();
+    const text = html.replace(/<[^>]+>/g, "").replace(/\s+/g, " ");
+    expect(text).toContain("V 41 z 117 nádrží je zásoba vody nad 70 %");
+    expect(html).toContain("VD Slezská Harta");
+    expect(html).toContain("Časté otázky");
+    expect(html).toContain('<link rel="canonical" href="https://stavvody.cz/" />');
+    expect(html).toContain('"@type":"Dataset"');
+  });
+
+  test("a page reads without JavaScript", async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto("/nadrz/orlik/");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("nádrží");
+    await expect(cardTitle(page)).toHaveText("VD Orlík");
+    await expect(page.getByRole("heading", { name: "Časté otázky" })).toBeVisible();
+    await context.close();
+  });
+
+  test("the loading skeleton never appears and the content stays", async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { skeletonSeen: boolean };
+      w.skeletonSeen = false;
+      new MutationObserver(() => {
+        if (document.querySelector(".skeleton")) w.skeletonSeen = true;
+      }).observe(document, { childList: true, subtree: true });
+    });
+    await page.goto("/");
+    const before = await page.locator("h1").textContent();
+    await expect(page.locator(".resbtn").first()).toBeVisible();
+    expect(
+      await page.evaluate(() => (window as unknown as { skeletonSeen: boolean }).skeletonSeen),
+    ).toBe(false);
+    expect(await page.locator("h1").textContent()).toBe(before);
+  });
+
+  test("robots.txt, sitemap.xml, llms.txt and stav.md are served", async ({ request }) => {
+    expect(await (await request.get("/robots.txt")).text()).toContain(
+      "Sitemap: https://stavvody.cz/sitemap.xml",
+    );
+    const sitemap = await (await request.get("/sitemap.xml")).text();
+    expect(sitemap.match(/<loc>/g)).toHaveLength(119);
+    expect(sitemap).toContain("<loc>https://stavvody.cz/nadrz/orlik/</loc>");
+    expect(await (await request.get("/llms.txt")).text()).toMatch(/^# Stav nádrží/);
+    expect(await (await request.get("/stav.md")).text()).toContain("[VD Orlík]");
+    expect((await request.get("/og.png")).headers()["content-type"]).toBe("image/png");
   });
 });
 
@@ -206,6 +304,10 @@ test.describe("methodology page (data-transparency spec, tasks 9.3)", () => {
     await page.goto("/");
     await page.getByRole("link", { name: "Jak data vznikají a co znamenají barvy" }).click();
     await expect(page).toHaveURL(/\/metodika\/$/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      "https://stavvody.cz/metodika/",
+    );
     const headings = await page.getByRole("heading", { level: 2 }).allTextContents();
     expect(headings).toEqual([
       "Neoficiální projekt",

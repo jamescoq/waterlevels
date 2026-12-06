@@ -1,7 +1,50 @@
 import type { Latest } from "../shared/latest.ts";
+import { stationIdFromPath, stationPath } from "../shared/pages.ts";
 
-/** Query parameter of a shared station link (station-detail spec, "Shareable link"). */
+/** Query parameter of the older shared station links (station-detail spec, "Old shared link"). */
 export const STATION_PARAM = "stanice";
+
+/** Id of the script element that carries the day's latest.json in a prerendered page. */
+export const INITIAL_DATA_ID = "initial-data";
+
+/** The data the build embedded in the page, or null (the Vite dev server embeds nothing). */
+export function readEmbeddedLatest(doc: Document = document): Latest | null {
+  const text = doc.getElementById(INITIAL_DATA_ID)?.textContent;
+  if (!text) return null;
+  try {
+    return JSON.parse(text) as Latest;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The station the address points to: a station page /nadrz/{slug}/, or an old ?stanice={id}
+ * link, which is rewritten to the station page (or dropped when the id is unknown) through
+ * `replace`, before anything is counted (search-visibility spec, "Selection follows the address").
+ */
+export function resolveLocation(
+  ids: readonly string[],
+  loc: Pick<Location, "pathname" | "search" | "hash">,
+  replace: (url: string) => void,
+): string | null {
+  const params = new URLSearchParams(loc.search);
+  const wanted = params.get(STATION_PARAM);
+  if (wanted === null) return stationIdFromPath(loc.pathname, ids);
+  params.delete(STATION_PARAM);
+  const rest = params.toString();
+  const known = ids.includes(wanted) ? wanted : null;
+  replace(`${known ? stationPath(known) : loc.pathname}${rest ? `?${rest}` : ""}${loc.hash}`);
+  return known ?? stationIdFromPath(loc.pathname, ids);
+}
+
+/** The address of a selected station, keeping other query parameters (e.g. ?ted= in development). */
+export function selectionUrl(id: string, loc: Pick<Location, "search" | "hash">): string {
+  const params = new URLSearchParams(loc.search);
+  params.delete(STATION_PARAM);
+  const rest = params.toString();
+  return `${stationPath(id)}${rest ? `?${rest}` : ""}${loc.hash}`;
+}
 
 /**
  * The page's clock. In development, ?ted=2026-11-22T12:00 sets it, so the fixture data (from

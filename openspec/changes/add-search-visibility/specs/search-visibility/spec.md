@@ -1,0 +1,72 @@
+# Spec Delta
+
+## Purpose
+
+Lets search engines and AI assistants read, understand and cite the site's daily data, and gives people searching for a single reservoir a page for it.
+
+## ADDED Requirements
+
+### Requirement: Readable without JavaScript
+Every page SHALL contain its full content in the HTML delivered by the server: the headline, the summary counts, the list of all stations with status and fill, the FAQ, and on a station page that station's card. The map MAY be drawn only in the browser.
+
+#### Scenario: Crawler without JavaScript
+- **WHEN** a client that does not run JavaScript fetches https://stavvody.cz/
+- **THEN** the HTML contains the headline with the day's numbers and every shown station's name with its status
+
+#### Scenario: Same content after the browser takes over
+- **WHEN** a browser loads a page and runs its script
+- **THEN** the page shows the same content without first showing the loading skeleton
+
+### Requirement: A page per station
+The site SHALL publish a page for every shown station at `https://stavvody.cz/nadrz/{slug}/`, where the slug is the station id without its source prefix. The page SHALL open with that station selected and its card shown, and SHALL have its own title and description built from the day's data.
+
+#### Scenario: Station page
+- **WHEN** a visitor opens https://stavvody.cz/nadrz/orlik/
+- **THEN** the page title starts with "VD Orlík" and the card for VD Orlík is open
+
+#### Scenario: Unknown page
+- **WHEN** a visitor opens an address on the site that does not exist
+- **THEN** a page "Stránka nenalezena" with a link to the map is shown, and it asks search engines not to index it
+
+### Requirement: Selection follows the address
+Selecting a station SHALL replace the page address with that station's page without adding a history entry. A link of the form `?stanice={station id}` SHALL lead to that station's page.
+
+#### Scenario: Select on the home page
+- **WHEN** a visitor on the home page selects VD Lipno 1
+- **THEN** the address becomes https://stavvody.cz/nadrz/lipno-1/
+
+#### Scenario: Old shared link
+- **WHEN** a visitor opens https://stavvody.cz/?stanice=pod-slezska-harta
+- **THEN** the address becomes https://stavvody.cz/nadrz/slezska-harta/ and the card for Slezská Harta is open
+
+### Requirement: Metadata and link previews
+Every page SHALL have a canonical address, a description, and link-preview tags (Open Graph and Twitter card) with a title, description and a 1200×630 share image.
+
+#### Scenario: Shared on a social network
+- **WHEN** a station page is shared on a site that reads Open Graph tags
+- **THEN** the preview shows the station's title, the day's description and the share image
+
+### Requirement: Structured data
+The home page SHALL describe the site as a daily-updated `Dataset` and its FAQ as an `FAQPage`; each station page SHALL describe its station as a `Reservoir` with location and, when known, fill, level and measurement time. The markup MUST NOT claim a licence for the Povodí data.
+
+#### Scenario: Station markup
+- **WHEN** a search engine reads https://stavvody.cz/nadrz/orlik/
+- **THEN** it finds a `Reservoir` named "VD Orlík" with its coordinates and the day's fill
+
+### Requirement: Questions and answers
+The home page SHALL include a "Časté otázky" section whose answers use the day's numbers, including how full the reservoirs are, which rated stations are lowest, and where the data comes from.
+
+#### Scenario: Today's answer
+- **WHEN** 42 of 117 stations have storage above 70 %
+- **THEN** the answer to "Jak plné jsou dnes české přehrady?" states 42 of 117 and the build date
+
+### Requirement: Crawler and AI files
+The site SHALL serve `robots.txt` allowing all crawlers and naming the sitemap, `sitemap.xml` listing the home page, the methodology page and every station page with the build date, `llms.txt` describing the site and linking to its data, and `stav.md`, a daily plain-text summary of every station.
+
+#### Scenario: Sitemap
+- **WHEN** a crawler fetches https://stavvody.cz/sitemap.xml
+- **THEN** it lists 1 + 1 + the number of shown stations addresses, each with the build date
+
+#### Scenario: AI assistant reads the summary
+- **WHEN** an AI tool fetches https://stavvody.cz/stav.md
+- **THEN** it gets the day's headline, the measurement date, a row per station with status, fill and level, the sources and the note that the site is unofficial

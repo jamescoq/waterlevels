@@ -81,7 +81,11 @@ describe("App", () => {
     expect(text(screen.getByRole("heading", { level: 1 }))).toMatch(
       /^V \d+ z 117 nádrží je zásoba vody nad 70 %$/,
     );
-    expect(screen.getByText(/Souhrnná naplněnost zásobních prostorů je \d+ %\./)).toBeTruthy();
+    expect(
+      within(document.querySelector(".hero")!).getByText(
+        /Souhrnná naplněnost zásobních prostorů je \d+ %\./,
+      ),
+    ).toBeTruthy();
     const chips = within(
       screen.getByRole("list", { name: "Počty nádrží podle stavu" }),
     ).getAllByRole("listitem");
@@ -99,7 +103,7 @@ describe("App", () => {
     expect(
       screen.getByRole("button", { name: "Všechny nádrže" }).getAttribute("aria-pressed"),
     ).toBe("true");
-    const groups = screen
+    const groups = within(document.querySelector(".side-panel")!)
       .getAllByRole("heading", { level: 2 })
       .map((h) => text(h).replace(/\d+$/, "").trim());
     expect(groups).toEqual([
@@ -122,15 +126,19 @@ describe("App", () => {
     expect(
       screen.getByRole("link", { name: "Živá data na webu Povodí" }).getAttribute("href"),
     ).toBe("https://www.pod.cz/portal/Nadrze/cz/pc/Mereni.aspx?id=300021251&oid=1");
-    expect(location.search).toBe("?stanice=pod-slezska-harta");
+    // The address becomes the station's page (search-visibility spec).
+    expect(location.pathname).toBe("/nadrz/slezska-harta/");
+    expect(location.search).toBe("");
     // Screen readers hear only the name and status (site-accessibility spec).
     expect(text(document.querySelector("[aria-live]")!)).toBe("VD Slezská Harta: Vysoká zásoba");
   });
 
-  it("opens a shared link with its station selected (spec: Open a shared link)", async () => {
+  it("opens an old shared link with its station selected (spec: Open a shared link)", async () => {
     history.replaceState(null, "", "/?stanice=poh-flaje");
     await renderApp();
     await screen.findByRole("heading", { level: 2, name: "VD Fláje" });
+    // The old link becomes the station's page.
+    expect(location.pathname + location.search).toBe("/nadrz/flaje/");
     expect(
       screen.getByText(
         "Data z Povodí Ohře zatím nestahujeme. Aktuální stav najdete na webu Povodí.",
@@ -142,8 +150,9 @@ describe("App", () => {
   it("ignores an unknown station id (spec: Unknown station id)", async () => {
     history.replaceState(null, "", "/?stanice=neexistuje");
     await renderApp();
-    // No station card is open.
+    // No station card is open, and the unknown id leaves the address.
     expect(document.getElementById("card-title")).toBeNull();
+    expect(location.pathname + location.search).toBe("/");
     expect(
       screen.getByRole("button", { name: "Všechny nádrže" }).getAttribute("aria-pressed"),
     ).toBe("true");
@@ -232,5 +241,43 @@ describe("App states (tasks 8.6)", () => {
     await renderApp();
     await screen.findByRole("heading", { level: 2, name: "VD Slezská Harta" });
     expect(screen.getByText("Změnu od včerejška neznáme")).toBeTruthy();
+  });
+
+  it("opens a station page with its card (search-visibility spec)", async () => {
+    history.replaceState(null, "", "/nadrz/slezska-harta/");
+    await renderApp();
+    await screen.findByRole("heading", { level: 2, name: "VD Slezská Harta" });
+    expect(location.pathname).toBe("/nadrz/slezska-harta/");
+  });
+
+  it("starts from embedded data without loading or showing the skeleton", async () => {
+    const load = vi.fn(async () => latest);
+    render(<App load={load} now={() => now} initial={latest} initialSelectedId="pvl-orlik" />);
+    expect(document.querySelector(".skeleton")).toBeNull();
+    expect(text(screen.getByRole("heading", { level: 1 }))).toMatch(/^V \d+ z 117 nádrží/);
+    expect(document.getElementById("card-title")?.textContent).toBe("VD Orlík");
+    expect(load).not.toHaveBeenCalled();
+  });
+
+  it("answers the common questions from the day's data (search-visibility spec)", async () => {
+    await renderApp();
+    const faq = screen.getByRole("region", { name: "Časté otázky" });
+    expect(within(faq).getAllByRole("term").map(text)).toEqual([
+      "Jak plné jsou dnes české přehrady?",
+      "Ve kterých nádržích je nejméně vody?",
+      "Které nádrže jsou nad zásobní hladinou?",
+      "Proč jsou některé nádrže na mapě šedé?",
+      "Odkud data pocházejí a jak často se aktualizují?",
+    ]);
+  });
+
+  it("copies the station page's address (search-visibility spec)", async () => {
+    const writeText = vi.fn(async () => {});
+    vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
+    history.replaceState(null, "", "/nadrz/slezska-harta/");
+    await renderApp();
+    fireEvent.click(await screen.findByRole("button", { name: "Odkaz na tuto nádrž" }));
+    await screen.findByRole("button", { name: "Odkaz zkopírován" });
+    expect(writeText).toHaveBeenCalledWith(`${location.origin}/nadrz/slezska-harta/`);
   });
 });

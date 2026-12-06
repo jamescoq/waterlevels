@@ -177,7 +177,7 @@ importers:
         version: 1.2.0
       preact:
         specifier: 10.29.8
-        version: 10.29.8
+        version: 10.29.8(preact-render-to-string@6.8.3)
       proj4:
         specifier: 2.22.0
         version: 2.22.0(geotiff@3.0.5)
@@ -218,6 +218,9 @@ importers:
       mapshaper:
         specifier: 0.7.101
         version: 0.7.101(@types/geojson@7946.0.8)(@types/node@22.20.5)
+      preact-render-to-string:
+        specifier: 6.8.3
+        version: 6.8.3(preact@10.29.8)
       prettier:
         specifier: 3.9.10
         version: 3.9.10
@@ -2188,6 +2191,11 @@ packages:
     resolution: {integrity: sha512-C+y9x90UElAddDZmV4qOx9W53B61PO7cIqWz2dQsWlwswuq4mr8NEwytdGKboYbQlGZ3awrkTeNvcZiZNHnQ8A==}
     engines: {node: '>=20'}
 
+  preact-render-to-string@6.8.3:
+    resolution: {integrity: sha512-yg04edGH7f5yfBUV4uyL2brzPB3e26AimLO5WNfUtwoCv8LBJ7Z+dElG8P5v+o8UqMUM6kZhnn4I/HEXNyP0ZQ==}
+    peerDependencies:
+      preact: '>=10 || >= 11.0.0-0'
+
   preact@10.29.8:
     resolution: {integrity: sha512-ej2aVZ+vZ8WO7tvlQWRM9N63A0KzF9q4mWJfDUHgYaIofWY9hu74QdnQrjoPMmZi2/nZ5gN0bJCQF49xQqx09Q==}
     peerDependencies:
@@ -3296,7 +3304,7 @@ snapshots:
 
   '@prefresh/core@1.5.11(preact@10.29.8)':
     dependencies:
-      preact: 10.29.8
+      preact: 10.29.8(preact-render-to-string@6.8.3)
 
   '@prefresh/utils@1.2.1': {}
 
@@ -3307,7 +3315,7 @@ snapshots:
       '@prefresh/core': 1.5.11(preact@10.29.8)
       '@prefresh/utils': 1.2.1
       '@rollup/pluginutils': 4.2.1
-      preact: 10.29.8
+      preact: 10.29.8(preact-render-to-string@6.8.3)
       vite: 8.3.6(@types/node@22.20.5)(esbuild@0.28.2)(tsx@4.23.15)
     transitivePeerDependencies:
       - supports-color
@@ -3393,7 +3401,7 @@ snapshots:
   '@testing-library/preact@3.2.6(preact@10.29.8)':
     dependencies:
       '@testing-library/dom': 10.4.2
-      preact: 10.29.8
+      preact: 10.29.8(preact-render-to-string@6.8.3)
 
   '@tmcw/togeojson@5.8.1(@types/geojson@7946.0.8)':
     dependencies:
@@ -4627,7 +4635,13 @@ snapshots:
 
   powershell-utils@0.2.1: {}
 
-  preact@10.29.8: {}
+  preact-render-to-string@6.8.3(preact@10.29.8):
+    dependencies:
+      preact: 10.29.8(preact-render-to-string@6.8.3)
+
+  preact@10.29.8(preact-render-to-string@6.8.3):
+    optionalDependencies:
+      preact-render-to-string: 6.8.3(preact@10.29.8)
 
   prebuild-install@7.1.3:
     dependencies:
