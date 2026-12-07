@@ -38,7 +38,7 @@ export const LatestStationSchema = z
     desktop: circle.nullable(),
     phone: circle.nullable(),
     buildStatus: z.enum(STATUSES),
-    levelOnlyReason: z.enum(["no-zone", "fill-not-published"]).nullable(),
+    levelOnlyReason: z.enum(["no-zone", "zero-height-zone", "fill-not-published"]).nullable(),
     /** Storage fill for drawing, at most 100. */
     fillPct: value,
     /** Storage fill as published (can exceed 100). */

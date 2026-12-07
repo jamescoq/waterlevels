@@ -8,6 +8,7 @@ const base: StatusInput = {
   measuredAt: "2026-11-22T07:00:00+01:00",
   level: 491.13,
   storageLevel: 496,
+  permanentLevel: 452,
   storage: { filledPct: 55 },
   retentionFilled: 0,
   plannedDrawdownActive: false,
@@ -49,6 +50,24 @@ describe("deriveStatus", () => {
     // Level only
     ["No storage zone", { storage: "undefined-zone" }, "level-only", "no-zone"],
     ["Fill not published", { storage: { filledPct: null } }, "level-only", "fill-not-published"],
+    [
+      "Zero-height storage zone at 0 %",
+      { level: 170, storageLevel: 170, permanentLevel: 170, storage: { filledPct: 0 } },
+      "level-only",
+      "zero-height-zone",
+    ],
+    [
+      "Zero-height storage zone at 100 % with retention in use",
+      {
+        level: 170.14,
+        storageLevel: 170,
+        permanentLevel: 170,
+        storage: { filledPct: 100 },
+        retentionFilled: 1.43,
+      },
+      "level-only",
+      "zero-height-zone",
+    ],
     // Fill rating
     ["Exactly 70 %", { storage: { filledPct: 70 } }, "high", null],
     ["Exactly 40 %", { storage: { filledPct: 40 } }, "medium", null],
@@ -68,6 +87,26 @@ describe("deriveStatus", () => {
   it("checks retention and level before the missing zone", () => {
     expect(status({ storage: "undefined-zone", retentionFilled: 1.2 }).status).toBe(
       "above-storage",
+    );
+  });
+
+  it("rates a zero-height storage zone neither low nor high, whatever the portal's fill", () => {
+    const zeroHeight = { storageLevel: 306.83, permanentLevel: 306.83, level: 306.8 };
+    for (const filledPct of [0, 100, null]) {
+      expect(status({ ...zeroHeight, storage: { filledPct } }).status).toBe("level-only");
+    }
+  });
+
+  it("keeps Bez dat and a planned drawdown ahead of a zero-height storage zone", () => {
+    const zeroHeight = { storageLevel: 170, permanentLevel: 170 };
+    expect(status({ ...zeroHeight, sourceStatus: "failed" }).status).toBe("no-data");
+    expect(status({ ...zeroHeight, plannedDrawdownActive: true }).status).toBe("planned");
+  });
+
+  it("rates a station normally when its permanent pool is unknown or below the storage level", () => {
+    expect(status({ permanentLevel: null }).status).toBe("medium");
+    expect(status({ storageLevel: 170.5, permanentLevel: 170, level: 170.2 }).status).toBe(
+      "medium",
     );
   });
 

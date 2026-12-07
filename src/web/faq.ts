@@ -71,7 +71,7 @@ export function faqItems(view: View): FaqItem[] {
           above.length,
         )} – ${joinCz(above.map((s) => s.name))}.`;
 
-  const greyAnswer = `Šedé nádrže nehodnotíme. Bez dat: ${c["no-data"]} (měření se nepodařilo načíst nebo je starší než 36 hodin). Plánované snížení: ${c.planned} (správce hladinu snížil záměrně, nejde o sucho). Jen hladina: ${c["level-only"]} (Povodí uvádí jen výšku hladiny, ne naplnění zásobního prostoru).`;
+  const greyAnswer = `Šedé nádrže nehodnotíme. Bez dat: ${c["no-data"]} (měření se nepodařilo načíst nebo je starší než 36 hodin). Plánované snížení: ${c.planned} (správce hladinu snížil záměrně, nejde o sucho). Jen hladina: ${c["level-only"]} (ukazujeme jen výšku hladiny, protože naplnění zásobního prostoru Povodí neuvádí nebo nemá smysl).`;
 
   const sourceAnswer = `Data jednou denně přebíráme z veřejných webů ${sources}${
     fetched ? `; poslední stažení proběhlo ${formatDateTime(fetched)}` : ""

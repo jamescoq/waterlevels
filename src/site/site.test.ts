@@ -60,6 +60,14 @@ describe("head tags (search-visibility spec, Metadata and link previews)", () =>
     expect((faq!.mainEntity as unknown[]).length).toBe(5);
   });
 
+  it("describes a zero-height storage zone without a fill", () => {
+    const meta = stationMeta(view.byId.get("pmo-nove-mlyny-stredni-nadrz")!, coordinates);
+    expect(meta.description.replaceAll("\u00a0", " ")).toMatch(
+      /^VD Nové Mlýny - Střední nádrž \(Dyje\): hladina [\d,]+ m n\. m\. \(22\. 11\. 2026\), zásobní prostor nemá výšku, proto naplnění neuvádíme\./,
+    );
+    expect(meta.description).not.toMatch(/\d\s?%/);
+  });
+
   it("describes a station page with its fill, level and place", () => {
     const meta = stationMeta(view.byId.get("pod-slezska-harta")!, coordinates);
     const head = headTags(meta);
