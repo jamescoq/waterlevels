@@ -59,13 +59,16 @@ export function buildLatest({ registry, overrides, snapshots, now }: BuildLatest
         measuredAt: current?.measuredAt ?? null,
         level: current?.level ?? null,
         storageLevel: station.levels.storage,
+        permanentLevel: station.levels.permanent,
         storage: storage === "undefined-zone" ? storage : { filledPct: storage.filledPct },
         retentionFilled: values ? retentionFilled(values) : null,
         plannedDrawdownActive: overrideActive,
       },
       now,
     );
-    const zone = storage === "undefined-zone" ? null : storage;
+    // A zero-height zone's fill only flips between 0 and 100 %, so none of it is passed on.
+    const zone =
+      storage === "undefined-zone" || levelOnlyReason === "zero-height-zone" ? null : storage;
 
     return {
       id: station.id,

@@ -16,13 +16,13 @@ const answers = (v: View) => faqItems(v).map((item) => item.answer.replaceAll(NB
 describe("Časté otázky (search-visibility spec, Questions and answers)", () => {
   it("answers how full the reservoirs are from the day's headline", () => {
     expect(answers(view)[0]).toBe(
-      "Podle dat z 22. 11. 2026: v 41 z 117 nádrží je zásoba vody nad 70 % (nad zásobní hladinou 12, vysoká zásoba 29). Souhrnná naplněnost zásobních prostorů je 56 %. Střední zásoba (40–70 %): 34 nádrží, nízká zásoba (pod 40 %): 11 nádrží, mimo hodnocení: 31 nádrží.",
+      "Podle dat z 22. 11. 2026: v 41 z 117 nádrží je zásoba vody nad 70 % (nad zásobní hladinou 12, vysoká zásoba 29). Souhrnná naplněnost zásobních prostorů je 56 %. Střední zásoba (40–70 %): 34 nádrží, nízká zásoba (pod 40 %): 10 nádrží, mimo hodnocení: 32 nádrží.",
     );
   });
 
   it("names the three least filled reservoirs, lowest first", () => {
     expect(answers(view)[1]).toMatch(
-      /^Nejméně naplněné zásobní prostory mají VD Nové Mlýny - Střední nádrž \(0 %\), VD Soběnov \(5 %\) a VD Mohelno \(6 %\)\./,
+      /^Nejméně naplněné zásobní prostory mají VD Soběnov \(5 %\), VD Mohelno \(6 %\) a VD Husinec \(19 %\)\./,
     );
   });
 
@@ -33,7 +33,7 @@ describe("Časté otázky (search-visibility spec, Questions and answers)", () =
 
   it("counts the grey statuses and names the last fetch", () => {
     expect(answers(view)[3]).toContain("Bez dat: 28 ");
-    expect(answers(view)[3]).toContain("Jen hladina: 3 ");
+    expect(answers(view)[3]).toContain("Jen hladina: 4 ");
     expect(answers(view)[4]).toContain("poslední stažení proběhlo 22. 11. 2026, 11:00");
   });
 

@@ -164,6 +164,51 @@ describe("buildLatest", () => {
     });
   });
 
+  it("shows a zero-height storage zone as Jen hladina without the portal's 0 or 100 %", () => {
+    const id = "pmo-nove-mlyny-stredni-nadrz";
+    const day = today.stations[id]!;
+    expect(registry.stations.find((s) => s.id === id)!.levels).toMatchObject({
+      storage: 170,
+      permanent: 170,
+    });
+    // Povodí Moravy's figures for 4 Dec 2026 (170.00 m, 0 %) and 29 Nov 2026 (170.14 m, 100 %).
+    const empty = { filled: 0, filledPct: 0, free: 17.55, freePct: 100 };
+    const full = { filled: 17.55, filledPct: 100, free: 0, freePct: 0 };
+    const readings = [
+      { level: 170, storage: empty, retention: 0 },
+      { level: 170.14, storage: full, retention: 1.43 },
+    ];
+    for (const { level, storage, retention } of readings) {
+      const snapshot: Snapshot = {
+        ...today,
+        stations: {
+          ...today.stations,
+          [id]: {
+            ...day,
+            level,
+            storage,
+            retentionControllable: {
+              filled: retention,
+              filledPct: null,
+              free: null,
+              freePct: null,
+            },
+          },
+        },
+      };
+      const latest = buildLatest({ registry, overrides, snapshots: [snapshot], now });
+      expect(station(latest, id)).toMatchObject({
+        buildStatus: "level-only",
+        levelOnlyReason: "zero-height-zone",
+        fillPct: null,
+        fillPctRaw: null,
+        storageFilled: null,
+        storageCapacity: null,
+        level,
+      });
+    }
+  });
+
   it("leaves out hidden stations", () => {
     const hidden = {
       ...registry,

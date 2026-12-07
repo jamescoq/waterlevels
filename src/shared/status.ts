@@ -33,7 +33,7 @@ export const HIGH_THRESHOLD_PCT = 70;
 export const MEDIUM_THRESHOLD_PCT = 40;
 export const STALE_AFTER_HOURS = 36;
 
-export type LevelOnlyReason = "no-zone" | "fill-not-published";
+export type LevelOnlyReason = "no-zone" | "zero-height-zone" | "fill-not-published";
 
 export interface StatusInput {
   /** Status of the station's source in the latest snapshot. */
@@ -43,6 +43,8 @@ export interface StatusInput {
   level: number | null;
   /** Top of the storage zone, m a.s.l.; null when the portal gives none. */
   storageLevel: number | null;
+  /** Permanent pool (bottom of the storage zone), m a.s.l.; null when the portal gives none. */
+  permanentLevel: number | null;
   /** Storage zone: not defined for this dam, or its published fill in % (null when blank). */
   storage: "undefined-zone" | { filledPct: number | null };
   /** Filled controllable plus uncontrollable retention, mil. m³; null when not measured. */
@@ -71,6 +73,12 @@ export function deriveStatus(input: StatusInput, now: Date): StatusResult {
   // 2. Plánované snížení
   if (input.plannedDrawdownActive) return result("planned");
 
+  // A storage zone of zero height: the portal's fill can only be 0 or 100 %, and a level a few
+  // centimetres above it already counts as retention. Neither says how much water the dam holds.
+  if (hasZeroHeightZone(input.storageLevel, input.permanentLevel)) {
+    return result("level-only", "zero-height-zone");
+  }
+
   // 3. Nad zásobní hladinou
   if (
     (input.retentionFilled ?? 0) > 0 ||
@@ -88,6 +96,11 @@ export function deriveStatus(input: StatusInput, now: Date): StatusResult {
   if (fillPct >= HIGH_THRESHOLD_PCT) return result("high");
   if (fillPct >= MEDIUM_THRESHOLD_PCT) return result("medium");
   return result("low");
+}
+
+/** True when the storage level is not above the permanent pool, so the storage zone has no height. */
+export function hasZeroHeightZone(storageLevel: number | null, permanentLevel: number | null) {
+  return storageLevel !== null && permanentLevel !== null && storageLevel <= permanentLevel;
 }
 
 /** True when the measurement is missing or older than 36 hours at `now`. */

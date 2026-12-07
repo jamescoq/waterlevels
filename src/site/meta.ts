@@ -80,7 +80,11 @@ export function stationSummary(s: ViewStation): string {
         ? `${where}: data z ${s.sourceName} zatím nestahujeme.`
         : `${where}: dnešní měření není k dispozici${level && s.isLastKnown ? `, poslední známá ${level}${date}` : ""}.`;
     case "level-only":
-      return `${where}: ${level ?? "hladina neznámá"}${date}, naplnění zásobního prostoru Povodí neuvádí.`;
+      return `${where}: ${level ?? "hladina neznámá"}${date}, ${
+        s.levelOnlyReason === "zero-height-zone"
+          ? "zásobní prostor nemá výšku, proto naplnění neuvádíme"
+          : "naplnění zásobního prostoru Povodí neuvádí"
+      }.`;
     case "planned":
       return `${where}: plánované snížení hladiny správcem${level ? `, ${level}` : ""}${date}.`;
     default:

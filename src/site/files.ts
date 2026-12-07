@@ -108,7 +108,7 @@ export function stavMarkdown(view: View, builtAt: string): string {
   if (text.weighted) lines.push("", cell(text.weighted));
   lines.push(
     "",
-    "Naplnění je procento zásobního prostoru nádrže (voda pro odběry a nadlepšování průtoků). Stavy: Nad zásobní hladinou (voda i v retenčním prostoru), Vysoká zásoba (70 % a více), Střední zásoba (40–70 %), Nízká zásoba (pod 40 %), Plánované snížení (záměrné snížení správcem), Jen hladina (Povodí neuvádí naplnění), Bez dat (měření chybí nebo je starší než 36 hodin).",
+    "Naplnění je procento zásobního prostoru nádrže (voda pro odběry a nadlepšování průtoků). Stavy: Nad zásobní hladinou (voda i v retenčním prostoru), Vysoká zásoba (70 % a více), Střední zásoba (40–70 %), Nízká zásoba (pod 40 %), Plánované snížení (záměrné snížení správcem), Jen hladina (naplnění Povodí neuvádí nebo nemá smysl), Bez dat (měření chybí nebo je starší než 36 hodin).",
   );
   for (const group of view.groups) {
     lines.push(

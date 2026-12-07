@@ -97,9 +97,14 @@ export function noteFor(station: ViewStation): string | null {
         ".",
       );
     case "level-only":
-      return station.levelOnlyReason === "no-zone"
-        ? "Tato nádrž nemá vymezený zásobní prostor, proto u ní neuvádíme naplnění."
-        : "Povodí u této nádrže naplnění neuvádí.";
+      switch (station.levelOnlyReason) {
+        case "no-zone":
+          return "Tato nádrž nemá vymezený zásobní prostor, proto u ní neuvádíme naplnění.";
+        case "zero-height-zone":
+          return "Zásobní hladina je u této nádrže stejná jako hladina stálého nadržení. Povodí proto uvádí naplnění jen jako 0, nebo 100 %, a my ho neukazujeme.";
+        default:
+          return "Povodí u této nádrže naplnění neuvádí.";
+      }
     case "no-data":
       if (station.sourceStatus === "paused") {
         return `Data z ${station.sourceName} zatím nestahujeme. Aktuální stav najdete na webu Povodí.`;
