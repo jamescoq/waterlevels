@@ -1,23 +1,23 @@
 {
-  "at": "2026-12-09T22:28:55.279Z",
+  "at": "2026-12-11T00:13:12.236Z",
   "outcome": "stored",
   "reason": null,
-  "date": "2026-12-09",
+  "date": "2026-12-11",
   "sources": {
-    "pmo": "ok",
+    "pmo": "failed",
     "pod": "ok",
     "poh": "paused",
     "pvl": "ok",
     "pla": "ok"
   },
   "sourceReasons": {
-    "pmo": null,
+    "pmo": "robots.txt unreachable (TypeError: fetch failed)",
     "pod": null,
     "poh": "Cloudflare bot challenge (403) for GitHub-hosted runners",
     "pvl": null,
     "pla": null
   },
-  "stations": 93,
+  "stations": 65,
   "unmatched": [],
   "warnings": []
 }
