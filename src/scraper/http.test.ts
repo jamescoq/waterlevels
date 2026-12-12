@@ -57,6 +57,27 @@ describe("PoliteClient", () => {
     });
   });
 
+  it("reports the network error's cause, which Node keeps out of the message", async () => {
+    const withCause = (cause: Error) => new TypeError("fetch failed", { cause });
+    const reset = Object.assign(new Error("read ECONNRESET"), { code: "ECONNRESET" });
+    const refused = Object.assign(new AggregateError([], ""), { code: "ECONNREFUSED" });
+    const tls = Object.assign(new Error("unable to verify the first certificate"), {
+      code: "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
+    });
+    const cases: [Error, string][] = [
+      [withCause(reset), "TypeError: fetch failed (read ECONNRESET)"],
+      [withCause(refused), "TypeError: fetch failed (ECONNREFUSED)"],
+      [
+        withCause(tls),
+        "TypeError: fetch failed (UNABLE_TO_VERIFY_LEAF_SIGNATURE: unable to verify the first certificate)",
+      ],
+    ];
+    for (const [err, expected] of cases) {
+      const { impl } = fakeFetch({ "https://a.cz/x": [err, err, err] });
+      expect((await client(impl).get("https://a.cz/x")).error).toBe(expected);
+    }
+  });
+
   it("does not retry a 4xx response", async () => {
     const { impl, calls } = fakeFetch({ "https://a.cz/x": [{ status: 403 }, { status: 200 }] });
     expect(await client(impl).get("https://a.cz/x")).toMatchObject({ status: 403, attempts: 1 });

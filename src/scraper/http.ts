@@ -78,8 +78,27 @@ export class PoliteClient {
         finalUrl: url,
         status: null,
         body: "",
-        error: err instanceof Error ? `${err.name}: ${err.message}` : String(err),
+        error: describeError(err),
       };
     }
   }
+}
+
+/**
+ * "TypeError: fetch failed (read ECONNRESET)". Node's fetch says only "fetch failed" and keeps
+ * the reason (a reset, a refused connection, a TLS error) in `cause`, so it is added here.
+ */
+export function describeError(err: unknown): string {
+  if (!(err instanceof Error)) return String(err);
+  const text = `${err.name}: ${err.message}`;
+  const cause: unknown = err.cause;
+  if (!(cause instanceof Error)) return text;
+  const code = (cause as { code?: unknown }).code;
+  const detail = [
+    typeof code === "string" && !cause.message.includes(code) ? code : null,
+    cause.message || null,
+  ]
+    .filter((part) => part !== null)
+    .join(": ");
+  return detail ? `${text} (${detail})` : text;
 }
