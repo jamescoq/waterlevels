@@ -1,6 +1,6 @@
 # Proposal: scrape from the owner's computer
 
-Status: requested by the owner on 2026-12-15; the 36-hour rule for failed sources awaits their review in the pull request.
+Status: requested by the owner on 2026-12-15, who also approved the 36-hour rule for failed sources that day.
 
 ## Why
 
