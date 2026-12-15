@@ -7,7 +7,7 @@ import { collect, type PageFetcher } from "../scraper/collect.ts";
 import { loadRegistry } from "../scraper/output.ts";
 import { SOURCES } from "../scraper/sources.ts";
 import type { OverridesFile, StationsFile } from "../shared/registry.ts";
-import type { Snapshot } from "../shared/snapshot.ts";
+import type { Snapshot, SourceStatus } from "../shared/snapshot.ts";
 
 const root = join(import.meta.dirname, "../..");
 const now = new Date("2026-11-22T11:00:00+01:00");
@@ -110,29 +110,55 @@ describe("buildLatest", () => {
     });
   });
 
-  it("keeps last known values when a source fails (spec: Source failed)", () => {
-    const failedToday: Snapshot = {
-      ...today,
-      sources: { ...today.sources, pla: "failed" },
-      stations: Object.fromEntries(
-        Object.entries(today.stations).filter(([id]) => !id.startsWith("pla-")),
-      ),
-    };
-    const latest = buildLatest({
-      registry,
-      overrides,
-      snapshots: [dayBefore(today), failedToday],
-      now,
+  /** `snapshot` as a run that did not collect one source would have stored it. */
+  const without = (snapshot: Snapshot, code: "pla" | "poh", status: SourceStatus): Snapshot => ({
+    ...snapshot,
+    sources: { ...snapshot.sources, [code]: status },
+    stations: Object.fromEntries(
+      Object.entries(snapshot.stations).filter(([id]) => !id.startsWith(`${code}-`)),
+    ),
+  });
+
+  it("shows yesterday's values when a source fails today (spec: Source failed once)", () => {
+    const yesterday = dayBefore(today);
+    const build = (at: Date) =>
+      station(
+        buildLatest({
+          registry,
+          overrides,
+          snapshots: [dayBefore(yesterday), yesterday, without(today, "pla", "failed")],
+          now: at,
+        }),
+        "pla-bedrichov",
+      );
+    expect(build(now)).toMatchObject({
+      buildStatus: "above-storage",
+      sourceStatus: "ok",
+      isLastKnown: false,
+      level: 773.64,
+      measuredAt: "2026-11-21T09:20:00+00:00",
+      // Against the day before the shown measurement, not against itself.
+      changeCm: 0,
     });
-    const bedrichov = station(latest, "pla-bedrichov");
-    expect(bedrichov).toMatchObject({
+    // 36 h after yesterday's run the values are only the last known ones.
+    expect(build(new Date("2026-11-22T23:30:00+01:00"))).toMatchObject({
       buildStatus: "no-data",
       sourceStatus: "failed",
       isLastKnown: true,
+      level: 773.64,
     });
-    expect(bedrichov.level).toBe(773.64);
-    expect(bedrichov.measuredAt).toBe("2026-11-21T09:20:00+00:00");
-    expect(bedrichov.changeCm).toBeNull();
+  });
+
+  it("shows a paused source collected on the owner's computer (spec: Source collected locally)", () => {
+    const id = "poh-flaje";
+    const local: Snapshot = {
+      ...dayBefore(today),
+      sources: { ...today.sources, poh: "ok" },
+      stations: { [id]: dayBefore(today).stations["pod-slezska-harta"]! },
+    };
+    const latest = buildLatest({ registry, overrides, snapshots: [local, today], now });
+    expect(station(latest, id)).toMatchObject({ sourceStatus: "ok", level: 491.13 });
+    expect(station(latest, id).buildStatus).not.toBe("no-data");
   });
 
   it("computes the change since yesterday", () => {

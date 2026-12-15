@@ -9,6 +9,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { PageFetcher, RecordedResponse } from "./collect.ts";
 import type { FetchResult } from "./http.ts";
+import type { SourceCode } from "./sources.ts";
 
 interface ArchiveMeta {
   schemaVersion: 1;
@@ -39,7 +40,9 @@ export async function writeArchive(
 }
 
 /** A fetcher that answers each URL with its recorded responses, in the original order. */
-export async function readArchive(dir: string): Promise<{ fetchedAt: Date; fetcher: PageFetcher }> {
+export async function readArchive(
+  dir: string,
+): Promise<{ fetchedAt: Date; fetcher: PageFetcher; sources: Set<SourceCode> }> {
   const meta = JSON.parse(await readFile(join(dir, "meta.json"), "utf8")) as ArchiveMeta;
   if (meta.schemaVersion !== 1) throw new Error(`${dir}: unknown archive version`);
   const queues = new Map<string, ArchiveMeta["responses"]>();
@@ -61,5 +64,9 @@ export async function readArchive(dir: string): Promise<{ fetchedAt: Date; fetch
       };
     },
   };
-  return { fetchedAt: new Date(meta.fetchedAt), fetcher };
+  return {
+    fetchedAt: new Date(meta.fetchedAt),
+    fetcher,
+    sources: new Set(meta.responses.map((r) => r.source)),
+  };
 }

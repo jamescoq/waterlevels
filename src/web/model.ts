@@ -106,6 +106,9 @@ export function noteFor(station: ViewStation): string | null {
           return "Povodí u této nádrže naplnění neuvádí.";
       }
     case "no-data":
+      if (station.sourceStatus === "paused" && station.isLastKnown && station.measuredAt) {
+        return `Data z ${station.sourceName} nestahujeme každý den. Poslední známé hodnoty jsou z ${formatDate(station.measuredAt)}, aktuální stav najdete na webu Povodí.`;
+      }
       if (station.sourceStatus === "paused") {
         return `Data z ${station.sourceName} zatím nestahujeme. Aktuální stav najdete na webu Povodí.`;
       }

@@ -201,12 +201,12 @@ describe("App states (tasks 8.6)", () => {
     expect(screen.queryByText(/Souhrnná naplněnost/)).toBeNull();
   });
 
-  it("keeps last known values when a source failed today (spec: Source failed)", async () => {
+  it("keeps last known values when a source failed for two days (spec: Source failed)", async () => {
     const shift = (iso: string | null) =>
-      iso === null ? null : new Date(Date.parse(iso) - 24 * 3600_000).toISOString();
-    const yesterday: Snapshot = {
+      iso === null ? null : new Date(Date.parse(iso) - 48 * 3600_000).toISOString();
+    const twoDaysAgo: Snapshot = {
       ...today,
-      date: "2026-11-21",
+      date: "2026-11-20",
       fetchedAt: shift(today.fetchedAt)!,
       stations: Object.fromEntries(
         Object.entries(today.stations).map(([id, s]) => [
@@ -223,17 +223,17 @@ describe("App states (tasks 8.6)", () => {
         Object.entries(today.stations).filter(([id]) => !id.startsWith("pla-")),
       ),
     };
-    const data = buildLatest({ registry, overrides, snapshots: [yesterday, failed], now });
+    const data = buildLatest({ registry, overrides, snapshots: [twoDaysAgo, failed], now });
     history.replaceState(null, "", "/?stanice=pla-bedrichov");
     await renderApp(data);
     await screen.findByRole("heading", { level: 2, name: "Bedřichov" });
     expect(
       screen.getByText(
-        /^Dnešní měření se nepodařilo načíst\. Poslední známé hodnoty jsou z 21\. 11\. 2026\.$/,
+        /^Dnešní měření se nepodařilo načíst\. Poslední známé hodnoty jsou z 20\. 11\. 2026\.$/,
       ),
     ).toBeTruthy();
     expect(text(document.querySelector(".values")!)).toContain("773,64 m n. m.");
-    expect(text(document.querySelector(".source p")!)).toMatch(/poslední měření 21\. 11\. 2026/);
+    expect(text(document.querySelector(".source p")!)).toMatch(/poslední měření 20\. 11\. 2026/);
   });
 
   it("says the change since yesterday is unknown on the first day (spec: First day)", async () => {

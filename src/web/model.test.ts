@@ -28,3 +28,13 @@ describe("a zero-height storage zone (station-status spec, Level only)", () => {
     for (const note of notes) expect(note).not.toContain("stálého nadržení");
   });
 });
+
+describe("a paused source collected locally before (station-detail spec)", () => {
+  it("dates the last known values instead of saying the data is not collected", () => {
+    const flaje = view.byId.get("poh-flaje")!;
+    expect(noteFor(flaje)).toMatch(/^Data z Povodí Ohře zatím nestahujeme\./);
+    expect(noteFor({ ...flaje, isLastKnown: true, measuredAt: "2026-11-15T10:00:00+01:00" })).toBe(
+      "Data z Povodí Ohře nestahujeme každý den. Poslední známé hodnoty jsou z 15. 11. 2026, aktuální stav najdete na webu Povodí.",
+    );
+  });
+});

@@ -13,6 +13,11 @@ export interface Source {
    * shown as "Bez dat". The probe still checks paused sources, to see when they can resume.
    */
   paused?: string;
+  /**
+   * The pause holds only for GitHub's runners: a run from the owner's computer
+   * (pnpm scrape:local) collects this source, at most once a day.
+   */
+  collectLocally?: true;
 }
 
 /** Daily pages, relative to a source's baseUrl. */
@@ -85,7 +90,9 @@ export const SOURCES: readonly Source[] = [
     basin: "ohre",
     name: "Povodí Ohře",
     baseUrl: "https://sap.poh.cz/portal/nadrze/cz/pc/",
+    // Collected by pnpm scrape:local, which the portal answers without a challenge.
     paused: "Cloudflare bot challenge (403) for GitHub-hosted runners",
+    collectLocally: true,
   },
   {
     // robots.txt: redirects to the site's 404 page, so no rules apply.
@@ -107,3 +114,23 @@ export const SOURCES: readonly Source[] = [
     baseUrl: "https://www.pla.cz/portal/nadrze/cz/pc/",
   },
 ];
+
+/**
+ * The sources for a run from the owner's computer. `collectedToday` are the sources the day's
+ * snapshot already holds; one that is paused on GitHub is not asked for a second time.
+ */
+export function localSources(collectedToday: readonly SourceCode[]): readonly Source[] {
+  return SOURCES.map((source) => {
+    if (!source.paused || !source.collectLocally) return source;
+    if (collectedToday.includes(source.code)) {
+      return { ...source, paused: "already collected today" };
+    }
+    return unpaused(source);
+  });
+}
+
+export function unpaused(source: Source): Source {
+  const copy = { ...source };
+  delete copy.paused;
+  return copy;
+}
