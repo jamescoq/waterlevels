@@ -27,6 +27,18 @@ GitHub Actions publishes the site to GitHub Pages:
 - `scrape.yml` runs daily at 07:17 UTC, commits the snapshot to the `data` branch and calls `deploy.yml`.
 - `deploy.yml` builds `latest.json` from the `data` branch (`pnpm derive`), builds the site and deploys it. It also runs on every push to `main`.
 
+### Scrape from your computer
+
+When a portal does not answer GitHub's runners, run the scrape from a Czech connection:
+
+```bash
+pnpm scrape:local
+```
+
+It checks out the `data` branch into `data/` (git-ignored), collects the sources, pushes the snapshot and starts the deploy with the [GitHub CLI](https://cli.github.com/). It also collects Povodí Ohře, which blocks GitHub's runners, at most once a day. `pnpm scrape:local --dry-run` collects, shows what would change and publishes nothing. The raw pages stay in `raw-pages/`.
+
+A later run that cannot reach a source does not remove what an earlier one collected: the site shows those values until they are 36 hours old.
+
 One-time setup in the repository settings: Pages source "GitHub Actions"; optionally the repository variable `GOATCOUNTER_HOST` (e.g. `stavvody.goatcounter.com`) to turn on visit counting, and the secret `HEALTHCHECK_URL` for the daily health-check ping.
 
 ## Data

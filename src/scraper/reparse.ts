@@ -8,11 +8,15 @@
  *   gh run list -R jamescoq/waterlevels -w scrape.yml --created ">=2026-11-01" --json databaseId
  *   gh run download <run-id> -R jamescoq/waterlevels -D archives/<run-id>
  *
+ * or a raw-pages/<time> folder of a local run (pnpm scrape:local).
+ *
  * The run is replayed with the current parser and registry, and that day's snapshot rewritten.
+ * Sources the archived run could not collect keep the values the snapshot already has.
  */
 import { readArchive } from "./archive.ts";
 import { collect } from "./collect.ts";
 import { loadRegistry, writeSnapshot } from "./output.ts";
+import { SOURCES, unpaused } from "./sources.ts";
 
 const args = process.argv.slice(2);
 const dataFlag = args.indexOf("--data-dir");
@@ -25,12 +29,14 @@ if (archives.length === 0) {
 
 const { registry, overrides } = await loadRegistry();
 for (const dir of archives) {
-  const { fetchedAt, fetcher } = await readArchive(dir);
+  const { fetchedAt, fetcher, sources } = await readArchive(dir);
   const result = await collect({
     fetcher,
     registry,
     overrides,
     now: fetchedAt,
+    // A local run also holds the sources that are paused on GitHub.
+    sources: SOURCES.map((s) => (sources.has(s.code) ? unpaused(s) : s)),
     sleep: async () => {},
   });
   if (!result.ok) {
@@ -38,5 +44,6 @@ for (const dir of archives) {
     process.exitCode = 1;
     continue;
   }
-  console.log(`${dir} → ${await writeSnapshot(dataDir, result.snapshot)}`);
+  const { path, kept } = await writeSnapshot(dataDir, result.snapshot);
+  console.log(`${dir} → ${path}${kept.length ? ` (kept as stored: ${kept.join(", ")})` : ""}`);
 }

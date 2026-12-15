@@ -76,7 +76,7 @@ export function stationSummary(s: ViewStation): string {
   const level = s.level !== null ? `hladina ${levelText(s.level)}` : null;
   switch (s.status) {
     case "no-data":
-      return s.sourceStatus === "paused"
+      return s.sourceStatus === "paused" && !s.isLastKnown
         ? `${where}: data z ${s.sourceName} zatím nestahujeme.`
         : `${where}: dnešní měření není k dispozici${level && s.isLastKnown ? `, poslední známá ${level}${date}` : ""}.`;
     case "level-only":

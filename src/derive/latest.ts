@@ -8,7 +8,7 @@ import {
   layoutCircles,
   type CircleInput,
 } from "./circles.ts";
-import { SOURCES } from "../scraper/sources.ts";
+import { SOURCES, type SourceCode } from "../scraper/sources.ts";
 import { LatestSchema, type Latest, type LatestStation } from "../shared/latest.ts";
 import { DESKTOP_MAP_WIDTH, PHONE_MAP_WIDTH, mapFrame } from "../shared/projection.ts";
 import {
@@ -18,7 +18,7 @@ import {
   type StationsFile,
 } from "../shared/registry.ts";
 import { pragueDate, type Snapshot, type SnapshotStation } from "../shared/snapshot.ts";
-import { deriveStatus } from "../shared/status.ts";
+import { deriveStatus, isStale } from "../shared/status.ts";
 
 export interface BuildLatestOptions {
   registry: StationsFile;
@@ -30,8 +30,7 @@ export interface BuildLatestOptions {
 
 export function buildLatest({ registry, overrides, snapshots, now }: BuildLatestOptions): Latest {
   const latest = snapshots.at(-1);
-  const previous = snapshots.at(-2);
-  const earlier = snapshots.slice(0, -1);
+  const basis = new Map(SOURCES.map((s) => [s.code, basisFor(s.code, snapshots, now)]));
   const today = pragueDate(now);
   const shown = registry.stations.filter((s) => !s.hidden);
 
@@ -44,8 +43,12 @@ export function buildLatest({ registry, overrides, snapshots, now }: BuildLatest
   const phone = layoutCircles(placed, phoneFrame, MIN_DIAMETER_PHONE);
 
   const stations = shown.map((station): LatestStation => {
-    const sourceStatus = latest?.sources[station.source] ?? "failed";
-    const current = latest?.stations[station.id];
+    const index = basis.get(station.source)!;
+    const day = snapshots[index];
+    const previous = snapshots[index - 1];
+    const earlier = snapshots.slice(0, Math.max(index, 0));
+    const sourceStatus = day?.sources[station.source] ?? "failed";
+    const current = day?.stations[station.id];
     const lastKnown = current ? undefined : findLastKnown(station.id, earlier);
     const values = current ?? lastKnown;
     const override = overrides[station.id];
@@ -55,7 +58,7 @@ export function buildLatest({ registry, overrides, snapshots, now }: BuildLatest
     const { status, levelOnlyReason } = deriveStatus(
       {
         sourceStatus,
-        // Only today's measurement can make a station current.
+        // Only a measurement from the source's current snapshot can make a station current.
         measuredAt: current?.measuredAt ?? null,
         level: current?.level ?? null,
         storageLevel: station.levels.storage,
@@ -126,6 +129,16 @@ export function buildLatest({ registry, overrides, snapshots, now }: BuildLatest
       (a, b) => (b.desktop?.r ?? 0) - (a.desktop?.r ?? 0) || a.id.localeCompare(b.id),
     ),
   });
+}
+
+/**
+ * Index of the snapshot a source's stations are shown from: the latest one, or, when the source
+ * was not collected in it, the newest one under 36 hours old that has the source. So one failed
+ * run does not hide measurements that are still current. -1 when there are no snapshots.
+ */
+function basisFor(source: SourceCode, snapshots: Snapshot[], now: Date): number {
+  const newest = snapshots.findLastIndex((s) => s.sources[source] === "ok");
+  return newest >= 0 && !isStale(snapshots[newest]!.fetchedAt, now) ? newest : snapshots.length - 1;
 }
 
 function findLastKnown(id: Station["id"], earlier: Snapshot[]): SnapshotStation | undefined {
