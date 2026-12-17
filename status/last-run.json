@@ -1,23 +1,23 @@
 {
-  "at": "2026-12-16T17:58:25.860Z",
+  "at": "2026-12-17T08:30:39.055Z",
   "outcome": "stored",
   "reason": null,
-  "date": "2026-12-16",
+  "date": "2026-12-17",
   "sources": {
-    "pmo": "failed",
+    "pmo": "ok",
     "pod": "ok",
-    "poh": "paused",
+    "poh": "ok",
     "pvl": "ok",
     "pla": "ok"
   },
   "sourceReasons": {
-    "pmo": "robots.txt unreachable (TypeError: fetch failed (connect ECONNREFUSED 80.188.152.238:443))",
+    "pmo": null,
     "pod": null,
-    "poh": "Cloudflare bot challenge (403) for GitHub-hosted runners",
+    "poh": null,
     "pvl": null,
     "pla": null
   },
-  "stations": 65,
+  "stations": 117,
   "unmatched": [],
   "warnings": []
 }
