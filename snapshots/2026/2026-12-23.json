@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "date": "2026-12-23",
-  "fetchedAt": "2026-12-23T08:51:36.293Z",
+  "fetchedAt": "2026-12-23T14:55:11.837Z",
   "sources": {
     "pmo": "ok",
     "pod": "ok",
@@ -17,6 +17,2285 @@
     "pla": null
   },
   "stations": {
+    "pod-kruzberk": {
+      "measuredAt": "2026-12-23T15:40:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:40:00+01:00",
+      "level": 427.28,
+      "volume": 25.62,
+      "inflow": 1.98,
+      "outflow": 1.14,
+      "precipitation1h": 0,
+      "precipitation24h": null,
+      "airTemperature": 4,
+      "floodThresholds": {
+        "Qa": 2.38,
+        "Q1": 52.6,
+        "Q5": 111,
+        "Q20": 173,
+        "Q100": 258
+      },
+      "purpose": "Vodárenská",
+      "storage": {
+        "filled": 21.6,
+        "filledPct": 87.87,
+        "free": 2.98,
+        "freePct": 12.13
+      },
+      "retentionControllable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 6.927,
+        "freePct": 100
+      },
+      "retentionUncontrollable": {
+        "filled": null,
+        "filledPct": null,
+        "free": null,
+        "freePct": null
+      },
+      "note": ""
+    },
+    "pod-moravka": {
+      "measuredAt": "2026-12-23T15:40:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:40:00+01:00",
+      "level": 508.33,
+      "volume": 6.24,
+      "inflow": 7.08,
+      "outflow": 7.62,
+      "precipitation1h": 0,
+      "precipitation24h": null,
+      "airTemperature": 2,
+      "floodThresholds": {
+        "Qa": 1.47,
+        "Q1": 21.8,
+        "Q5": 67,
+        "Q20": 117,
+        "Q100": 187
+      },
+      "purpose": "Vodárenská",
+      "storage": {
+        "filled": 4.96,
+        "filledPct": 100,
+        "free": 0,
+        "freePct": 0
+      },
+      "retentionControllable": {
+        "filled": 0.797,
+        "filledPct": 15.3,
+        "free": 4.412,
+        "freePct": 84.7
+      },
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 1.294,
+        "freePct": 100
+      },
+      "note": ""
+    },
+    "pod-olesna": {
+      "measuredAt": "2026-12-23T15:40:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:40:00+01:00",
+      "level": 302.7,
+      "volume": 3.04,
+      "inflow": 1.08,
+      "outflow": 0.05,
+      "precipitation1h": 0,
+      "precipitation24h": null,
+      "airTemperature": 5,
+      "floodThresholds": {
+        "Qa": 0.56,
+        "Q1": 9.6,
+        "Q5": 26.9,
+        "Q20": 49.9,
+        "Q100": 87
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": 2.74,
+        "filledPct": 97.37,
+        "free": 0.07,
+        "freePct": 2.63
+      },
+      "retentionControllable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 0.388,
+        "freePct": 100
+      },
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 0.905,
+        "freePct": 100
+      },
+      "note": ""
+    },
+    "pod-slezska-harta": {
+      "measuredAt": "2026-12-23T15:40:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:40:00+01:00",
+      "level": 491.17,
+      "volume": 155.78,
+      "inflow": 0.97,
+      "outflow": 0.97,
+      "precipitation1h": 0,
+      "precipitation24h": null,
+      "airTemperature": 4,
+      "floodThresholds": {
+        "Qa": 4.77,
+        "Q1": 46,
+        "Q5": 100,
+        "Q20": 158,
+        "Q100": 235
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": 148.21,
+        "filledPct": 79.59,
+        "free": 38.02,
+        "freePct": 20.41
+      },
+      "retentionControllable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 7.157,
+        "freePct": 100
+      },
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 17.786,
+        "freePct": 100
+      },
+      "note": ""
+    },
+    "pod-sance": {
+      "measuredAt": "2026-12-23T15:40:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:40:00+01:00",
+      "level": 498.53,
+      "volume": 34.38,
+      "inflow": 10.37,
+      "outflow": 0.53,
+      "precipitation1h": 0,
+      "precipitation24h": null,
+      "airTemperature": 3,
+      "floodThresholds": {
+        "Qa": 2.05,
+        "Q1": 52.8,
+        "Q5": 132,
+        "Q20": 211,
+        "Q100": 313
+      },
+      "purpose": "Vodárenská",
+      "storage": {
+        "filled": 32.25,
+        "filledPct": 79.62,
+        "free": 8.26,
+        "freePct": 20.38
+      },
+      "retentionControllable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 5.821,
+        "freePct": 100
+      },
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 7.908,
+        "freePct": 100
+      },
+      "note": ""
+    },
+    "pod-terlicko": {
+      "measuredAt": "2026-12-23T15:40:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:40:00+01:00",
+      "level": 275.02,
+      "volume": 21.29,
+      "inflow": 4.47,
+      "outflow": 1.02,
+      "precipitation1h": 0,
+      "precipitation24h": null,
+      "airTemperature": 4,
+      "floodThresholds": {
+        "Qa": 0.88,
+        "Q1": 27.8,
+        "Q5": 61.2,
+        "Q20": 98.1,
+        "Q100": 150
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": 20.65,
+        "filledPct": 93.8,
+        "free": 1.36,
+        "freePct": 6.2
+      },
+      "retentionControllable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 1.468,
+        "freePct": 100
+      },
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 3.267,
+        "freePct": 100
+      },
+      "note": ""
+    },
+    "pod-zermanice": {
+      "measuredAt": "2026-12-23T15:40:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:40:00+01:00",
+      "level": 291.06,
+      "volume": 19.37,
+      "inflow": 12.1,
+      "outflow": 2.78,
+      "precipitation1h": 0,
+      "precipitation24h": null,
+      "airTemperature": 4,
+      "floodThresholds": {
+        "Qa": 0.99,
+        "Q1": 16.2,
+        "Q5": 34.1,
+        "Q20": 53.3,
+        "Q100": 79.5
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": 18.39,
+        "filledPct": 99.53,
+        "free": 0.09,
+        "freePct": 0.47
+      },
+      "retentionControllable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 5.819,
+        "freePct": 100
+      },
+      "retentionUncontrollable": {
+        "filled": null,
+        "filledPct": null,
+        "free": null,
+        "freePct": null
+      },
+      "note": ""
+    },
+    "pvl-bilsko": {
+      "measuredAt": "2026-12-23T15:45:00+01:00",
+      "volumesMeasuredAt": null,
+      "level": 463.42,
+      "volume": null,
+      "inflow": null,
+      "outflow": null,
+      "precipitation1h": null,
+      "precipitation24h": null,
+      "airTemperature": null,
+      "floodThresholds": {
+        "Qa": 0.03,
+        "Q1": 2.1,
+        "Q5": 6.7,
+        "Q20": 13.9,
+        "Q100": 25
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": null,
+        "filledPct": null,
+        "free": null,
+        "freePct": null
+      },
+      "retentionControllable": {
+        "filled": null,
+        "filledPct": null,
+        "free": null,
+        "freePct": null
+      },
+      "retentionUncontrollable": {
+        "filled": null,
+        "filledPct": null,
+        "free": null,
+        "freePct": null
+      },
+      "note": ""
+    },
+    "pvl-ceske-udoli": {
+      "measuredAt": "2026-12-23T15:50:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:00:00+01:00",
+      "level": 313.44,
+      "volume": 2.95,
+      "inflow": 1.91,
+      "outflow": 1.86,
+      "precipitation1h": null,
+      "precipitation24h": 0,
+      "airTemperature": 2.5,
+      "floodThresholds": {
+        "Qa": 5.49,
+        "Q1": 45,
+        "Q5": 107,
+        "Q20": 180,
+        "Q100": 287
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": 2.32,
+        "filledPct": 92.74,
+        "free": 0.18,
+        "freePct": 7.26
+      },
+      "retentionControllable": "undefined-zone",
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 2.141,
+        "freePct": 100
+      },
+      "note": ""
+    },
+    "pvl-cihadla": {
+      "measuredAt": null,
+      "volumesMeasuredAt": null,
+      "level": null,
+      "volume": null,
+      "inflow": null,
+      "outflow": null,
+      "precipitation1h": null,
+      "precipitation24h": null,
+      "airTemperature": null,
+      "floodThresholds": null,
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": null,
+        "filledPct": null,
+        "free": null,
+        "freePct": null
+      },
+      "retentionControllable": {
+        "filled": null,
+        "filledPct": null,
+        "free": null,
+        "freePct": null
+      },
+      "retentionUncontrollable": {
+        "filled": null,
+        "filledPct": null,
+        "free": null,
+        "freePct": null
+      },
+      "note": ""
+    },
+    "pvl-dolejsi-padrtsky-rybnik": {
+      "measuredAt": "2026-12-23T15:30:00+01:00",
+      "volumesMeasuredAt": null,
+      "level": 632.9,
+      "volume": null,
+      "inflow": null,
+      "outflow": null,
+      "precipitation1h": null,
+      "precipitation24h": null,
+      "airTemperature": null,
+      "floodThresholds": {
+        "Qa": 0.2,
+        "Q1": 3.83,
+        "Q5": 9.91,
+        "Q20": 17.7,
+        "Q100": 29.9
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": null,
+        "filledPct": null,
+        "free": null,
+        "freePct": null
+      },
+      "retentionControllable": {
+        "filled": null,
+        "filledPct": null,
+        "free": null,
+        "freePct": null
+      },
+      "retentionUncontrollable": {
+        "filled": null,
+        "filledPct": null,
+        "free": null,
+        "freePct": null
+      },
+      "note": ""
+    },
+    "pvl-dratenik": {
+      "measuredAt": "2026-12-23T15:50:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:00:00+01:00",
+      "level": 416.74,
+      "volume": 0.09,
+      "inflow": null,
+      "outflow": null,
+      "precipitation1h": null,
+      "precipitation24h": null,
+      "airTemperature": null,
+      "floodThresholds": {
+        "Qa": 0.16,
+        "Q1": 3.3,
+        "Q5": 10.3,
+        "Q20": 20.4,
+        "Q100": 37.8
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": 0.08,
+        "filledPct": 100,
+        "free": 0,
+        "freePct": 0
+      },
+      "retentionControllable": "undefined-zone",
+      "retentionUncontrollable": {
+        "filled": 0.002,
+        "filledPct": 4.63,
+        "free": 0.049,
+        "freePct": 95.37
+      },
+      "note": ""
+    },
+    "pvl-hnevkovice": {
+      "measuredAt": "2026-12-23T15:50:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:00:00+01:00",
+      "level": 369.23,
+      "volume": 18.76,
+      "inflow": null,
+      "outflow": 13.09,
+      "precipitation1h": null,
+      "precipitation24h": null,
+      "airTemperature": null,
+      "floodThresholds": {
+        "Qa": 30.8,
+        "Q1": 200,
+        "Q5": 374,
+        "Q20": 543,
+        "Q100": 760
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": 9.82,
+        "filledPct": 80.81,
+        "free": 2.33,
+        "freePct": 19.19
+      },
+      "retentionControllable": "undefined-zone",
+      "retentionUncontrollable": "undefined-zone",
+      "note": ""
+    },
+    "pvl-horejsi-padrtsky-rybnik": {
+      "measuredAt": "2026-12-23T15:30:00+01:00",
+      "volumesMeasuredAt": null,
+      "level": 635.04,
+      "volume": null,
+      "inflow": null,
+      "outflow": null,
+      "precipitation1h": null,
+      "precipitation24h": null,
+      "airTemperature": 1.5,
+      "floodThresholds": {
+        "Qa": 0.15,
+        "Q1": 3.23,
+        "Q5": 8.35,
+        "Q20": 14.9,
+        "Q100": 25.2
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": null,
+        "filledPct": null,
+        "free": null,
+        "freePct": null
+      },
+      "retentionControllable": {
+        "filled": null,
+        "filledPct": null,
+        "free": null,
+        "freePct": null
+      },
+      "retentionUncontrollable": {
+        "filled": null,
+        "filledPct": null,
+        "free": null,
+        "freePct": null
+      },
+      "note": ""
+    },
+    "pvl-hracholusky": {
+      "measuredAt": "2026-12-23T15:50:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:00:00+01:00",
+      "level": 349.88,
+      "volume": 22.98,
+      "inflow": 3.54,
+      "outflow": 2.22,
+      "precipitation1h": null,
+      "precipitation24h": 0,
+      "airTemperature": 1.7,
+      "floodThresholds": {
+        "Qa": 8.28,
+        "Q1": 60.7,
+        "Q5": 129,
+        "Q20": 203,
+        "Q100": 305
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": 17.87,
+        "filledPct": 55.81,
+        "free": 14.15,
+        "freePct": 44.19
+      },
+      "retentionControllable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 4.579,
+        "freePct": 100
+      },
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 12.921,
+        "freePct": 100
+      },
+      "note": ""
+    },
+    "pvl-humenice": {
+      "measuredAt": "2026-12-23T15:50:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:00:00+01:00",
+      "level": 535.74,
+      "volume": 0.13,
+      "inflow": 0.12,
+      "outflow": 0.13,
+      "precipitation1h": null,
+      "precipitation24h": null,
+      "airTemperature": 4.1,
+      "floodThresholds": {
+        "Qa": 0.32,
+        "Q1": 4.1,
+        "Q5": 12,
+        "Q20": 23,
+        "Q100": 40
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": 0.11,
+        "filledPct": 92.3,
+        "free": 0.01,
+        "freePct": 7.7
+      },
+      "retentionControllable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 0.485,
+        "freePct": 100
+      },
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 0.184,
+        "freePct": 100
+      },
+      "note": ""
+    },
+    "pvl-husinec": {
+      "measuredAt": "2026-12-23T15:50:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:00:00+01:00",
+      "level": 519.93,
+      "volume": 1.98,
+      "inflow": 0.94,
+      "outflow": 0.46,
+      "precipitation1h": null,
+      "precipitation24h": null,
+      "airTemperature": 4.4,
+      "floodThresholds": {
+        "Qa": 2.08,
+        "Q1": 22,
+        "Q5": 55,
+        "Q20": 97,
+        "Q100": 150
+      },
+      "purpose": "Vodárenská",
+      "storage": {
+        "filled": 1.21,
+        "filledPct": 58.9,
+        "free": 0.85,
+        "freePct": 41.1
+      },
+      "retentionControllable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 2.814,
+        "freePct": 100
+      },
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 0.909,
+        "freePct": 100
+      },
+      "note": ""
+    },
+    "pvl-jince": {
+      "measuredAt": null,
+      "volumesMeasuredAt": null,
+      "level": null,
+      "volume": null,
+      "inflow": null,
+      "outflow": null,
+      "precipitation1h": null,
+      "precipitation24h": null,
+      "airTemperature": null,
+      "floodThresholds": {
+        "Qa": 0.03,
+        "Q1": 1,
+        "Q5": 3.6,
+        "Q20": 7.6,
+        "Q100": 15.1
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": null,
+        "filledPct": null,
+        "free": null,
+        "freePct": null
+      },
+      "retentionControllable": {
+        "filled": null,
+        "filledPct": null,
+        "free": null,
+        "freePct": null
+      },
+      "retentionUncontrollable": {
+        "filled": null,
+        "filledPct": null,
+        "free": null,
+        "freePct": null
+      },
+      "note": ""
+    },
+    "pvl-kamyk": {
+      "measuredAt": "2026-12-23T15:50:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:00:00+01:00",
+      "level": 282.61,
+      "volume": 9.36,
+      "inflow": 57.58,
+      "outflow": 40.81,
+      "precipitation1h": null,
+      "precipitation24h": null,
+      "airTemperature": null,
+      "floodThresholds": {
+        "Qa": 83.7,
+        "Q1": 500,
+        "Q5": 975,
+        "Q20": 1453,
+        "Q100": 2065
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": 1.03,
+        "filledPct": 22.19,
+        "free": 3.62,
+        "freePct": 77.81
+      },
+      "retentionControllable": "undefined-zone",
+      "retentionUncontrollable": "undefined-zone",
+      "note": ""
+    },
+    "pvl-karhof": {
+      "measuredAt": "2026-12-23T15:40:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:00:00+01:00",
+      "level": 668.03,
+      "volume": 0.31,
+      "inflow": null,
+      "outflow": null,
+      "precipitation1h": null,
+      "precipitation24h": null,
+      "airTemperature": null,
+      "floodThresholds": {
+        "Qa": 0.08,
+        "Q1": 2.5,
+        "Q5": 5.8,
+        "Q20": 9.6,
+        "Q100": 15
+      },
+      "purpose": "Vodárenská",
+      "storage": {
+        "filled": 0.2,
+        "filledPct": 67.88,
+        "free": 0.09,
+        "freePct": 32.12
+      },
+      "retentionControllable": "undefined-zone",
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 0.175,
+        "freePct": 100
+      },
+      "note": ""
+    },
+    "pvl-klabava": {
+      "measuredAt": "2026-12-23T15:50:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:00:00+01:00",
+      "level": 345.57,
+      "volume": 0.86,
+      "inflow": 2.94,
+      "outflow": 3.51,
+      "precipitation1h": null,
+      "precipitation24h": 0.2,
+      "airTemperature": 3.7,
+      "floodThresholds": {
+        "Qa": 2.04,
+        "Q1": 26.9,
+        "Q5": 68.9,
+        "Q20": 121,
+        "Q100": 201
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": 0.37,
+        "filledPct": 88.41,
+        "free": 0.05,
+        "freePct": 11.59
+      },
+      "retentionControllable": "undefined-zone",
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 4.151,
+        "freePct": 100
+      },
+      "note": ""
+    },
+    "pvl-klicava": {
+      "measuredAt": "2026-12-23T15:50:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:00:00+01:00",
+      "level": 291.83,
+      "volume": 6.86,
+      "inflow": 0.04,
+      "outflow": 0.01,
+      "precipitation1h": null,
+      "precipitation24h": 0,
+      "airTemperature": 4.7,
+      "floodThresholds": {
+        "Qa": 0.23,
+        "Q1": 7.6,
+        "Q5": 16.8,
+        "Q20": 27,
+        "Q100": 41.5
+      },
+      "purpose": "Vodárenská",
+      "storage": {
+        "filled": 6.74,
+        "filledPct": 85.81,
+        "free": 1.12,
+        "freePct": 14.19
+      },
+      "retentionControllable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 0.573,
+        "freePct": 100
+      },
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 1.598,
+        "freePct": 100
+      },
+      "note": ""
+    },
+    "pvl-korensko": {
+      "measuredAt": "2026-12-23T15:50:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:00:00+01:00",
+      "level": 351.47,
+      "volume": 2.39,
+      "inflow": 16.59,
+      "outflow": 21.78,
+      "precipitation1h": null,
+      "precipitation24h": null,
+      "airTemperature": 3.2,
+      "floodThresholds": {
+        "Qa": 55.2,
+        "Q1": 322,
+        "Q5": 597,
+        "Q20": 862,
+        "Q100": 1200
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": 1.32,
+        "filledPct": 76.56,
+        "free": 0.41,
+        "freePct": 23.44
+      },
+      "retentionControllable": "undefined-zone",
+      "retentionUncontrollable": "undefined-zone",
+      "note": ""
+    },
+    "pvl-laz": {
+      "measuredAt": "2026-12-23T15:50:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:00:00+01:00",
+      "level": 640.18,
+      "volume": 0.67,
+      "inflow": null,
+      "outflow": 0.05,
+      "precipitation1h": null,
+      "precipitation24h": 0,
+      "airTemperature": 1.8,
+      "floodThresholds": {
+        "Qa": 0.06,
+        "Q1": 1.8,
+        "Q5": 5.5,
+        "Q20": 10.4,
+        "Q100": 18.8
+      },
+      "purpose": "Vodárenská",
+      "storage": {
+        "filled": 0.65,
+        "filledPct": 80.34,
+        "free": 0.16,
+        "freePct": 19.66
+      },
+      "retentionControllable": "undefined-zone",
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 0.132,
+        "freePct": 100
+      },
+      "note": ""
+    },
+    "pvl-lipno-1": {
+      "measuredAt": "2026-12-23T15:50:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:00:00+01:00",
+      "level": 721.64,
+      "volume": 145.59,
+      "inflow": 6.48,
+      "outflow": 1.51,
+      "precipitation1h": null,
+      "precipitation24h": null,
+      "airTemperature": null,
+      "floodThresholds": {
+        "Qa": 13.16,
+        "Q1": 68,
+        "Q5": 140,
+        "Q20": 215,
+        "Q100": 317
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": 122.24,
+        "filledPct": 48.32,
+        "free": 130.75,
+        "freePct": 51.68
+      },
+      "retentionControllable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 33.156,
+        "freePct": 100
+      },
+      "retentionUncontrollable": "undefined-zone",
+      "note": ""
+    },
+    "pvl-lipno-2": {
+      "measuredAt": "2026-12-23T15:50:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:00:00+01:00",
+      "level": 561.18,
+      "volume": 1.08,
+      "inflow": 6,
+      "outflow": 6.01,
+      "precipitation1h": null,
+      "precipitation24h": null,
+      "airTemperature": null,
+      "floodThresholds": {
+        "Qa": 13.4,
+        "Q1": 70,
+        "Q5": 145,
+        "Q20": 223,
+        "Q100": 328
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": 0.85,
+        "filledPct": 59.18,
+        "free": 0.59,
+        "freePct": 40.82
+      },
+      "retentionControllable": "undefined-zone",
+      "retentionUncontrollable": "undefined-zone",
+      "note": ""
+    },
+    "pvl-lucina": {
+      "measuredAt": "2026-12-23T15:50:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:00:00+01:00",
+      "level": 530.68,
+      "volume": 2.94,
+      "inflow": 0.33,
+      "outflow": 1.23,
+      "precipitation1h": null,
+      "precipitation24h": 0,
+      "airTemperature": 2.9,
+      "floodThresholds": {
+        "Qa": 1.09,
+        "Q1": 5.89,
+        "Q5": 16.8,
+        "Q20": 31.4,
+        "Q100": 55.2
+      },
+      "purpose": "Vodárenská",
+      "storage": {
+        "filled": 2.59,
+        "filledPct": 75,
+        "free": 0.86,
+        "freePct": 25
+      },
+      "retentionControllable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 0.798,
+        "freePct": 100
+      },
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 1.14,
+        "freePct": 100
+      },
+      "note": ""
+    },
+    "pvl-nemcice": {
+      "measuredAt": "2026-12-23T15:00:00+01:00",
+      "volumesMeasuredAt": null,
+      "level": null,
+      "volume": null,
+      "inflow": null,
+      "outflow": null,
+      "precipitation1h": null,
+      "precipitation24h": null,
+      "airTemperature": 4.7,
+      "floodThresholds": {
+        "Qa": 0.45,
+        "Q1": 9.5,
+        "Q5": 20,
+        "Q20": 31,
+        "Q100": 46.5
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": null,
+        "filledPct": null,
+        "free": null,
+        "freePct": null
+      },
+      "retentionControllable": {
+        "filled": null,
+        "filledPct": null,
+        "free": null,
+        "freePct": null
+      },
+      "retentionUncontrollable": {
+        "filled": null,
+        "filledPct": null,
+        "free": null,
+        "freePct": null
+      },
+      "note": ""
+    },
+    "pvl-nyrsko": {
+      "measuredAt": "2026-12-23T15:50:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:00:00+01:00",
+      "level": 518.06,
+      "volume": 12.57,
+      "inflow": null,
+      "outflow": 0.59,
+      "precipitation1h": null,
+      "precipitation24h": 0,
+      "airTemperature": null,
+      "floodThresholds": {
+        "Qa": 1.45,
+        "Q1": 9.82,
+        "Q5": 24,
+        "Q20": 41.1,
+        "Q100": 66.4
+      },
+      "purpose": "Vodárenská",
+      "storage": {
+        "filled": 11.6,
+        "filledPct": 72.66,
+        "free": 4.36,
+        "freePct": 27.34
+      },
+      "retentionControllable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 2.008,
+        "freePct": 100
+      },
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 1.812,
+        "freePct": 100
+      },
+      "note": ""
+    },
+    "pvl-obecnice": {
+      "measuredAt": "2026-12-23T15:50:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:00:00+01:00",
+      "level": 563.4,
+      "volume": 0.43,
+      "inflow": 0.1,
+      "outflow": 0.14,
+      "precipitation1h": null,
+      "precipitation24h": 0,
+      "airTemperature": 2.5,
+      "floodThresholds": {
+        "Qa": 0.08,
+        "Q1": 1.8,
+        "Q5": 7,
+        "Q20": 13.2,
+        "Q100": 21.4
+      },
+      "purpose": "Vodárenská",
+      "storage": {
+        "filled": 0.42,
+        "filledPct": 77.61,
+        "free": 0.12,
+        "freePct": 22.39
+      },
+      "retentionControllable": "undefined-zone",
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 0.16,
+        "freePct": 100
+      },
+      "note": ""
+    },
+    "pvl-orlik": {
+      "measuredAt": "2026-12-23T15:50:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:00:00+01:00",
+      "level": 334.77,
+      "volume": 346.9,
+      "inflow": 30.67,
+      "outflow": 0,
+      "precipitation1h": null,
+      "precipitation24h": null,
+      "airTemperature": null,
+      "floodThresholds": {
+        "Qa": 83.4,
+        "Q1": 498,
+        "Q5": 966,
+        "Q20": 1440,
+        "Q100": 2050
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": 66.9,
+        "filledPct": 19.5,
+        "free": 276.17,
+        "freePct": 80.5
+      },
+      "retentionControllable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 93.422,
+        "freePct": 100
+      },
+      "retentionUncontrollable": "undefined-zone",
+      "note": ""
+    },
+    "pvl-pilska-u-pribrame": {
+      "measuredAt": "2026-12-23T15:40:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:00:00+01:00",
+      "level": 669.61,
+      "volume": null,
+      "inflow": null,
+      "outflow": 0.01,
+      "precipitation1h": null,
+      "precipitation24h": 0,
+      "airTemperature": 1.5,
+      "floodThresholds": {
+        "Qa": 0.05,
+        "Q1": 1.2,
+        "Q5": 3.6,
+        "Q20": 6.9,
+        "Q100": 12.4
+      },
+      "purpose": "Vodárenská",
+      "storage": {
+        "filled": 1,
+        "filledPct": 74.13,
+        "free": 0.35,
+        "freePct": 25.87
+      },
+      "retentionControllable": "undefined-zone",
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 0.282,
+        "freePct": 100
+      },
+      "note": "Odtok zadáván 1x denně v 7:00."
+    },
+    "pvl-pilska-u-zdaru": {
+      "measuredAt": "2026-12-23T15:50:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:00:00+01:00",
+      "level": 575.56,
+      "volume": 1,
+      "inflow": null,
+      "outflow": 0.01,
+      "precipitation1h": null,
+      "precipitation24h": null,
+      "airTemperature": 3.1,
+      "floodThresholds": {
+        "Qa": 0.39,
+        "Q1": 7.3,
+        "Q5": 15.2,
+        "Q20": 17.1,
+        "Q100": 22.8
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": 0.94,
+        "filledPct": 64.63,
+        "free": 0.51,
+        "freePct": 35.37
+      },
+      "retentionControllable": "undefined-zone",
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 0.394,
+        "freePct": 100
+      },
+      "note": ""
+    },
+    "pvl-plzen-struncovy-sady": {
+      "measuredAt": null,
+      "volumesMeasuredAt": null,
+      "level": null,
+      "volume": null,
+      "inflow": null,
+      "outflow": null,
+      "precipitation1h": null,
+      "precipitation24h": null,
+      "airTemperature": null,
+      "floodThresholds": {
+        "Qa": 8.55,
+        "Q1": 82,
+        "Q5": 129,
+        "Q20": 214,
+        "Q100": 400
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": null,
+        "filledPct": null,
+        "free": null,
+        "freePct": null
+      },
+      "retentionControllable": {
+        "filled": null,
+        "filledPct": null,
+        "free": null,
+        "freePct": null
+      },
+      "retentionUncontrollable": {
+        "filled": null,
+        "filledPct": null,
+        "free": null,
+        "freePct": null
+      },
+      "note": ""
+    },
+    "pvl-rimov": {
+      "measuredAt": "2026-12-23T15:40:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:00:00+01:00",
+      "level": 463.14,
+      "volume": 19.13,
+      "inflow": 2.24,
+      "outflow": 0.2,
+      "precipitation1h": null,
+      "precipitation24h": null,
+      "airTemperature": 5.1,
+      "floodThresholds": {
+        "Qa": 4.1,
+        "Q1": 50,
+        "Q5": 118,
+        "Q20": 197,
+        "Q100": 283
+      },
+      "purpose": "Vodárenská",
+      "storage": {
+        "filled": 17.06,
+        "filledPct": 56.85,
+        "free": 12.95,
+        "freePct": 43.15
+      },
+      "retentionControllable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 1.552,
+        "freePct": 100
+      },
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 0.169,
+        "freePct": 100
+      },
+      "note": ""
+    },
+    "pvl-sedlice": {
+      "measuredAt": "2026-12-23T15:50:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:00:00+01:00",
+      "level": 446.79,
+      "volume": 1.58,
+      "inflow": 1.31,
+      "outflow": 1.28,
+      "precipitation1h": null,
+      "precipitation24h": 0,
+      "airTemperature": 3.6,
+      "floodThresholds": {
+        "Qa": 2.58,
+        "Q1": 29.6,
+        "Q5": 63.5,
+        "Q20": 100,
+        "Q100": 150.5
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": 0.75,
+        "filledPct": 79.24,
+        "free": 0.2,
+        "freePct": 20.76
+      },
+      "retentionControllable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 0.096,
+        "freePct": 100
+      },
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 0.35,
+        "freePct": 100
+      },
+      "note": ""
+    },
+    "pvl-slapy": {
+      "measuredAt": "2026-12-23T15:50:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:00:00+01:00",
+      "level": 264.65,
+      "volume": 205.15,
+      "inflow": 83.05,
+      "outflow": 0,
+      "precipitation1h": null,
+      "precipitation24h": null,
+      "airTemperature": 5.9,
+      "floodThresholds": {
+        "Qa": 84.7,
+        "Q1": 450,
+        "Q5": 1087,
+        "Q20": 1702,
+        "Q100": 2503
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": 136.35,
+        "filledPct": 68,
+        "free": 64.15,
+        "freePct": 32
+      },
+      "retentionControllable": "undefined-zone",
+      "retentionUncontrollable": "undefined-zone",
+      "note": ""
+    },
+    "pvl-sobenov": {
+      "measuredAt": "2026-12-23T15:30:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:00:00+01:00",
+      "level": 581.13,
+      "volume": 0.03,
+      "inflow": null,
+      "outflow": null,
+      "precipitation1h": null,
+      "precipitation24h": 0.2,
+      "airTemperature": 3.5,
+      "floodThresholds": {
+        "Qa": 1.66,
+        "Q1": 21,
+        "Q5": 52,
+        "Q20": 89,
+        "Q100": 145
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": 0.02,
+        "filledPct": 32,
+        "free": 0.04,
+        "freePct": 68
+      },
+      "retentionControllable": "undefined-zone",
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 0.098,
+        "freePct": 100
+      },
+      "note": ""
+    },
+    "pvl-staviste": {
+      "measuredAt": "2026-12-23T15:50:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:00:00+01:00",
+      "level": 580.06,
+      "volume": 0.35,
+      "inflow": null,
+      "outflow": 0.04,
+      "precipitation1h": null,
+      "precipitation24h": 0,
+      "airTemperature": 2.9,
+      "floodThresholds": {
+        "Qa": 0.19,
+        "Q1": 6.9,
+        "Q5": 11.9,
+        "Q20": 16.5,
+        "Q100": 22
+      },
+      "purpose": "Vodárenská",
+      "storage": {
+        "filled": 0.32,
+        "filledPct": 83.14,
+        "free": 0.07,
+        "freePct": 16.86
+      },
+      "retentionControllable": "undefined-zone",
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 0.139,
+        "freePct": 100
+      },
+      "note": ""
+    },
+    "pvl-strz": {
+      "measuredAt": "2026-12-23T15:50:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:00:00+01:00",
+      "level": 588.58,
+      "volume": 0.36,
+      "inflow": null,
+      "outflow": 0.03,
+      "precipitation1h": null,
+      "precipitation24h": null,
+      "airTemperature": null,
+      "floodThresholds": {
+        "Qa": 0.31,
+        "Q1": 7.7,
+        "Q5": 12.8,
+        "Q20": 17.5,
+        "Q100": 23.2
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": 0.3,
+        "filledPct": 99.21,
+        "free": 0,
+        "freePct": 0.79
+      },
+      "retentionControllable": "undefined-zone",
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 0.136,
+        "freePct": 100
+      },
+      "note": ""
+    },
+    "pvl-suchomasty": {
+      "measuredAt": "2026-12-23T15:50:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:00:00+01:00",
+      "level": 260.1,
+      "volume": 0.41,
+      "inflow": 0.04,
+      "outflow": 0.03,
+      "precipitation1h": null,
+      "precipitation24h": null,
+      "airTemperature": null,
+      "floodThresholds": {
+        "Qa": 0.13,
+        "Q1": 4.1,
+        "Q5": 12,
+        "Q20": 22.9,
+        "Q100": 41
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": 0.41,
+        "filledPct": 99.91,
+        "free": 0,
+        "freePct": 0.09
+      },
+      "retentionControllable": "undefined-zone",
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 0.073,
+        "freePct": 100
+      },
+      "note": ""
+    },
+    "pvl-stechovice": {
+      "measuredAt": "2026-12-23T15:50:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:00:00+01:00",
+      "level": 218.86,
+      "volume": 9.94,
+      "inflow": 27.38,
+      "outflow": 0,
+      "precipitation1h": null,
+      "precipitation24h": null,
+      "airTemperature": null,
+      "floodThresholds": {
+        "Qa": 85.1,
+        "Q1": 526,
+        "Q5": 1055,
+        "Q20": 1750,
+        "Q100": 2400
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": 3.7,
+        "filledPct": 87.9,
+        "free": 0.51,
+        "freePct": 12.1
+      },
+      "retentionControllable": "undefined-zone",
+      "retentionUncontrollable": "undefined-zone",
+      "note": ""
+    },
+    "pvl-svihov-zelivka": {
+      "measuredAt": "2026-12-23T15:50:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:00:00+01:00",
+      "level": 372.82,
+      "volume": 211.37,
+      "inflow": 2.52,
+      "outflow": 0.18,
+      "precipitation1h": null,
+      "precipitation24h": null,
+      "airTemperature": 0,
+      "floodThresholds": {
+        "Qa": 6.93,
+        "Q1": 71,
+        "Q5": 143,
+        "Q20": 217,
+        "Q100": 316
+      },
+      "purpose": "Vodárenská",
+      "storage": {
+        "filled": 190.87,
+        "filledPct": 77.57,
+        "free": 55.19,
+        "freePct": 22.43
+      },
+      "retentionControllable": "undefined-zone",
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 42.413,
+        "freePct": 100
+      },
+      "note": ""
+    },
+    "pvl-trnavka": {
+      "measuredAt": "2026-12-23T15:50:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:00:00+01:00",
+      "level": 412.49,
+      "volume": 4.92,
+      "inflow": 0.85,
+      "outflow": 0.56,
+      "precipitation1h": null,
+      "precipitation24h": null,
+      "airTemperature": 4.8,
+      "floodThresholds": {
+        "Qa": 2.06,
+        "Q1": 26,
+        "Q5": 55,
+        "Q20": 86,
+        "Q100": 128
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": 1.72,
+        "filledPct": 81.08,
+        "free": 0.4,
+        "freePct": 18.92
+      },
+      "retentionControllable": "undefined-zone",
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 1.365,
+        "freePct": 100
+      },
+      "note": ""
+    },
+    "pvl-vrane": {
+      "measuredAt": "2026-12-23T15:50:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:00:00+01:00",
+      "level": 199.84,
+      "volume": 10.48,
+      "inflow": 31.29,
+      "outflow": 19.68,
+      "precipitation1h": null,
+      "precipitation24h": null,
+      "airTemperature": 4.8,
+      "floodThresholds": {
+        "Qa": 111,
+        "Q1": 550,
+        "Q5": 1330,
+        "Q20": 2050,
+        "Q100": 2670
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": 1.9,
+        "filledPct": 75.31,
+        "free": 0.62,
+        "freePct": 24.69
+      },
+      "retentionControllable": "undefined-zone",
+      "retentionUncontrollable": "undefined-zone",
+      "note": ""
+    },
+    "pvl-vresnik": {
+      "measuredAt": "2026-12-23T15:50:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:00:00+01:00",
+      "level": 407.6,
+      "volume": 0.14,
+      "inflow": 1.21,
+      "outflow": 1.77,
+      "precipitation1h": null,
+      "precipitation24h": null,
+      "airTemperature": null,
+      "floodThresholds": {
+        "Qa": 2.71,
+        "Q1": 1,
+        "Q5": 51.7,
+        "Q20": 84.1,
+        "Q100": 133
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": 0.06,
+        "filledPct": 100,
+        "free": 0,
+        "freePct": 0
+      },
+      "retentionControllable": "undefined-zone",
+      "retentionUncontrollable": {
+        "filled": 0.001,
+        "filledPct": 0.29,
+        "free": 0.24,
+        "freePct": 99.71
+      },
+      "note": ""
+    },
+    "pvl-zaskalska": {
+      "measuredAt": "2026-12-23T15:40:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:00:00+01:00",
+      "level": 448.84,
+      "volume": 0.67,
+      "inflow": null,
+      "outflow": null,
+      "precipitation1h": null,
+      "precipitation24h": 0,
+      "airTemperature": 3.1,
+      "floodThresholds": {
+        "Qa": 0.13,
+        "Q1": 3.1,
+        "Q5": 9.8,
+        "Q20": 19.4,
+        "Q100": 36
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": 0.6,
+        "filledPct": 100,
+        "free": 0,
+        "freePct": 0
+      },
+      "retentionControllable": "undefined-zone",
+      "retentionUncontrollable": {
+        "filled": 0.006,
+        "filledPct": 7.5,
+        "free": 0.071,
+        "freePct": 92.5
+      },
+      "note": ""
+    },
+    "pvl-zhejral": {
+      "measuredAt": "2026-12-23T15:40:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:00:00+01:00",
+      "level": 678.34,
+      "volume": 0.14,
+      "inflow": null,
+      "outflow": null,
+      "precipitation1h": null,
+      "precipitation24h": null,
+      "airTemperature": null,
+      "floodThresholds": {
+        "Qa": 0.04,
+        "Q1": 2,
+        "Q5": 4.6,
+        "Q20": 7.6,
+        "Q100": 12
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": 0.14,
+        "filledPct": 86.94,
+        "free": 0.02,
+        "freePct": 13.06
+      },
+      "retentionControllable": "undefined-zone",
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 0.132,
+        "freePct": 100
+      },
+      "note": ""
+    },
+    "pvl-zlutice": {
+      "measuredAt": "2026-12-23T15:50:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T07:00:00+01:00",
+      "level": 502.33,
+      "volume": 5.76,
+      "inflow": 0.31,
+      "outflow": 0.22,
+      "precipitation1h": null,
+      "precipitation24h": 0,
+      "airTemperature": 4.6,
+      "floodThresholds": {
+        "Qa": 1.24,
+        "Q1": 8.79,
+        "Q5": 28.6,
+        "Q20": 41.9,
+        "Q100": 85.1
+      },
+      "purpose": "Vodárenská",
+      "storage": {
+        "filled": 4.91,
+        "filledPct": 47.74,
+        "free": 5.37,
+        "freePct": 52.26
+      },
+      "retentionControllable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 1.309,
+        "freePct": 100
+      },
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 2.81,
+        "freePct": 100
+      },
+      "note": "Hladina ručně 1x denně v 7:00."
+    },
+    "pla-bedrichov": {
+      "measuredAt": "2026-12-23T15:40:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:40:00+01:00",
+      "level": 773.04,
+      "volume": 1.59,
+      "inflow": 0.14,
+      "outflow": 0.71,
+      "precipitation1h": null,
+      "precipitation24h": 0,
+      "airTemperature": -0.04,
+      "floodThresholds": {
+        "Qa": 0.27,
+        "Q1": 4.57,
+        "Q5": 12.9,
+        "Q20": 24,
+        "Q100": 41.9
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": 1.55,
+        "filledPct": 90.59,
+        "free": 0.16,
+        "freePct": 9.41
+      },
+      "retentionControllable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 0.233,
+        "freePct": 100
+      },
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 0.122,
+        "freePct": 100
+      },
+      "note": ""
+    },
+    "pla-fojtka": {
+      "measuredAt": "2026-12-23T15:40:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:40:00+01:00",
+      "level": 389.13,
+      "volume": 0.13,
+      "inflow": 0.32,
+      "outflow": 0.32,
+      "precipitation1h": null,
+      "precipitation24h": 0,
+      "airTemperature": 2.18,
+      "floodThresholds": {
+        "Qa": 0.14,
+        "Q1": 2.97,
+        "Q5": 8.37,
+        "Q20": 16.7,
+        "Q100": 31.6
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": 0.11,
+        "filledPct": 86.91,
+        "free": 0.02,
+        "freePct": 13.09
+      },
+      "retentionControllable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 0.142,
+        "freePct": 100
+      },
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 0.03,
+        "freePct": 100
+      },
+      "note": ""
+    },
+    "pla-hamry": {
+      "measuredAt": "2026-12-23T15:50:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:50:00+01:00",
+      "level": 597.78,
+      "volume": 1.21,
+      "inflow": 0.79,
+      "outflow": 0.62,
+      "precipitation1h": null,
+      "precipitation24h": 0,
+      "airTemperature": 3.04,
+      "floodThresholds": {
+        "Qa": 0.56,
+        "Q1": 5.74,
+        "Q5": 12.7,
+        "Q20": 22.9,
+        "Q100": 40.8
+      },
+      "purpose": "Vodárenská",
+      "storage": {
+        "filled": 1.12,
+        "filledPct": 95.82,
+        "free": 0.05,
+        "freePct": 4.18
+      },
+      "retentionControllable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 1.118,
+        "freePct": 100
+      },
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 1.068,
+        "freePct": 100
+      },
+      "note": ""
+    },
+    "pla-harcov": {
+      "measuredAt": "2026-12-23T15:40:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:40:00+01:00",
+      "level": 369.54,
+      "volume": 0.34,
+      "inflow": 0.29,
+      "outflow": 0.32,
+      "precipitation1h": null,
+      "precipitation24h": 0,
+      "airTemperature": 2.6,
+      "floodThresholds": {
+        "Qa": 0.19,
+        "Q1": 3.97,
+        "Q5": 13.6,
+        "Q20": 28.4,
+        "Q100": 55.1
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": 0.29,
+        "filledPct": 77.53,
+        "free": 0.08,
+        "freePct": 22.47
+      },
+      "retentionControllable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 0.194,
+        "freePct": 100
+      },
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 0.099,
+        "freePct": 100
+      },
+      "note": ""
+    },
+    "pla-josefuv-dul": {
+      "measuredAt": "2026-12-23T15:40:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:40:00+01:00",
+      "level": 729.35,
+      "volume": 17.58,
+      "inflow": 0.7,
+      "outflow": 0.26,
+      "precipitation1h": null,
+      "precipitation24h": 0,
+      "airTemperature": 0.67,
+      "floodThresholds": {
+        "Qa": 0.41,
+        "Q1": 15.3,
+        "Q5": 37.9,
+        "Q20": 65.1,
+        "Q100": 106
+      },
+      "purpose": "Vodárenská",
+      "storage": {
+        "filled": 17.06,
+        "filledPct": 89.15,
+        "free": 2.08,
+        "freePct": 10.85
+      },
+      "retentionControllable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 1.596,
+        "freePct": 100
+      },
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 1.379,
+        "freePct": 100
+      },
+      "note": "Odtok z nádrže zahrnuje vodárenský odběr. Informace o průtoku ve vodním toku pod nádrží lze nalézt v části Stavy a průtoky - profil Kamenice - Josefův Důl."
+    },
+    "pla-krizanovice": {
+      "measuredAt": "2026-12-23T15:50:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:40:00+01:00",
+      "level": 403.15,
+      "volume": 1.51,
+      "inflow": 0.94,
+      "outflow": 0.98,
+      "precipitation1h": null,
+      "precipitation24h": 0,
+      "airTemperature": 2.49,
+      "floodThresholds": {
+        "Qa": 2.55,
+        "Q1": 23.9,
+        "Q5": 56.4,
+        "Q20": 94.3,
+        "Q100": 150
+      },
+      "purpose": "Vodárenská",
+      "storage": {
+        "filled": 1.22,
+        "filledPct": 83.15,
+        "free": 0.25,
+        "freePct": 16.85
+      },
+      "retentionControllable": "undefined-zone",
+      "retentionUncontrollable": "undefined-zone",
+      "note": ""
+    },
+    "pla-labska": {
+      "measuredAt": "2026-12-23T15:40:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:40:00+01:00",
+      "level": 685.66,
+      "volume": 1.53,
+      "inflow": 1.45,
+      "outflow": 1.96,
+      "precipitation1h": null,
+      "precipitation24h": 0,
+      "airTemperature": -0.9,
+      "floodThresholds": {
+        "Qa": 2.62,
+        "Q1": 28.3,
+        "Q5": 58.2,
+        "Q20": 89.6,
+        "Q100": 132
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": 0.76,
+        "filledPct": 100,
+        "free": 0,
+        "freePct": 0
+      },
+      "retentionControllable": {
+        "filled": 0.18,
+        "filledPct": 13.72,
+        "free": 1.13,
+        "freePct": 86.28
+      },
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 0.254,
+        "freePct": 100
+      },
+      "note": ""
+    },
+    "pla-les-kralovstvi": {
+      "measuredAt": "2026-12-23T15:50:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:50:00+01:00",
+      "level": 315.56,
+      "volume": 1.62,
+      "inflow": 11.8,
+      "outflow": 15.53,
+      "precipitation1h": null,
+      "precipitation24h": 0.1,
+      "airTemperature": 3.66,
+      "floodThresholds": {
+        "Qa": 8.17,
+        "Q1": 52.4,
+        "Q5": 105,
+        "Q20": 176,
+        "Q100": 294
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": 1.09,
+        "filledPct": 100,
+        "free": 0,
+        "freePct": 0
+      },
+      "retentionControllable": {
+        "filled": 0.313,
+        "filledPct": 6.56,
+        "free": 4.464,
+        "freePct": 93.44
+      },
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 1.178,
+        "freePct": 100
+      },
+      "note": ""
+    },
+    "pla-mlynice": {
+      "measuredAt": "2026-12-23T15:50:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:50:00+01:00",
+      "level": 389.26,
+      "volume": 0.11,
+      "inflow": 0.21,
+      "outflow": 0.17,
+      "precipitation1h": null,
+      "precipitation24h": 0.1,
+      "airTemperature": 2.45,
+      "floodThresholds": {
+        "Qa": 0.1,
+        "Q1": 1.75,
+        "Q5": 6.08,
+        "Q20": 12.6,
+        "Q100": 24.3
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": 0.09,
+        "filledPct": 94.76,
+        "free": 0,
+        "freePct": 5.24
+      },
+      "retentionControllable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 0.1,
+        "freePct": 100
+      },
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 0.058,
+        "freePct": 100
+      },
+      "note": ""
+    },
+    "pla-mseno": {
+      "measuredAt": "2026-12-23T15:40:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:40:00+01:00",
+      "level": 508.77,
+      "volume": 1.54,
+      "inflow": 0.54,
+      "outflow": 0.07,
+      "precipitation1h": null,
+      "precipitation24h": 0,
+      "airTemperature": 1.43,
+      "floodThresholds": {
+        "Qa": 0.09,
+        "Q1": 2.16,
+        "Q5": 6.32,
+        "Q20": 12,
+        "Q100": 21
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": 1.49,
+        "filledPct": 78.41,
+        "free": 0.41,
+        "freePct": 21.59
+      },
+      "retentionControllable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 0.737,
+        "freePct": 100
+      },
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 0.099,
+        "freePct": 100
+      },
+      "note": ""
+    },
+    "pla-parizov": {
+      "measuredAt": "2026-12-23T15:40:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:40:00+01:00",
+      "level": 314.78,
+      "volume": 0.31,
+      "inflow": 0.57,
+      "outflow": 0.34,
+      "precipitation1h": null,
+      "precipitation24h": 0,
+      "airTemperature": 5.01,
+      "floodThresholds": {
+        "Qa": 1.61,
+        "Q1": 11.2,
+        "Q5": 34.8,
+        "Q20": 68.8,
+        "Q100": 127
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": 0.26,
+        "filledPct": 98.66,
+        "free": 0,
+        "freePct": 1.34
+      },
+      "retentionControllable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 1.205,
+        "freePct": 100
+      },
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 0.163,
+        "freePct": 100
+      },
+      "note": ""
+    },
+    "pla-pastviny": {
+      "measuredAt": "2026-12-23T15:50:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:50:00+01:00",
+      "level": 466,
+      "volume": 5.76,
+      "inflow": 8.75,
+      "outflow": 11.9,
+      "precipitation1h": null,
+      "precipitation24h": 0.8,
+      "airTemperature": 1.69,
+      "floodThresholds": {
+        "Qa": 3.44,
+        "Q1": 35.8,
+        "Q5": 73.5,
+        "Q20": 124,
+        "Q100": 207
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": 4.48,
+        "filledPct": 81,
+        "free": 1.05,
+        "freePct": 19
+      },
+      "retentionControllable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 1.963,
+        "freePct": 100
+      },
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 2.049,
+        "freePct": 100
+      },
+      "note": "Po dokončení rekonstrukce, od 9.12. nová měrná křivka."
+    },
+    "pla-rozkos": {
+      "measuredAt": "2026-12-23T15:40:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:50:00+01:00",
+      "level": 278.27,
+      "volume": 41.66,
+      "inflow": 4,
+      "outflow": 0.08,
+      "precipitation1h": null,
+      "precipitation24h": 0,
+      "airTemperature": 3.31,
+      "floodThresholds": {
+        "Qa": 0.43,
+        "Q1": 6.6,
+        "Q5": 14.1,
+        "Q20": 22.1,
+        "Q100": 33.2
+      },
+      "purpose": "Víceúčelová",
+      "storage": {
+        "filled": 31.08,
+        "filledPct": 78.06,
+        "free": 8.73,
+        "freePct": 21.94
+      },
+      "retentionControllable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 25.934,
+        "freePct": 100
+      },
+      "retentionUncontrollable": "undefined-zone",
+      "note": ""
+    },
+    "pla-sec": {
+      "measuredAt": "2026-12-23T15:50:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:40:00+01:00",
+      "level": 483.74,
+      "volume": 10.77,
+      "inflow": 3.31,
+      "outflow": 0.96,
+      "precipitation1h": null,
+      "precipitation24h": 0,
+      "airTemperature": 3.16,
+      "floodThresholds": {
+        "Qa": 2.37,
+        "Q1": 20.4,
+        "Q5": 48.9,
+        "Q20": 82.4,
+        "Q100": 133
+      },
+      "purpose": "Vodárenská",
+      "storage": {
+        "filled": 9.47,
+        "filledPct": 67.55,
+        "free": 4.55,
+        "freePct": 32.45
+      },
+      "retentionControllable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 3.17,
+        "freePct": 100
+      },
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 3.305,
+        "freePct": 100
+      },
+      "note": ""
+    },
+    "pla-sous": {
+      "measuredAt": "2026-12-23T15:50:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:50:00+01:00",
+      "level": 766.55,
+      "volume": 5.07,
+      "inflow": 0.58,
+      "outflow": 0.98,
+      "precipitation1h": null,
+      "precipitation24h": 0,
+      "airTemperature": -0.44,
+      "floodThresholds": {
+        "Qa": 0.32,
+        "Q1": 12.5,
+        "Q5": 31.4,
+        "Q20": 54.6,
+        "Q100": 89.8
+      },
+      "purpose": "Vodárenská",
+      "storage": {
+        "filled": 4.58,
+        "filledPct": 100,
+        "free": 0,
+        "freePct": 0
+      },
+      "retentionControllable": {
+        "filled": 0.071,
+        "filledPct": 5.58,
+        "free": 1.198,
+        "freePct": 94.42
+      },
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 1.131,
+        "freePct": 100
+      },
+      "note": "Odtok z nádrže zahrnuje vodárenský odběr. Informace o průtoku ve vodním toku pod nádrží lze nalézt v části Stavy a průtoky - profil Černá Desná - Souš."
+    },
+    "pla-vrchlice": {
+      "measuredAt": "2026-12-23T15:40:00+01:00",
+      "volumesMeasuredAt": "2026-12-23T15:40:00+01:00",
+      "level": 321.33,
+      "volume": 6.2,
+      "inflow": 0.16,
+      "outflow": 0.14,
+      "precipitation1h": null,
+      "precipitation24h": 0,
+      "airTemperature": 4.65,
+      "floodThresholds": {
+        "Qa": 0.27,
+        "Q1": 5.88,
+        "Q5": 15.6,
+        "Q20": 27.9,
+        "Q100": 47
+      },
+      "purpose": "Vodárenská",
+      "storage": {
+        "filled": 5.77,
+        "filledPct": 73.15,
+        "free": 2.12,
+        "freePct": 26.85
+      },
+      "retentionControllable": "undefined-zone",
+      "retentionUncontrollable": {
+        "filled": 0,
+        "filledPct": 0,
+        "free": 1.462,
+        "freePct": 100
+      },
+      "note": "Odtok z nádrže zahrnuje vodárenský odběr. Informace o průtoku ve vodním toku pod nádrží lze nalézt v části Stavy a průtoky - profil Vrchlice - Vrchlice."
+    },
     "pmo-bojkovice": {
       "measuredAt": "2026-12-23T09:00:00+01:00",
       "volumesMeasuredAt": "2026-12-23T09:00:00+01:00",
@@ -990,272 +3269,6 @@
       "retentionUncontrollable": "undefined-zone",
       "note": ""
     },
-    "pod-kruzberk": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:40:00+01:00",
-      "level": 427.29,
-      "volume": 25.64,
-      "inflow": 1.98,
-      "outflow": 1.14,
-      "precipitation1h": 0,
-      "precipitation24h": null,
-      "airTemperature": 2,
-      "floodThresholds": {
-        "Qa": 2.38,
-        "Q1": 52.6,
-        "Q5": 111,
-        "Q20": 173,
-        "Q100": 258
-      },
-      "purpose": "Vodárenská",
-      "storage": {
-        "filled": 21.62,
-        "filledPct": 87.96,
-        "free": 2.96,
-        "freePct": 12.04
-      },
-      "retentionControllable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 6.927,
-        "freePct": 100
-      },
-      "retentionUncontrollable": {
-        "filled": null,
-        "filledPct": null,
-        "free": null,
-        "freePct": null
-      },
-      "note": ""
-    },
-    "pod-moravka": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:40:00+01:00",
-      "level": 508.35,
-      "volume": 6.25,
-      "inflow": 7.77,
-      "outflow": 7.62,
-      "precipitation1h": 0,
-      "precipitation24h": null,
-      "airTemperature": 1,
-      "floodThresholds": {
-        "Qa": 1.47,
-        "Q1": 21.8,
-        "Q5": 67,
-        "Q20": 117,
-        "Q100": 187
-      },
-      "purpose": "Vodárenská",
-      "storage": {
-        "filled": 4.96,
-        "filledPct": 100,
-        "free": 0,
-        "freePct": 0
-      },
-      "retentionControllable": {
-        "filled": 0.808,
-        "filledPct": 15.51,
-        "free": 4.401,
-        "freePct": 84.49
-      },
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 1.294,
-        "freePct": 100
-      },
-      "note": ""
-    },
-    "pod-olesna": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:40:00+01:00",
-      "level": 302.66,
-      "volume": 3.01,
-      "inflow": 1.22,
-      "outflow": 0.05,
-      "precipitation1h": 0,
-      "precipitation24h": null,
-      "airTemperature": 4,
-      "floodThresholds": {
-        "Qa": 0.56,
-        "Q1": 9.6,
-        "Q5": 26.9,
-        "Q20": 49.9,
-        "Q100": 87
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": 2.71,
-        "filledPct": 96.38,
-        "free": 0.1,
-        "freePct": 3.62
-      },
-      "retentionControllable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 0.388,
-        "freePct": 100
-      },
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 0.905,
-        "freePct": 100
-      },
-      "note": ""
-    },
-    "pod-slezska-harta": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:40:00+01:00",
-      "level": 491.16,
-      "volume": 155.71,
-      "inflow": 0.97,
-      "outflow": 0.97,
-      "precipitation1h": 0,
-      "precipitation24h": null,
-      "airTemperature": 1,
-      "floodThresholds": {
-        "Qa": 4.77,
-        "Q1": 46,
-        "Q5": 100,
-        "Q20": 158,
-        "Q100": 235
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": 148.14,
-        "filledPct": 79.55,
-        "free": 38.09,
-        "freePct": 20.45
-      },
-      "retentionControllable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 7.157,
-        "freePct": 100
-      },
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 17.786,
-        "freePct": 100
-      },
-      "note": ""
-    },
-    "pod-sance": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:40:00+01:00",
-      "level": 498.41,
-      "volume": 34.12,
-      "inflow": 16.34,
-      "outflow": 0.53,
-      "precipitation1h": 0,
-      "precipitation24h": null,
-      "airTemperature": 2,
-      "floodThresholds": {
-        "Qa": 2.05,
-        "Q1": 52.8,
-        "Q5": 132,
-        "Q20": 211,
-        "Q100": 313
-      },
-      "purpose": "Vodárenská",
-      "storage": {
-        "filled": 31.99,
-        "filledPct": 78.97,
-        "free": 8.52,
-        "freePct": 21.03
-      },
-      "retentionControllable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 5.821,
-        "freePct": 100
-      },
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 7.908,
-        "freePct": 100
-      },
-      "note": ""
-    },
-    "pod-terlicko": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:40:00+01:00",
-      "level": 274.98,
-      "volume": 21.2,
-      "inflow": 7.66,
-      "outflow": 1.02,
-      "precipitation1h": 0,
-      "precipitation24h": null,
-      "airTemperature": 3,
-      "floodThresholds": {
-        "Qa": 0.88,
-        "Q1": 27.8,
-        "Q5": 61.2,
-        "Q20": 98.1,
-        "Q100": 150
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": 20.56,
-        "filledPct": 93.38,
-        "free": 1.46,
-        "freePct": 6.62
-      },
-      "retentionControllable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 1.468,
-        "freePct": 100
-      },
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 3.267,
-        "freePct": 100
-      },
-      "note": ""
-    },
-    "pod-zermanice": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:40:00+01:00",
-      "level": 290.95,
-      "volume": 19.13,
-      "inflow": 15.02,
-      "outflow": 2.78,
-      "precipitation1h": 0,
-      "precipitation24h": null,
-      "airTemperature": 2,
-      "floodThresholds": {
-        "Qa": 0.99,
-        "Q1": 16.2,
-        "Q5": 34.1,
-        "Q20": 53.3,
-        "Q100": 79.5
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": 18.15,
-        "filledPct": 98.24,
-        "free": 0.33,
-        "freePct": 1.76
-      },
-      "retentionControllable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 5.819,
-        "freePct": 100
-      },
-      "retentionUncontrollable": {
-        "filled": null,
-        "filledPct": null,
-        "free": null,
-        "freePct": null
-      },
-      "note": ""
-    },
     "poh-blatno-f-m": {
       "measuredAt": "2026-12-23T09:00:00+01:00",
       "volumesMeasuredAt": "2026-12-23T09:00:00+01:00",
@@ -2097,2021 +4110,11 @@
         "freePct": 100
       },
       "note": ""
-    },
-    "pvl-bilsko": {
-      "measuredAt": "2026-12-23T09:45:00+01:00",
-      "volumesMeasuredAt": null,
-      "level": 463.42,
-      "volume": null,
-      "inflow": null,
-      "outflow": null,
-      "precipitation1h": null,
-      "precipitation24h": null,
-      "airTemperature": null,
-      "floodThresholds": {
-        "Qa": 0.03,
-        "Q1": 2.1,
-        "Q5": 6.7,
-        "Q20": 13.9,
-        "Q100": 25
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": null,
-        "filledPct": null,
-        "free": null,
-        "freePct": null
-      },
-      "retentionControllable": {
-        "filled": null,
-        "filledPct": null,
-        "free": null,
-        "freePct": null
-      },
-      "retentionUncontrollable": {
-        "filled": null,
-        "filledPct": null,
-        "free": null,
-        "freePct": null
-      },
-      "note": ""
-    },
-    "pvl-ceske-udoli": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:00:00+01:00",
-      "level": 313.44,
-      "volume": 2.95,
-      "inflow": 1.91,
-      "outflow": 1.69,
-      "precipitation1h": null,
-      "precipitation24h": 0,
-      "airTemperature": null,
-      "floodThresholds": {
-        "Qa": 5.49,
-        "Q1": 45,
-        "Q5": 107,
-        "Q20": 180,
-        "Q100": 287
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": 2.32,
-        "filledPct": 92.78,
-        "free": 0.18,
-        "freePct": 7.22
-      },
-      "retentionControllable": "undefined-zone",
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 2.141,
-        "freePct": 100
-      },
-      "note": ""
-    },
-    "pvl-cihadla": {
-      "measuredAt": null,
-      "volumesMeasuredAt": null,
-      "level": null,
-      "volume": null,
-      "inflow": null,
-      "outflow": null,
-      "precipitation1h": null,
-      "precipitation24h": null,
-      "airTemperature": null,
-      "floodThresholds": null,
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": null,
-        "filledPct": null,
-        "free": null,
-        "freePct": null
-      },
-      "retentionControllable": {
-        "filled": null,
-        "filledPct": null,
-        "free": null,
-        "freePct": null
-      },
-      "retentionUncontrollable": {
-        "filled": null,
-        "filledPct": null,
-        "free": null,
-        "freePct": null
-      },
-      "note": ""
-    },
-    "pvl-dolejsi-padrtsky-rybnik": {
-      "measuredAt": "2026-12-23T09:30:00+01:00",
-      "volumesMeasuredAt": null,
-      "level": 632.91,
-      "volume": null,
-      "inflow": null,
-      "outflow": null,
-      "precipitation1h": null,
-      "precipitation24h": null,
-      "airTemperature": null,
-      "floodThresholds": {
-        "Qa": 0.2,
-        "Q1": 3.83,
-        "Q5": 9.91,
-        "Q20": 17.7,
-        "Q100": 29.9
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": null,
-        "filledPct": null,
-        "free": null,
-        "freePct": null
-      },
-      "retentionControllable": {
-        "filled": null,
-        "filledPct": null,
-        "free": null,
-        "freePct": null
-      },
-      "retentionUncontrollable": {
-        "filled": null,
-        "filledPct": null,
-        "free": null,
-        "freePct": null
-      },
-      "note": ""
-    },
-    "pvl-dratenik": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:00:00+01:00",
-      "level": 416.74,
-      "volume": 0.09,
-      "inflow": null,
-      "outflow": null,
-      "precipitation1h": null,
-      "precipitation24h": null,
-      "airTemperature": null,
-      "floodThresholds": {
-        "Qa": 0.16,
-        "Q1": 3.3,
-        "Q5": 10.3,
-        "Q20": 20.4,
-        "Q100": 37.8
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": 0.08,
-        "filledPct": 100,
-        "free": 0,
-        "freePct": 0
-      },
-      "retentionControllable": "undefined-zone",
-      "retentionUncontrollable": {
-        "filled": 0.002,
-        "filledPct": 4.49,
-        "free": 0.049,
-        "freePct": 95.51
-      },
-      "note": ""
-    },
-    "pvl-hnevkovice": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:00:00+01:00",
-      "level": 369.27,
-      "volume": 18.87,
-      "inflow": null,
-      "outflow": 13.08,
-      "precipitation1h": null,
-      "precipitation24h": null,
-      "airTemperature": null,
-      "floodThresholds": {
-        "Qa": 30.8,
-        "Q1": 200,
-        "Q5": 374,
-        "Q20": 543,
-        "Q100": 760
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": 9.93,
-        "filledPct": 81.72,
-        "free": 2.22,
-        "freePct": 18.28
-      },
-      "retentionControllable": "undefined-zone",
-      "retentionUncontrollable": "undefined-zone",
-      "note": ""
-    },
-    "pvl-horejsi-padrtsky-rybnik": {
-      "measuredAt": "2026-12-23T09:30:00+01:00",
-      "volumesMeasuredAt": null,
-      "level": 635.04,
-      "volume": null,
-      "inflow": null,
-      "outflow": null,
-      "precipitation1h": null,
-      "precipitation24h": null,
-      "airTemperature": 0.8,
-      "floodThresholds": {
-        "Qa": 0.15,
-        "Q1": 3.23,
-        "Q5": 8.35,
-        "Q20": 14.9,
-        "Q100": 25.2
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": null,
-        "filledPct": null,
-        "free": null,
-        "freePct": null
-      },
-      "retentionControllable": {
-        "filled": null,
-        "filledPct": null,
-        "free": null,
-        "freePct": null
-      },
-      "retentionUncontrollable": {
-        "filled": null,
-        "filledPct": null,
-        "free": null,
-        "freePct": null
-      },
-      "note": ""
-    },
-    "pvl-hracholusky": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:00:00+01:00",
-      "level": 349.88,
-      "volume": 22.96,
-      "inflow": 3.54,
-      "outflow": 2.21,
-      "precipitation1h": null,
-      "precipitation24h": null,
-      "airTemperature": 1.7,
-      "floodThresholds": {
-        "Qa": 8.28,
-        "Q1": 60.7,
-        "Q5": 129,
-        "Q20": 203,
-        "Q100": 305
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": 17.85,
-        "filledPct": 55.73,
-        "free": 14.18,
-        "freePct": 44.27
-      },
-      "retentionControllable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 4.579,
-        "freePct": 100
-      },
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 12.921,
-        "freePct": 100
-      },
-      "note": ""
-    },
-    "pvl-humenice": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:00:00+01:00",
-      "level": 535.77,
-      "volume": 0.13,
-      "inflow": 0.12,
-      "outflow": 0.13,
-      "precipitation1h": null,
-      "precipitation24h": null,
-      "airTemperature": 2.6,
-      "floodThresholds": {
-        "Qa": 0.32,
-        "Q1": 4.1,
-        "Q5": 12,
-        "Q20": 23,
-        "Q100": 40
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": 0.11,
-        "filledPct": 93.37,
-        "free": 0.01,
-        "freePct": 6.63
-      },
-      "retentionControllable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 0.485,
-        "freePct": 100
-      },
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 0.184,
-        "freePct": 100
-      },
-      "note": ""
-    },
-    "pvl-husinec": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:00:00+01:00",
-      "level": 519.9,
-      "volume": 1.98,
-      "inflow": 0.94,
-      "outflow": 0.46,
-      "precipitation1h": null,
-      "precipitation24h": null,
-      "airTemperature": 1.2,
-      "floodThresholds": {
-        "Qa": 2.08,
-        "Q1": 22,
-        "Q5": 55,
-        "Q20": 97,
-        "Q100": 150
-      },
-      "purpose": "Vodárenská",
-      "storage": {
-        "filled": 1.2,
-        "filledPct": 58.5,
-        "free": 0.85,
-        "freePct": 41.5
-      },
-      "retentionControllable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 2.814,
-        "freePct": 100
-      },
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 0.909,
-        "freePct": 100
-      },
-      "note": ""
-    },
-    "pvl-jince": {
-      "measuredAt": null,
-      "volumesMeasuredAt": null,
-      "level": null,
-      "volume": null,
-      "inflow": null,
-      "outflow": null,
-      "precipitation1h": null,
-      "precipitation24h": null,
-      "airTemperature": null,
-      "floodThresholds": {
-        "Qa": 0.03,
-        "Q1": 1,
-        "Q5": 3.6,
-        "Q20": 7.6,
-        "Q100": 15.1
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": null,
-        "filledPct": null,
-        "free": null,
-        "freePct": null
-      },
-      "retentionControllable": {
-        "filled": null,
-        "filledPct": null,
-        "free": null,
-        "freePct": null
-      },
-      "retentionUncontrollable": {
-        "filled": null,
-        "filledPct": null,
-        "free": null,
-        "freePct": null
-      },
-      "note": ""
-    },
-    "pvl-kamyk": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:00:00+01:00",
-      "level": 283.01,
-      "volume": 10.3,
-      "inflow": 57.58,
-      "outflow": 41.79,
-      "precipitation1h": null,
-      "precipitation24h": null,
-      "airTemperature": null,
-      "floodThresholds": {
-        "Qa": 83.7,
-        "Q1": 500,
-        "Q5": 975,
-        "Q20": 1453,
-        "Q100": 2065
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": 1.98,
-        "filledPct": 42.48,
-        "free": 2.68,
-        "freePct": 57.52
-      },
-      "retentionControllable": "undefined-zone",
-      "retentionUncontrollable": "undefined-zone",
-      "note": ""
-    },
-    "pvl-karhof": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:00:00+01:00",
-      "level": 668.02,
-      "volume": 0.3,
-      "inflow": null,
-      "outflow": null,
-      "precipitation1h": null,
-      "precipitation24h": null,
-      "airTemperature": null,
-      "floodThresholds": {
-        "Qa": 0.08,
-        "Q1": 2.5,
-        "Q5": 5.8,
-        "Q20": 9.6,
-        "Q100": 15
-      },
-      "purpose": "Vodárenská",
-      "storage": {
-        "filled": 0.19,
-        "filledPct": 67.18,
-        "free": 0.1,
-        "freePct": 32.82
-      },
-      "retentionControllable": "undefined-zone",
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 0.175,
-        "freePct": 100
-      },
-      "note": ""
-    },
-    "pvl-klabava": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:00:00+01:00",
-      "level": 345.62,
-      "volume": 0.88,
-      "inflow": 2.94,
-      "outflow": 3.49,
-      "precipitation1h": null,
-      "precipitation24h": 0.2,
-      "airTemperature": 2.4,
-      "floodThresholds": {
-        "Qa": 2.04,
-        "Q1": 26.9,
-        "Q5": 68.9,
-        "Q20": 121,
-        "Q100": 201
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": 0.39,
-        "filledPct": 93.17,
-        "free": 0.03,
-        "freePct": 6.83
-      },
-      "retentionControllable": "undefined-zone",
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 4.151,
-        "freePct": 100
-      },
-      "note": ""
-    },
-    "pvl-klicava": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:00:00+01:00",
-      "level": 291.83,
-      "volume": 6.86,
-      "inflow": 0.04,
-      "outflow": 0.01,
-      "precipitation1h": null,
-      "precipitation24h": 0,
-      "airTemperature": 2.3,
-      "floodThresholds": {
-        "Qa": 0.23,
-        "Q1": 7.6,
-        "Q5": 16.8,
-        "Q20": 27,
-        "Q100": 41.5
-      },
-      "purpose": "Vodárenská",
-      "storage": {
-        "filled": 6.74,
-        "filledPct": 85.8,
-        "free": 1.12,
-        "freePct": 14.2
-      },
-      "retentionControllable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 0.573,
-        "freePct": 100
-      },
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 1.598,
-        "freePct": 100
-      },
-      "note": ""
-    },
-    "pvl-korensko": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:00:00+01:00",
-      "level": 351.53,
-      "volume": 2.4,
-      "inflow": 16.59,
-      "outflow": 0.26,
-      "precipitation1h": null,
-      "precipitation24h": null,
-      "airTemperature": 3.2,
-      "floodThresholds": {
-        "Qa": 55.2,
-        "Q1": 322,
-        "Q5": 597,
-        "Q20": 862,
-        "Q100": 1200
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": 1.33,
-        "filledPct": 76.84,
-        "free": 0.4,
-        "freePct": 23.16
-      },
-      "retentionControllable": "undefined-zone",
-      "retentionUncontrollable": "undefined-zone",
-      "note": ""
-    },
-    "pvl-laz": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:00:00+01:00",
-      "level": 640.17,
-      "volume": 0.66,
-      "inflow": null,
-      "outflow": null,
-      "precipitation1h": null,
-      "precipitation24h": 0,
-      "airTemperature": 1.2,
-      "floodThresholds": {
-        "Qa": 0.06,
-        "Q1": 1.8,
-        "Q5": 5.5,
-        "Q20": 10.4,
-        "Q100": 18.8
-      },
-      "purpose": "Vodárenská",
-      "storage": {
-        "filled": 0.65,
-        "filledPct": 80.22,
-        "free": 0.16,
-        "freePct": 19.78
-      },
-      "retentionControllable": "undefined-zone",
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 0.132,
-        "freePct": 100
-      },
-      "note": ""
-    },
-    "pvl-lipno-1": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:00:00+01:00",
-      "level": 721.66,
-      "volume": 145.77,
-      "inflow": 6.48,
-      "outflow": 67.48,
-      "precipitation1h": null,
-      "precipitation24h": null,
-      "airTemperature": null,
-      "floodThresholds": {
-        "Qa": 13.16,
-        "Q1": 68,
-        "Q5": 140,
-        "Q20": 215,
-        "Q100": 317
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": 122.42,
-        "filledPct": 48.39,
-        "free": 130.57,
-        "freePct": 51.61
-      },
-      "retentionControllable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 33.156,
-        "freePct": 100
-      },
-      "retentionUncontrollable": "undefined-zone",
-      "note": ""
-    },
-    "pvl-lipno-2": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:00:00+01:00",
-      "level": 561.09,
-      "volume": 0.85,
-      "inflow": 6,
-      "outflow": 5.99,
-      "precipitation1h": null,
-      "precipitation24h": null,
-      "airTemperature": null,
-      "floodThresholds": {
-        "Qa": 13.4,
-        "Q1": 70,
-        "Q5": 145,
-        "Q20": 223,
-        "Q100": 328
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": 0.62,
-        "filledPct": 43.3,
-        "free": 0.82,
-        "freePct": 56.7
-      },
-      "retentionControllable": "undefined-zone",
-      "retentionUncontrollable": "undefined-zone",
-      "note": ""
-    },
-    "pvl-lucina": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:00:00+01:00",
-      "level": 530.72,
-      "volume": 2.96,
-      "inflow": 0.33,
-      "outflow": 1.24,
-      "precipitation1h": null,
-      "precipitation24h": 0,
-      "airTemperature": 1.7,
-      "floodThresholds": {
-        "Qa": 1.09,
-        "Q1": 5.89,
-        "Q5": 16.8,
-        "Q20": 31.4,
-        "Q100": 55.2
-      },
-      "purpose": "Vodárenská",
-      "storage": {
-        "filled": 2.61,
-        "filledPct": 75.62,
-        "free": 0.84,
-        "freePct": 24.38
-      },
-      "retentionControllable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 0.798,
-        "freePct": 100
-      },
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 1.14,
-        "freePct": 100
-      },
-      "note": ""
-    },
-    "pvl-nemcice": {
-      "measuredAt": "2026-12-23T09:00:00+01:00",
-      "volumesMeasuredAt": null,
-      "level": null,
-      "volume": null,
-      "inflow": null,
-      "outflow": null,
-      "precipitation1h": null,
-      "precipitation24h": null,
-      "airTemperature": 1.5,
-      "floodThresholds": {
-        "Qa": 0.45,
-        "Q1": 9.5,
-        "Q5": 20,
-        "Q20": 31,
-        "Q100": 46.5
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": null,
-        "filledPct": null,
-        "free": null,
-        "freePct": null
-      },
-      "retentionControllable": {
-        "filled": null,
-        "filledPct": null,
-        "free": null,
-        "freePct": null
-      },
-      "retentionUncontrollable": {
-        "filled": null,
-        "filledPct": null,
-        "free": null,
-        "freePct": null
-      },
-      "note": ""
-    },
-    "pvl-nyrsko": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:00:00+01:00",
-      "level": 518.05,
-      "volume": 12.55,
-      "inflow": null,
-      "outflow": 0.36,
-      "precipitation1h": null,
-      "precipitation24h": null,
-      "airTemperature": null,
-      "floodThresholds": {
-        "Qa": 1.45,
-        "Q1": 9.82,
-        "Q5": 24,
-        "Q20": 41.1,
-        "Q100": 66.4
-      },
-      "purpose": "Vodárenská",
-      "storage": {
-        "filled": 11.59,
-        "filledPct": 72.59,
-        "free": 4.38,
-        "freePct": 27.41
-      },
-      "retentionControllable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 2.008,
-        "freePct": 100
-      },
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 1.812,
-        "freePct": 100
-      },
-      "note": ""
-    },
-    "pvl-obecnice": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:00:00+01:00",
-      "level": 563.41,
-      "volume": 0.43,
-      "inflow": 0.1,
-      "outflow": 0.14,
-      "precipitation1h": null,
-      "precipitation24h": 0,
-      "airTemperature": 1.8,
-      "floodThresholds": {
-        "Qa": 0.08,
-        "Q1": 1.8,
-        "Q5": 7,
-        "Q20": 13.2,
-        "Q100": 21.4
-      },
-      "purpose": "Vodárenská",
-      "storage": {
-        "filled": 0.42,
-        "filledPct": 77.94,
-        "free": 0.12,
-        "freePct": 22.06
-      },
-      "retentionControllable": "undefined-zone",
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 0.16,
-        "freePct": 100
-      },
-      "note": ""
-    },
-    "pvl-orlik": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:00:00+01:00",
-      "level": 334.75,
-      "volume": 346.45,
-      "inflow": 30.67,
-      "outflow": 0,
-      "precipitation1h": null,
-      "precipitation24h": null,
-      "airTemperature": null,
-      "floodThresholds": {
-        "Qa": 83.4,
-        "Q1": 498,
-        "Q5": 966,
-        "Q20": 1440,
-        "Q100": 2050
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": 66.45,
-        "filledPct": 19.37,
-        "free": 276.63,
-        "freePct": 80.63
-      },
-      "retentionControllable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 93.422,
-        "freePct": 100
-      },
-      "retentionUncontrollable": "undefined-zone",
-      "note": ""
-    },
-    "pvl-pilska-u-pribrame": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:00:00+01:00",
-      "level": 669.6,
-      "volume": null,
-      "inflow": null,
-      "outflow": 0.01,
-      "precipitation1h": null,
-      "precipitation24h": 0,
-      "airTemperature": 0.7,
-      "floodThresholds": {
-        "Qa": 0.05,
-        "Q1": 1.2,
-        "Q5": 3.6,
-        "Q20": 6.9,
-        "Q100": 12.4
-      },
-      "purpose": "Vodárenská",
-      "storage": {
-        "filled": 0.99,
-        "filledPct": 74,
-        "free": 0.35,
-        "freePct": 26
-      },
-      "retentionControllable": "undefined-zone",
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 0.282,
-        "freePct": 100
-      },
-      "note": "Odtok zadáván 1x denně v 7:00."
-    },
-    "pvl-pilska-u-zdaru": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:00:00+01:00",
-      "level": 575.56,
-      "volume": 1,
-      "inflow": null,
-      "outflow": 0.01,
-      "precipitation1h": null,
-      "precipitation24h": null,
-      "airTemperature": 1.9,
-      "floodThresholds": {
-        "Qa": 0.39,
-        "Q1": 7.3,
-        "Q5": 15.2,
-        "Q20": 17.1,
-        "Q100": 22.8
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": 0.94,
-        "filledPct": 64.57,
-        "free": 0.51,
-        "freePct": 35.43
-      },
-      "retentionControllable": "undefined-zone",
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 0.394,
-        "freePct": 100
-      },
-      "note": ""
-    },
-    "pvl-plzen-struncovy-sady": {
-      "measuredAt": null,
-      "volumesMeasuredAt": null,
-      "level": null,
-      "volume": null,
-      "inflow": null,
-      "outflow": null,
-      "precipitation1h": null,
-      "precipitation24h": null,
-      "airTemperature": null,
-      "floodThresholds": {
-        "Qa": 8.55,
-        "Q1": 82,
-        "Q5": 129,
-        "Q20": 214,
-        "Q100": 400
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": null,
-        "filledPct": null,
-        "free": null,
-        "freePct": null
-      },
-      "retentionControllable": {
-        "filled": null,
-        "filledPct": null,
-        "free": null,
-        "freePct": null
-      },
-      "retentionUncontrollable": {
-        "filled": null,
-        "filledPct": null,
-        "free": null,
-        "freePct": null
-      },
-      "note": ""
-    },
-    "pvl-rimov": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:00:00+01:00",
-      "level": 463.12,
-      "volume": 19.1,
-      "inflow": 2.24,
-      "outflow": 0.2,
-      "precipitation1h": null,
-      "precipitation24h": null,
-      "airTemperature": 3.8,
-      "floodThresholds": {
-        "Qa": 4.1,
-        "Q1": 50,
-        "Q5": 118,
-        "Q20": 197,
-        "Q100": 283
-      },
-      "purpose": "Vodárenská",
-      "storage": {
-        "filled": 17.04,
-        "filledPct": 56.76,
-        "free": 12.98,
-        "freePct": 43.24
-      },
-      "retentionControllable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 1.552,
-        "freePct": 100
-      },
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 0.169,
-        "freePct": 100
-      },
-      "note": ""
-    },
-    "pvl-sedlice": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:00:00+01:00",
-      "level": 446.8,
-      "volume": 1.58,
-      "inflow": 1.31,
-      "outflow": 1.35,
-      "precipitation1h": null,
-      "precipitation24h": 0,
-      "airTemperature": 1.3,
-      "floodThresholds": {
-        "Qa": 2.58,
-        "Q1": 29.6,
-        "Q5": 63.5,
-        "Q20": 100,
-        "Q100": 150.5
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": 0.74,
-        "filledPct": 79.14,
-        "free": 0.2,
-        "freePct": 20.86
-      },
-      "retentionControllable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 0.096,
-        "freePct": 100
-      },
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 0.35,
-        "freePct": 100
-      },
-      "note": ""
-    },
-    "pvl-slapy": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:00:00+01:00",
-      "level": 264.51,
-      "volume": 203.6,
-      "inflow": 83.05,
-      "outflow": 70.94,
-      "precipitation1h": null,
-      "precipitation24h": null,
-      "airTemperature": 3.5,
-      "floodThresholds": {
-        "Qa": 84.7,
-        "Q1": 450,
-        "Q5": 1087,
-        "Q20": 1702,
-        "Q100": 2503
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": 134.8,
-        "filledPct": 67.23,
-        "free": 65.7,
-        "freePct": 32.77
-      },
-      "retentionControllable": "undefined-zone",
-      "retentionUncontrollable": "undefined-zone",
-      "note": ""
-    },
-    "pvl-sobenov": {
-      "measuredAt": "2026-12-23T09:30:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:00:00+01:00",
-      "level": 581.24,
-      "volume": 0.03,
-      "inflow": null,
-      "outflow": null,
-      "precipitation1h": null,
-      "precipitation24h": 0.2,
-      "airTemperature": 1.8,
-      "floodThresholds": {
-        "Qa": 1.66,
-        "Q1": 21,
-        "Q5": 52,
-        "Q20": 89,
-        "Q100": 145
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": 0.02,
-        "filledPct": 37.27,
-        "free": 0.04,
-        "freePct": 62.73
-      },
-      "retentionControllable": "undefined-zone",
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 0.098,
-        "freePct": 100
-      },
-      "note": ""
-    },
-    "pvl-staviste": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:00:00+01:00",
-      "level": 580.05,
-      "volume": 0.35,
-      "inflow": null,
-      "outflow": 0.04,
-      "precipitation1h": null,
-      "precipitation24h": 0,
-      "airTemperature": 1.9,
-      "floodThresholds": {
-        "Qa": 0.19,
-        "Q1": 6.9,
-        "Q5": 11.9,
-        "Q20": 16.5,
-        "Q100": 22
-      },
-      "purpose": "Vodárenská",
-      "storage": {
-        "filled": 0.32,
-        "filledPct": 82.83,
-        "free": 0.07,
-        "freePct": 17.17
-      },
-      "retentionControllable": "undefined-zone",
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 0.139,
-        "freePct": 100
-      },
-      "note": ""
-    },
-    "pvl-strz": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:00:00+01:00",
-      "level": 588.59,
-      "volume": 0.36,
-      "inflow": null,
-      "outflow": 0.03,
-      "precipitation1h": null,
-      "precipitation24h": null,
-      "airTemperature": null,
-      "floodThresholds": {
-        "Qa": 0.31,
-        "Q1": 7.7,
-        "Q5": 12.8,
-        "Q20": 17.5,
-        "Q100": 23.2
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": 0.3,
-        "filledPct": 99.09,
-        "free": 0,
-        "freePct": 0.91
-      },
-      "retentionControllable": "undefined-zone",
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 0.136,
-        "freePct": 100
-      },
-      "note": ""
-    },
-    "pvl-suchomasty": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:00:00+01:00",
-      "level": 260.1,
-      "volume": 0.41,
-      "inflow": 0.04,
-      "outflow": 0.04,
-      "precipitation1h": null,
-      "precipitation24h": null,
-      "airTemperature": null,
-      "floodThresholds": {
-        "Qa": 0.13,
-        "Q1": 4.1,
-        "Q5": 12,
-        "Q20": 22.9,
-        "Q100": 41
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": 0.41,
-        "filledPct": 99.98,
-        "free": 0,
-        "freePct": 0.02
-      },
-      "retentionControllable": "undefined-zone",
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 0.073,
-        "freePct": 100
-      },
-      "note": ""
-    },
-    "pvl-stechovice": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:00:00+01:00",
-      "level": 218.81,
-      "volume": 9.81,
-      "inflow": 27.38,
-      "outflow": 37.01,
-      "precipitation1h": null,
-      "precipitation24h": null,
-      "airTemperature": null,
-      "floodThresholds": {
-        "Qa": 85.1,
-        "Q1": 526,
-        "Q5": 1055,
-        "Q20": 1750,
-        "Q100": 2400
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": 3.57,
-        "filledPct": 84.93,
-        "free": 0.63,
-        "freePct": 15.07
-      },
-      "retentionControllable": "undefined-zone",
-      "retentionUncontrollable": "undefined-zone",
-      "note": ""
-    },
-    "pvl-svihov-zelivka": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:00:00+01:00",
-      "level": 372.82,
-      "volume": 211.36,
-      "inflow": 2.52,
-      "outflow": 0.18,
-      "precipitation1h": null,
-      "precipitation24h": null,
-      "airTemperature": 0,
-      "floodThresholds": {
-        "Qa": 6.93,
-        "Q1": 71,
-        "Q5": 143,
-        "Q20": 217,
-        "Q100": 316
-      },
-      "purpose": "Vodárenská",
-      "storage": {
-        "filled": 190.86,
-        "filledPct": 77.56,
-        "free": 55.21,
-        "freePct": 22.44
-      },
-      "retentionControllable": "undefined-zone",
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 42.413,
-        "freePct": 100
-      },
-      "note": ""
-    },
-    "pvl-trnavka": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:00:00+01:00",
-      "level": 412.48,
-      "volume": 4.91,
-      "inflow": 0.85,
-      "outflow": 0.56,
-      "precipitation1h": null,
-      "precipitation24h": null,
-      "airTemperature": 2.4,
-      "floodThresholds": {
-        "Qa": 2.06,
-        "Q1": 26,
-        "Q5": 55,
-        "Q20": 86,
-        "Q100": 128
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": 1.72,
-        "filledPct": 80.82,
-        "free": 0.41,
-        "freePct": 19.18
-      },
-      "retentionControllable": "undefined-zone",
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 1.365,
-        "freePct": 100
-      },
-      "note": ""
-    },
-    "pvl-vrane": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:00:00+01:00",
-      "level": 199.94,
-      "volume": 10.59,
-      "inflow": 31.29,
-      "outflow": 20.34,
-      "precipitation1h": null,
-      "precipitation24h": null,
-      "airTemperature": 3.1,
-      "floodThresholds": {
-        "Qa": 111,
-        "Q1": 550,
-        "Q5": 1330,
-        "Q20": 2050,
-        "Q100": 2670
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": 2.02,
-        "filledPct": 79.93,
-        "free": 0.51,
-        "freePct": 20.07
-      },
-      "retentionControllable": "undefined-zone",
-      "retentionUncontrollable": "undefined-zone",
-      "note": ""
-    },
-    "pvl-vresnik": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:00:00+01:00",
-      "level": 407.58,
-      "volume": 0.13,
-      "inflow": 1.21,
-      "outflow": 1.77,
-      "precipitation1h": null,
-      "precipitation24h": null,
-      "airTemperature": null,
-      "floodThresholds": {
-        "Qa": 2.71,
-        "Q1": 1,
-        "Q5": 51.7,
-        "Q20": 84.1,
-        "Q100": 133
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": 0.06,
-        "filledPct": 100,
-        "free": 0,
-        "freePct": 0
-      },
-      "retentionControllable": "undefined-zone",
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 0.241,
-        "freePct": 100
-      },
-      "note": ""
-    },
-    "pvl-zaskalska": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:00:00+01:00",
-      "level": 448.84,
-      "volume": 0.67,
-      "inflow": null,
-      "outflow": null,
-      "precipitation1h": null,
-      "precipitation24h": 0,
-      "airTemperature": 1.7,
-      "floodThresholds": {
-        "Qa": 0.13,
-        "Q1": 3.1,
-        "Q5": 9.8,
-        "Q20": 19.4,
-        "Q100": 36
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": 0.6,
-        "filledPct": 100,
-        "free": 0,
-        "freePct": 0
-      },
-      "retentionControllable": "undefined-zone",
-      "retentionUncontrollable": {
-        "filled": 0.006,
-        "filledPct": 8.11,
-        "free": 0.071,
-        "freePct": 91.89
-      },
-      "note": ""
-    },
-    "pvl-zhejral": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:00:00+01:00",
-      "level": 678.35,
-      "volume": 0.14,
-      "inflow": null,
-      "outflow": null,
-      "precipitation1h": null,
-      "precipitation24h": null,
-      "airTemperature": null,
-      "floodThresholds": {
-        "Qa": 0.04,
-        "Q1": 2,
-        "Q5": 4.6,
-        "Q20": 7.6,
-        "Q100": 12
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": 0.14,
-        "filledPct": 87.12,
-        "free": 0.02,
-        "freePct": 12.88
-      },
-      "retentionControllable": "undefined-zone",
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 0.132,
-        "freePct": 100
-      },
-      "note": ""
-    },
-    "pvl-zlutice": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T07:00:00+01:00",
-      "level": 502.33,
-      "volume": 5.76,
-      "inflow": 0.31,
-      "outflow": 0.22,
-      "precipitation1h": null,
-      "precipitation24h": 0,
-      "airTemperature": 2.6,
-      "floodThresholds": {
-        "Qa": 1.24,
-        "Q1": 8.79,
-        "Q5": 28.6,
-        "Q20": 41.9,
-        "Q100": 85.1
-      },
-      "purpose": "Vodárenská",
-      "storage": {
-        "filled": 4.91,
-        "filledPct": 47.74,
-        "free": 5.37,
-        "freePct": 52.26
-      },
-      "retentionControllable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 1.309,
-        "freePct": 100
-      },
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 2.81,
-        "freePct": 100
-      },
-      "note": "Hladina ručně 1x denně v 7:00."
-    },
-    "pla-bedrichov": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:40:00+01:00",
-      "level": 773.07,
-      "volume": 1.6,
-      "inflow": 0.14,
-      "outflow": 0.72,
-      "precipitation1h": null,
-      "precipitation24h": 0,
-      "airTemperature": 0.65,
-      "floodThresholds": {
-        "Qa": 0.27,
-        "Q1": 4.57,
-        "Q5": 12.9,
-        "Q20": 24,
-        "Q100": 41.9
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": 1.56,
-        "filledPct": 91.09,
-        "free": 0.15,
-        "freePct": 8.91
-      },
-      "retentionControllable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 0.233,
-        "freePct": 100
-      },
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 0.122,
-        "freePct": 100
-      },
-      "note": ""
-    },
-    "pla-fojtka": {
-      "measuredAt": "2026-12-23T09:30:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:30:00+01:00",
-      "level": 389.17,
-      "volume": 0.13,
-      "inflow": 0.32,
-      "outflow": 0.32,
-      "precipitation1h": null,
-      "precipitation24h": 0,
-      "airTemperature": 0,
-      "floodThresholds": {
-        "Qa": 0.14,
-        "Q1": 2.97,
-        "Q5": 8.37,
-        "Q20": 16.7,
-        "Q100": 31.6
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": 0.11,
-        "filledPct": 88.3,
-        "free": 0.01,
-        "freePct": 11.7
-      },
-      "retentionControllable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 0.142,
-        "freePct": 100
-      },
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 0.03,
-        "freePct": 100
-      },
-      "note": ""
-    },
-    "pla-hamry": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:40:00+01:00",
-      "level": 597.78,
-      "volume": 1.21,
-      "inflow": 0.79,
-      "outflow": 0.62,
-      "precipitation1h": null,
-      "precipitation24h": 0,
-      "airTemperature": 2.34,
-      "floodThresholds": {
-        "Qa": 0.56,
-        "Q1": 5.74,
-        "Q5": 12.7,
-        "Q20": 22.9,
-        "Q100": 40.8
-      },
-      "purpose": "Vodárenská",
-      "storage": {
-        "filled": 1.12,
-        "filledPct": 95.84,
-        "free": 0.05,
-        "freePct": 4.16
-      },
-      "retentionControllable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 1.118,
-        "freePct": 100
-      },
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 1.068,
-        "freePct": 100
-      },
-      "note": ""
-    },
-    "pla-harcov": {
-      "measuredAt": "2026-12-23T09:30:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:40:00+01:00",
-      "level": 369.62,
-      "volume": 0.34,
-      "inflow": 0.29,
-      "outflow": 1.07,
-      "precipitation1h": null,
-      "precipitation24h": 0,
-      "airTemperature": 0.79,
-      "floodThresholds": {
-        "Qa": 0.19,
-        "Q1": 3.97,
-        "Q5": 13.6,
-        "Q20": 28.4,
-        "Q100": 55.1
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": 0.29,
-        "filledPct": 79.16,
-        "free": 0.08,
-        "freePct": 20.84
-      },
-      "retentionControllable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 0.194,
-        "freePct": 100
-      },
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 0.099,
-        "freePct": 100
-      },
-      "note": ""
-    },
-    "pla-josefuv-dul": {
-      "measuredAt": "2026-12-23T09:30:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:40:00+01:00",
-      "level": 729.35,
-      "volume": 17.57,
-      "inflow": 0.7,
-      "outflow": 0.27,
-      "precipitation1h": null,
-      "precipitation24h": 0,
-      "airTemperature": 1.63,
-      "floodThresholds": {
-        "Qa": 0.41,
-        "Q1": 15.3,
-        "Q5": 37.9,
-        "Q20": 65.1,
-        "Q100": 106
-      },
-      "purpose": "Vodárenská",
-      "storage": {
-        "filled": 17.05,
-        "filledPct": 89.13,
-        "free": 2.08,
-        "freePct": 10.87
-      },
-      "retentionControllable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 1.596,
-        "freePct": 100
-      },
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 1.379,
-        "freePct": 100
-      },
-      "note": "Odtok z nádrže zahrnuje vodárenský odběr. Informace o průtoku ve vodním toku pod nádrží lze nalézt v části Stavy a průtoky - profil Kamenice - Josefův Důl."
-    },
-    "pla-krizanovice": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:40:00+01:00",
-      "level": 403.1,
-      "volume": 1.5,
-      "inflow": 0.94,
-      "outflow": 0.99,
-      "precipitation1h": null,
-      "precipitation24h": 0,
-      "airTemperature": 1.02,
-      "floodThresholds": {
-        "Qa": 2.55,
-        "Q1": 23.9,
-        "Q5": 56.4,
-        "Q20": 94.3,
-        "Q100": 150
-      },
-      "purpose": "Vodárenská",
-      "storage": {
-        "filled": 1.21,
-        "filledPct": 82.43,
-        "free": 0.26,
-        "freePct": 17.57
-      },
-      "retentionControllable": "undefined-zone",
-      "retentionUncontrollable": "undefined-zone",
-      "note": ""
-    },
-    "pla-labska": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:40:00+01:00",
-      "level": 685.73,
-      "volume": 1.54,
-      "inflow": 1.45,
-      "outflow": 1.96,
-      "precipitation1h": null,
-      "precipitation24h": 0,
-      "airTemperature": -1.19,
-      "floodThresholds": {
-        "Qa": 2.62,
-        "Q1": 28.3,
-        "Q5": 58.2,
-        "Q20": 89.6,
-        "Q100": 132
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": 0.76,
-        "filledPct": 100,
-        "free": 0,
-        "freePct": 0
-      },
-      "retentionControllable": {
-        "filled": 0.192,
-        "filledPct": 14.67,
-        "free": 1.117,
-        "freePct": 85.33
-      },
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 0.254,
-        "freePct": 100
-      },
-      "note": ""
-    },
-    "pla-les-kralovstvi": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:40:00+01:00",
-      "level": 315.8,
-      "volume": 1.71,
-      "inflow": 11.8,
-      "outflow": 15.47,
-      "precipitation1h": null,
-      "precipitation24h": 0.1,
-      "airTemperature": 2.5,
-      "floodThresholds": {
-        "Qa": 8.17,
-        "Q1": 52.4,
-        "Q5": 105,
-        "Q20": 176,
-        "Q100": 294
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": 1.09,
-        "filledPct": 100,
-        "free": 0,
-        "freePct": 0
-      },
-      "retentionControllable": {
-        "filled": 0.403,
-        "filledPct": 8.43,
-        "free": 4.375,
-        "freePct": 91.57
-      },
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 1.178,
-        "freePct": 100
-      },
-      "note": ""
-    },
-    "pla-mlynice": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:40:00+01:00",
-      "level": 389.25,
-      "volume": 0.11,
-      "inflow": 0.21,
-      "outflow": 0.17,
-      "precipitation1h": null,
-      "precipitation24h": 0.1,
-      "airTemperature": 0.26,
-      "floodThresholds": {
-        "Qa": 0.1,
-        "Q1": 1.75,
-        "Q5": 6.08,
-        "Q20": 12.6,
-        "Q100": 24.3
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": 0.09,
-        "filledPct": 94.55,
-        "free": 0.01,
-        "freePct": 5.45
-      },
-      "retentionControllable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 0.1,
-        "freePct": 100
-      },
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 0.058,
-        "freePct": 100
-      },
-      "note": ""
-    },
-    "pla-mseno": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:40:00+01:00",
-      "level": 508.74,
-      "volume": 1.53,
-      "inflow": 0.54,
-      "outflow": 0.07,
-      "precipitation1h": null,
-      "precipitation24h": 0,
-      "airTemperature": 0.74,
-      "floodThresholds": {
-        "Qa": 0.09,
-        "Q1": 2.16,
-        "Q5": 6.32,
-        "Q20": 12,
-        "Q100": 21
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": 1.48,
-        "filledPct": 77.99,
-        "free": 0.42,
-        "freePct": 22.01
-      },
-      "retentionControllable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 0.737,
-        "freePct": 100
-      },
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 0.099,
-        "freePct": 100
-      },
-      "note": ""
-    },
-    "pla-parizov": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:40:00+01:00",
-      "level": 314.78,
-      "volume": 0.31,
-      "inflow": 0.57,
-      "outflow": 0.54,
-      "precipitation1h": null,
-      "precipitation24h": 0,
-      "airTemperature": 3.22,
-      "floodThresholds": {
-        "Qa": 1.61,
-        "Q1": 11.2,
-        "Q5": 34.8,
-        "Q20": 68.8,
-        "Q100": 127
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": 0.26,
-        "filledPct": 98.75,
-        "free": 0,
-        "freePct": 1.25
-      },
-      "retentionControllable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 1.205,
-        "freePct": 100
-      },
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 0.163,
-        "freePct": 100
-      },
-      "note": ""
-    },
-    "pla-pastviny": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:40:00+01:00",
-      "level": 466.14,
-      "volume": 5.85,
-      "inflow": 8.75,
-      "outflow": 12.17,
-      "precipitation1h": null,
-      "precipitation24h": 0.8,
-      "airTemperature": 0.13,
-      "floodThresholds": {
-        "Qa": 3.44,
-        "Q1": 35.8,
-        "Q5": 73.5,
-        "Q20": 124,
-        "Q100": 207
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": 4.56,
-        "filledPct": 82.58,
-        "free": 0.96,
-        "freePct": 17.42
-      },
-      "retentionControllable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 1.963,
-        "freePct": 100
-      },
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 2.049,
-        "freePct": 100
-      },
-      "note": "Po dokončení rekonstrukce, od 9.12. nová měrná křivka."
-    },
-    "pla-rozkos": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:40:00+01:00",
-      "level": 278.26,
-      "volume": 41.59,
-      "inflow": 4,
-      "outflow": 0.08,
-      "precipitation1h": null,
-      "precipitation24h": 0,
-      "airTemperature": 1.7,
-      "floodThresholds": {
-        "Qa": 0.43,
-        "Q1": 6.6,
-        "Q5": 14.1,
-        "Q20": 22.1,
-        "Q100": 33.2
-      },
-      "purpose": "Víceúčelová",
-      "storage": {
-        "filled": 31.01,
-        "filledPct": 77.89,
-        "free": 8.8,
-        "freePct": 22.11
-      },
-      "retentionControllable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 25.934,
-        "freePct": 100
-      },
-      "retentionUncontrollable": "undefined-zone",
-      "note": ""
-    },
-    "pla-sec": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:30:00+01:00",
-      "level": 483.7,
-      "volume": 10.72,
-      "inflow": 3.31,
-      "outflow": 0.94,
-      "precipitation1h": null,
-      "precipitation24h": 0,
-      "airTemperature": 1.85,
-      "floodThresholds": {
-        "Qa": 2.37,
-        "Q1": 20.4,
-        "Q5": 48.9,
-        "Q20": 82.4,
-        "Q100": 133
-      },
-      "purpose": "Vodárenská",
-      "storage": {
-        "filled": 9.42,
-        "filledPct": 67.21,
-        "free": 4.6,
-        "freePct": 32.79
-      },
-      "retentionControllable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 3.17,
-        "freePct": 100
-      },
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 3.305,
-        "freePct": 100
-      },
-      "note": ""
-    },
-    "pla-sous": {
-      "measuredAt": "2026-12-23T09:40:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:50:00+01:00",
-      "level": 766.58,
-      "volume": 5.09,
-      "inflow": 0.58,
-      "outflow": 0.97,
-      "precipitation1h": null,
-      "precipitation24h": 0,
-      "airTemperature": 0.39,
-      "floodThresholds": {
-        "Qa": 0.32,
-        "Q1": 12.5,
-        "Q5": 31.4,
-        "Q20": 54.6,
-        "Q100": 89.8
-      },
-      "purpose": "Vodárenská",
-      "storage": {
-        "filled": 4.58,
-        "filledPct": 100,
-        "free": 0,
-        "freePct": 0
-      },
-      "retentionControllable": {
-        "filled": 0.087,
-        "filledPct": 6.88,
-        "free": 1.182,
-        "freePct": 93.12
-      },
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 1.131,
-        "freePct": 100
-      },
-      "note": "Odtok z nádrže zahrnuje vodárenský odběr. Informace o průtoku ve vodním toku pod nádrží lze nalézt v části Stavy a průtoky - profil Černá Desná - Souš."
-    },
-    "pla-vrchlice": {
-      "measuredAt": "2026-12-23T09:30:00+01:00",
-      "volumesMeasuredAt": "2026-12-23T09:30:00+01:00",
-      "level": 321.33,
-      "volume": 6.21,
-      "inflow": 0.16,
-      "outflow": 0.14,
-      "precipitation1h": null,
-      "precipitation24h": 0,
-      "airTemperature": 3.19,
-      "floodThresholds": {
-        "Qa": 0.27,
-        "Q1": 5.88,
-        "Q5": 15.6,
-        "Q20": 27.9,
-        "Q100": 47
-      },
-      "purpose": "Vodárenská",
-      "storage": {
-        "filled": 5.77,
-        "filledPct": 73.16,
-        "free": 2.12,
-        "freePct": 26.84
-      },
-      "retentionControllable": "undefined-zone",
-      "retentionUncontrollable": {
-        "filled": 0,
-        "filledPct": 0,
-        "free": 1.462,
-        "freePct": 100
-      },
-      "note": "Odtok z nádrže zahrnuje vodárenský odběr. Informace o průtoku ve vodním toku pod nádrží lze nalézt v části Stavy a průtoky - profil Vrchlice - Vrchlice."
     }
   },
   "unmatched": [],
-  "warnings": []
+  "warnings": [
+    "pmo: kept from an earlier run of the day; the run at 2026-12-23T14:55:11.837Z got \"failed\" (robots.txt unreachable (TypeError: fetch failed (connect ECONNREFUSED 80.188.152.238:443)))",
+    "poh: kept from an earlier run of the day; the run at 2026-12-23T14:55:11.837Z got \"paused\" (Cloudflare bot challenge (403) for GitHub-hosted runners)"
+  ]
 }
