@@ -1,23 +1,23 @@
 {
-  "at": "2026-12-23T14:55:11.837Z",
+  "at": "2026-12-24T09:36:17.349Z",
   "outcome": "stored",
   "reason": null,
-  "date": "2026-12-23",
+  "date": "2026-12-24",
   "sources": {
     "pmo": "failed",
     "pod": "ok",
-    "poh": "paused",
+    "poh": "ok",
     "pvl": "ok",
     "pla": "ok"
   },
   "sourceReasons": {
-    "pmo": "robots.txt unreachable (TypeError: fetch failed (connect ECONNREFUSED 80.188.152.238:443))",
+    "pmo": "Prehled.aspx: still \"načítám data\" after 2 retries",
     "pod": null,
-    "poh": "Cloudflare bot challenge (403) for GitHub-hosted runners",
+    "poh": null,
     "pvl": null,
     "pla": null
   },
-  "stations": 65,
+  "stations": 89,
   "unmatched": [],
   "warnings": []
 }
