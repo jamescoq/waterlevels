@@ -9,6 +9,7 @@ import { buildLatest } from "../derive/latest.ts";
 import { collect, type PageFetcher } from "../scraper/collect.ts";
 import { loadRegistry } from "../scraper/output.ts";
 import { SOURCES } from "../scraper/sources.ts";
+import type { History } from "../shared/history.ts";
 import type { Latest } from "../shared/latest.ts";
 import type { OverridesFile, StationsFile } from "../shared/registry.ts";
 import type { Snapshot } from "../shared/snapshot.ts";
@@ -20,6 +21,10 @@ let geometry: string;
 let registry: StationsFile;
 let overrides: OverridesFile;
 let today: Snapshot;
+/** Fill history the stubbed server has, by station id; none means a file without days. */
+type Days = [date: string, fill: number][] | "missing";
+let histories: Record<string, Days | Promise<Days>>;
+let requested: string[];
 
 const fixtures: PageFetcher = {
   async get(url) {
@@ -61,7 +66,22 @@ beforeAll(async () => {
 
 beforeEach(() => {
   history.replaceState(null, "", "/");
-  vi.stubGlobal("fetch", async () => new Response(geometry));
+  histories = {};
+  requested = [];
+  vi.stubGlobal("fetch", async (url: string) => {
+    requested.push(url);
+    const id = /^\/data\/history\/([^/]+)\.json/.exec(url)?.[1];
+    if (id === undefined) return new Response(geometry);
+    const days = await (histories[id] ?? []);
+    if (days === "missing") return new Response("", { status: 404 });
+    const history: History = {
+      schemaVersion: 1,
+      id,
+      dates: days.map(([date]) => date),
+      fillPct: days.map(([, fill]) => fill),
+    };
+    return new Response(JSON.stringify(history));
+  });
 });
 afterEach(() => {
   cleanup();
@@ -279,5 +299,96 @@ describe("App states (tasks 8.6)", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Odkaz na tuto nádrž" }));
     await screen.findByRole("button", { name: "Odkaz zkopírován" });
     expect(writeText).toHaveBeenCalledWith(`${location.origin}/nadrz/slezska-harta/`);
+  });
+});
+
+describe("fill history (station-detail spec)", () => {
+  const HARTA: Days = [
+    ["2026-10-23", 80],
+    ["2026-10-24", 78.5],
+    ["2026-11-21", 76.04],
+    ["2026-11-22", 75],
+  ];
+  const openStation = async (slug: string, data: Latest = latest, at: Date = now) => {
+    history.replaceState(null, "", `/nadrz/${slug}/`);
+    await renderApp(data, at);
+  };
+  const chart = () => screen.findByRole("slider", { name: "Naplnění po dnech" });
+  const reading = (el: Element) => el.getAttribute("aria-valuetext")!.replaceAll(NBSP, " ");
+  const settled = () =>
+    waitFor(() => expect(document.querySelector(".history-loading")).toBeNull());
+
+  it("shows the chart with its period, change and extremes", async () => {
+    histories["pod-slezska-harta"] = HARTA;
+    await openStation("slezska-harta");
+    expect(reading(await chart())).toBe("22. 11. 2026: 75,0 %");
+    const section = text(screen.getByRole("region", { name: "Vývoj naplnění" }));
+    expect(section).toContain("23. 10.22. 11.");
+    expect(section).toContain("Za 30 dní: −5 procentních bodů");
+    expect(section).toContain("Nejméně 75,0 % (22. 11. 2026), nejvíce 80,0 % (23. 10. 2026).");
+    expect(section).toContain("Čárkovaně jsou dny, ze kterých nemáme data.");
+  });
+
+  it("reads the measured days with the keyboard", async () => {
+    histories["pod-slezska-harta"] = HARTA;
+    await openStation("slezska-harta");
+    const slider = await chart();
+    const press = (key: string) => {
+      fireEvent.keyDown(slider, { key });
+      return reading(slider);
+    };
+    expect(press("ArrowRight")).toBe("22. 11. 2026: 75,0 %");
+    expect(press("ArrowLeft")).toBe("21. 11. 2026: 76,0 %");
+    // The days between have no data and are skipped.
+    expect(press("ArrowLeft")).toBe("24. 10. 2026: 78,5 %");
+    expect(press("Home")).toBe("23. 10. 2026: 80,0 %");
+    expect(press("ArrowLeft")).toBe("23. 10. 2026: 80,0 %");
+    expect(press("End")).toBe("22. 11. 2026: 75,0 %");
+  });
+
+  it("does not ask for the history of a station without a fill", async () => {
+    await openStation("bilsko");
+    await screen.findByText("Povodí u této nádrže naplnění neuvádí.");
+    expect(document.querySelector(".history, .history-loading")).toBeNull();
+    expect(requested.filter((url) => url.includes("history"))).toEqual([]);
+  });
+
+  it("shows no chart when fewer than two days were collected", async () => {
+    histories["pod-slezska-harta"] = [["2026-11-22", 75]];
+    await openStation("slezska-harta");
+    await settled();
+    expect(screen.queryByText("Vývoj naplnění")).toBeNull();
+  });
+
+  it("says so when the history cannot be loaded, and keeps the rest of the card", async () => {
+    histories["pod-slezska-harta"] = "missing";
+    await openStation("slezska-harta");
+    await screen.findByText("Vývoj naplnění se nepodařilo načíst.");
+    expect(screen.getByRole("link", { name: "Živá data na webu Povodí" })).toBeTruthy();
+  });
+
+  it("keeps the chart of a station without current data and names its period", async () => {
+    histories["pod-slezska-harta"] = HARTA;
+    await openStation("slezska-harta", latest, new Date(now.getTime() + 40 * 3600_000));
+    await chart();
+    expect(text(document.querySelector(".history-summary")!)).toBe(
+      "Od 23. 10. do 22. 11.: −5 procentních bodů",
+    );
+  });
+
+  it("ignores a history that arrives after another station was opened", async () => {
+    let arrive!: (days: Days) => void;
+    histories["pod-slezska-harta"] = new Promise((resolve) => (arrive = resolve));
+    histories["pvl-orlik"] = [
+      ["2026-11-21", 20],
+      ["2026-11-22", 21],
+    ];
+    await openStation("slezska-harta");
+    fireEvent.click(screen.getByRole("button", { name: "Všechny nádrže" }));
+    fireEvent.click(screen.getAllByRole("button", { name: /^VD Orlík/ }).at(-1)!);
+    await chart();
+    arrive(HARTA);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(reading(await chart())).toBe("22. 11. 2026: 21,0 %");
   });
 });

@@ -25,7 +25,7 @@ pnpm test
 GitHub Actions publishes the site to GitHub Pages:
 
 - `scrape.yml` runs daily at 07:17 UTC, commits the snapshot to the `data` branch and calls `deploy.yml`.
-- `deploy.yml` builds `latest.json` from the `data` branch (`pnpm derive`), builds the site and deploys it. It also runs on every push to `main`.
+- `deploy.yml` builds `latest.json` and the fill history of each station (`history/{station id}.json`) from the `data` branch (`pnpm derive`), builds the site and deploys it. It also runs on every push to `main`.
 
 ### Scrape from your computer
 

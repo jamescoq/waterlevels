@@ -1,3 +1,4 @@
+import { historyPath, type History } from "../shared/history.ts";
 import type { Latest } from "../shared/latest.ts";
 import { stationIdFromPath, stationPath } from "../shared/pages.ts";
 
@@ -63,4 +64,14 @@ export async function loadLatest(fetchImpl: typeof fetch = fetch): Promise<Lates
   const response = await fetchImpl(`/data/latest.json?v=${__BUILD_ID__}`);
   if (!response.ok) throw new Error(`latest.json: HTTP ${response.status}`);
   return (await response.json()) as Latest;
+}
+
+/** A station's fill history; every shown station has a file, possibly without points. */
+export async function loadHistory(id: string, fetchImpl: typeof fetch = fetch): Promise<History> {
+  const path = historyPath(id);
+  const response = await fetchImpl(`/${path}?v=${__BUILD_ID__}`);
+  if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
+  const history = (await response.json()) as History;
+  if (history.id !== id) throw new Error(`${path}: not the history of ${id}`);
+  return history;
 }

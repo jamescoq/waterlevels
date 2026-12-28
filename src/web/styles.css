@@ -734,6 +734,130 @@ button {
   color: var(--text-muted);
 }
 
+/* Fill history */
+.history {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.history p {
+  margin: 0;
+}
+.history-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.history h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.history-reading {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.history-chart {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 10px;
+  padding: 14px 14px 8px 10px;
+  border-radius: 14px;
+  background: var(--bg-inset);
+  font-size: 11.5px;
+  color: var(--text-label);
+  font-variant-numeric: tabular-nums;
+}
+.history-y {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  /* Centres the first and last label on their grid lines. */
+  margin: -7px 0;
+  line-height: 14px;
+  text-align: right;
+  white-space: nowrap;
+}
+.history-plot {
+  position: relative;
+  height: 110px;
+  cursor: crosshair;
+  /* A sideways drag reads the chart; up and down still scrolls the page. */
+  touch-action: pan-y;
+}
+.history-plot:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 5px;
+  border-radius: 4px;
+}
+.history-plot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.history-plot path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.history-plot .grid {
+  stroke: var(--border-soft);
+}
+.history-plot .crosshair {
+  stroke: var(--text-label);
+}
+.history-plot .measured,
+.history-plot .gaps {
+  stroke: var(--accent-icon);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.history-plot .gaps {
+  stroke-width: 1.5;
+  stroke-dasharray: 2 5;
+  opacity: 0.75;
+}
+.history-dot {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border: 2px solid var(--bg-inset);
+  border-radius: 50%;
+  background: var(--accent-icon);
+  pointer-events: none;
+}
+.history-x {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+}
+.history-summary {
+  font-size: 14px;
+  color: var(--text-2);
+}
+.history-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-label);
+}
+/* Keeps the chart's space, so the source line does not jump when the file arrives. */
+.history-loading {
+  height: 210px;
+  border-radius: 14px;
+  background: var(--bg-inset);
+  opacity: 0.5;
+}
+@media (scripting: none) {
+  .history-loading {
+    display: none;
+  }
+}
+
 /* Cut-through */
 .cut {
   display: flex;

@@ -1,6 +1,7 @@
 /** The selected station's card (station-detail spec; design brief §5). */
 import { useState } from "preact/hooks";
 import { CutThrough } from "./CutThrough.tsx";
+import { FillHistory } from "./FillHistory.tsx";
 import {
   changeText,
   flowText,
@@ -113,6 +114,9 @@ export function StationCard({ station: s }: { station: ViewStation }) {
         {TREND[change.trend].icon}
         <span style={{ color: "#C9D8EA" }}>{change.text}</span>
       </p>
+
+      {/* Without a fill there is no history of it; the note above says why. */}
+      {s.levelOnlyReason === null && <FillHistory key={s.id} id={s.id} current={!noData} />}
 
       <div class="source">
         <p>
