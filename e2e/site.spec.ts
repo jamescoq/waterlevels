@@ -122,16 +122,50 @@ test.describe("accessibility checks (tasks 8.9)", () => {
 
   test("no violations on a station page", async ({ page }) => {
     await page.goto("/nadrz/orlik/");
-    await expect(cardTitle(page)).toBeVisible();
+    await expect(page.locator(".history")).toBeVisible();
     const { violations } = await axe(page).analyze();
     expect(violations.map((v) => `${v.id}: ${v.nodes.length}× ${v.help}`)).toEqual([]);
+  });
+});
+
+test.describe("fill history (station-detail spec)", () => {
+  test("pointing at a day or using the arrow keys reads it", async ({ page }) => {
+    await page.goto("/nadrz/slezska-harta/");
+    const chart = page.getByRole("slider", { name: "Naplnění po dnech" });
+    await chart.scrollIntoViewIfNeeded();
+    const box = (await chart.boundingBox())!;
+    const at = { position: { x: 1, y: box.height / 2 } };
+    await (isPhone(page) ? chart.tap(at) : chart.hover(at));
+    await expect(page.locator(".history-reading")).toHaveText(/^19\.\s10\.\s2026: \d+,\d\s%$/);
+    await chart.focus();
+    await page.keyboard.press("End");
+    await expect(page.locator(".history-reading")).toHaveText(/^22\.\s11\.\s2026: /);
+    await page.keyboard.press("ArrowLeft");
+    await expect(page.locator(".history-reading")).toHaveText(/^21\.\s11\.\s2026: /);
+  });
+
+  test("the card keeps its height when the chart arrives", async ({ page }) => {
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route("**/data/history/**", async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto("/nadrz/slezska-harta/");
+    const height = () =>
+      page.locator(".card").evaluate((card) => card.getBoundingClientRect().height);
+    await expect(page.locator(".history-loading")).toBeAttached();
+    const before = await height();
+    release();
+    await expect(page.locator(".history")).toBeVisible();
+    expect(Math.abs((await height()) - before)).toBeLessThanOrEqual(24);
   });
 });
 
 test.describe("layout (site-availability spec)", () => {
   test("nothing overflows the screen width", async ({ page }) => {
     await page.goto("/nadrz/orlik/");
-    await expect(cardTitle(page)).toBeVisible();
+    await expect(page.locator(".history")).toBeVisible();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
@@ -312,6 +346,7 @@ test.describe("methodology page (data-transparency spec, tasks 9.3)", () => {
     expect(headings).toEqual([
       "Neoficiální projekt",
       "Odkud data pocházejí",
+      "Vývoj naplnění",
       "Prostory v nádrži",
       "Jak určujeme stav nádrže",
       "Proč plánované snížení nehodnotíme",
