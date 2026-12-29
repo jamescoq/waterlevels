@@ -12,7 +12,20 @@ import { SITE_ORIGIN, stationPath } from "../shared/pages.ts";
 import { SOURCES } from "../scraper/sources.ts";
 
 export const SITE_NAME = "Stav nádrží";
-export const OG_IMAGE = { path: "/og.png", width: 1200, height: 630 };
+/** Share images, rendered by `pnpm og:build`; all are 1200×630. */
+export const OG_SIZE = { width: 1200, height: 630 };
+export interface ShareImage {
+  path: string;
+  alt: string;
+}
+export const OG_IMAGE: ShareImage = {
+  path: "/og.png",
+  alt: "Mapa Česka s nádržemi a nápisem Stav nádrží",
+};
+export const OG_IMAGE_RIVERS: ShareImage = {
+  path: "/og-reky.png",
+  alt: "Mapa českých řek s měřicími stanicemi a nápisem Stav řek",
+};
 /** Day of the first stored snapshot: the start of the dataset's temporal coverage. */
 export const DATA_START = "2026-11-23";
 /** The Povodí portals the data comes from (isBasedOn). */
@@ -25,6 +38,8 @@ export interface PageMeta {
   description: string;
   /** JSON-LD objects, each written as its own script element. */
   jsonLd: object[];
+  /** Share image; the reservoir map unless given. */
+  image?: ShareImage;
   noindex?: boolean;
 }
 
@@ -46,7 +61,7 @@ export const scriptJson = (value: unknown) =>
 /** Everything that goes into <head> besides the stylesheet and script tags Vite writes. */
 export function headTags(meta: PageMeta): string {
   const url = `${SITE_ORIGIN}${meta.path}`;
-  const image = `${SITE_ORIGIN}${OG_IMAGE.path}`;
+  const image = meta.image ?? OG_IMAGE;
   const lines = [
     `<title>${escapeText(meta.title)}</title>`,
     `<meta name="description" content="${escapeAttr(meta.description)}" />`,
@@ -58,10 +73,10 @@ export function headTags(meta: PageMeta): string {
     `<meta property="og:title" content="${escapeAttr(meta.title)}" />`,
     `<meta property="og:description" content="${escapeAttr(meta.description)}" />`,
     `<meta property="og:url" content="${url}" />`,
-    `<meta property="og:image" content="${image}" />`,
-    `<meta property="og:image:width" content="${OG_IMAGE.width}" />`,
-    `<meta property="og:image:height" content="${OG_IMAGE.height}" />`,
-    `<meta property="og:image:alt" content="Mapa Česka s nádržemi a nápisem Stav nádrží" />`,
+    `<meta property="og:image" content="${SITE_ORIGIN}${image.path}" />`,
+    `<meta property="og:image:width" content="${OG_SIZE.width}" />`,
+    `<meta property="og:image:height" content="${OG_SIZE.height}" />`,
+    `<meta property="og:image:alt" content="${escapeAttr(image.alt)}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     ...meta.jsonLd.map((item) => `<script type="application/ld+json">${scriptJson(item)}</script>`),
   ];
@@ -95,6 +110,23 @@ export function stationSummary(s: ViewStation): string {
       }${date}.`;
   }
 }
+
+const CZECHIA = {
+  "@type": "Place",
+  name: "Česko",
+  geo: { "@type": "GeoShape", box: "48.55 12.09 51.06 18.86" },
+};
+const CREATOR = { "@type": "Organization", name: SITE_NAME, url: `${SITE_ORIGIN}/` };
+
+/** The way from the home page to a page below it. */
+const breadcrumbs = (name: string, url: string) => ({
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: SITE_NAME, item: `${SITE_ORIGIN}/` },
+    { "@type": "ListItem", position: 2, name, item: url },
+  ],
+});
 
 export function homeMeta(view: View, builtAt: string): PageMeta {
   const h = view.headline;
@@ -138,12 +170,8 @@ export function homeMeta(view: View, builtAt: string): PageMeta {
         isAccessibleForFree: true,
         dateModified: builtAt,
         temporalCoverage: `${DATA_START}/..`,
-        spatialCoverage: {
-          "@type": "Place",
-          name: "Česko",
-          geo: { "@type": "GeoShape", box: "48.55 12.09 51.06 18.86" },
-        },
-        creator: { "@type": "Organization", name: SITE_NAME, url: `${SITE_ORIGIN}/` },
+        spatialCoverage: CZECHIA,
+        creator: CREATOR,
         isBasedOn: SOURCE_PORTALS,
         variableMeasured: [
           "Naplnění zásobního prostoru (%)",
@@ -223,26 +251,54 @@ export function stationMeta(s: ViewStation, coordinates: Coordinates): PageMeta 
         containedInPlace: { "@type": "Country", name: "Česko" },
         ...(properties.length > 0 && { additionalProperty: properties }),
       },
-      {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: SITE_NAME, item: `${SITE_ORIGIN}/` },
-          { "@type": "ListItem", position: 2, name: s.name, item: url },
-        ],
-      },
+      breadcrumbs(s.name, url),
     ],
   };
 }
 
-/** Title and description of the river page (search-visibility spec, "River page readable without JavaScript"). */
+/** Head of the river page (search-visibility spec, "River page readable without JavaScript"). */
 export function riverMeta(view: RiverView): PageMeta {
+  const url = `${SITE_ORIGIN}${RIVERS_PATH}`;
   return {
     path: RIVERS_PATH,
     title: "Stav vody na řekách – průtoky a hladiny v ČR na mapě",
     description:
       `${view.headline}. Mapa ${view.gauges.length} měřicích stanic na českých řekách: kde teče málo, běžně nebo hodně vody ` +
       `oproti tomu, co je tam během roku obvyklé. Data se načítají jednou denně z otevřených dat ČHMÚ. Neříká, jestli je řeka sjízdná.`,
-    jsonLd: [],
+    image: OG_IMAGE_RIVERS,
+    jsonLd: [
+      {
+        "@context": "https://schema.org",
+        "@type": "Dataset",
+        name: "Stav vody na českých řekách",
+        description:
+          `Průtoky a výšky hladiny z ${view.gauges.length} měřicích stanic na českých řekách, načítané jednou denně, a porovnání, ` +
+          `jestli stanicí teče málo, běžně nebo hodně vody oproti tomu, co je tam během roku obvyklé. ` +
+          `Neoficiální přehled otevřených dat ČHMÚ. Neříká, jestli je řeka sjízdná.`,
+        url,
+        inLanguage: "cs",
+        keywords: ["stav vody na řekách", "průtok", "hladina", "řeky", "vodočty", "ČHMÚ", "Česko"],
+        isAccessibleForFree: true,
+        ...(view.collectedAt !== null && { dateModified: view.collectedAt }),
+        spatialCoverage: CZECHIA,
+        creator: CREATOR,
+        // The licence is ČHMÚ's, for its data; none is claimed for this site's own summary.
+        isBasedOn: {
+          "@type": "CreativeWork",
+          name: "Otevřená data ČHMÚ: hydrologie",
+          url: "https://opendata.chmi.cz/hydrology/",
+          license: "https://creativecommons.org/licenses/by/4.0/",
+        },
+        variableMeasured: ["Průtok (m³/s)", "Výška hladiny (cm)", "Povodňový stupeň"],
+        distribution: [
+          {
+            "@type": "DataDownload",
+            encodingFormat: "application/json",
+            contentUrl: `${SITE_ORIGIN}/data/rivers.json`,
+          },
+        ],
+      },
+      breadcrumbs("Stav řek", url),
+    ],
   };
 }

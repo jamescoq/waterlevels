@@ -1,7 +1,8 @@
 /**
  * Prerender step of `pnpm build` (search-visibility change): after `vite build`, writes the home
  * page, one page per station and the river page with the day's data already in the HTML, plus 404.html,
- * sitemap.xml and stav.md, and adds the head tags to the methodology page.
+ * sitemap.xml, stav.md and the files of the reports to search engines (src/site/indexnow.ts), and
+ * adds the head tags to the methodology page.
  *
  *   tsx scripts/site/prerender.ts [dist]
  */
@@ -20,6 +21,13 @@ import {
   staticPageHtml,
   stavMarkdown,
 } from "../../src/site/files.ts";
+import {
+  INDEXNOW_KEY,
+  INDEXNOW_KEY_PATH,
+  pageVersion,
+  VERSIONS_PATH,
+  type PageVersions,
+} from "../../src/site/indexnow.ts";
 import { homeMeta, riverMeta, SITE_NAME, stationMeta } from "../../src/site/meta.ts";
 import { buildView } from "../../src/web/model.ts";
 import { buildRiverView } from "../../src/web/reky/view.ts";
@@ -63,36 +71,38 @@ assertUniqueSlugs(latest.stations.map((s) => s.id));
 const now = new Date(latest.builtAt);
 const view = buildView(latest, now);
 
-await write(
-  "index.html",
-  pageHtml(template, {
-    meta: homeMeta(view, latest.builtAt),
-    appHtml: renderAppHtml(latest, null, now),
-    latest,
-  }),
-);
+const versions: PageVersions = {};
+
+const home = homeMeta(view, latest.builtAt);
+const homeApp = renderAppHtml(latest, null, now);
+await write("index.html", pageHtml(template, { meta: home, appHtml: homeApp, latest }));
+versions[home.path] = pageVersion(home.title, home.description, homeApp);
+
 for (const s of view.stations) {
+  const meta = stationMeta(s, coordinates);
   await write(
     join(stationPath(s.id), "index.html"),
-    pageHtml(template, {
-      meta: stationMeta(s, coordinates),
-      appHtml: renderAppHtml(latest, s.id, now),
-      latest,
-    }),
+    pageHtml(template, { meta, appHtml: renderAppHtml(latest, s.id, now), latest }),
   );
+  // The description carries the station's own values. The page also lists every other station,
+  // whose changes are not this page's.
+  versions[meta.path] = pageVersion(meta.title, meta.description);
 }
 
 // The river page, from its own Vite entry (river-map spec): its script and data are not part
 // of the reservoir pages.
 const riverNow = new Date(rivers.builtAt);
+const river = riverMeta(buildRiverView(rivers, riverNow));
+const riverApp = renderRiverHtml(rivers, riverNow);
 await write(
   "reky/index.html",
   pageHtml(await readFile(join(dist, "reky/index.html"), "utf8"), {
-    meta: riverMeta(buildRiverView(rivers, riverNow)),
-    appHtml: renderRiverHtml(rivers, riverNow),
+    meta: river,
+    appHtml: riverApp,
     latest: rivers,
   }),
 );
+versions[river.path] = pageVersion(river.title, river.description, riverApp);
 
 await write(
   "404.html",
@@ -110,14 +120,18 @@ await write(
 );
 
 const metodika = join(dist, "metodika/index.html");
-await writeFile(
-  metodika,
-  staticPageHtml(await readFile(metodika, "utf8"), { path: "/metodika/", jsonLd: [] }),
-);
+const metodikaHtml = staticPageHtml(await readFile(metodika, "utf8"), {
+  path: "/metodika/",
+  jsonLd: [],
+});
+await writeFile(metodika, metodikaHtml);
+versions["/metodika/"] = pageVersion("", "", metodikaHtml);
 
 const lastmod = pragueDate(latest.builtAt);
 await write("sitemap.xml", sitemapXml(sitemapEntries(view.stations, lastmod)));
 await write("stav.md", stavMarkdown(view, latest.builtAt));
+await write(INDEXNOW_KEY_PATH, INDEXNOW_KEY);
+await write(VERSIONS_PATH, JSON.stringify(versions));
 
 console.log(
   `Prerendered ${view.stations.length + 2} pages (with the river page), 404.html, sitemap.xml and stav.md into ${dist}/`,

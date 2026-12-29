@@ -207,6 +207,63 @@ describe("river page (search-visibility spec, River page readable without JavaSc
     );
   });
 
+  it("has its own share image, which the other pages do not use", () => {
+    const head = headTags(riverMeta(riverView));
+    expect(head).toContain(
+      '<meta property="og:image" content="https://stavvody.cz/og-reky.png" />',
+    );
+    expect(head).toContain(
+      '<meta property="og:image:alt" content="Mapa českých řek s měřicími stanicemi a nápisem Stav řek" />',
+    );
+    expect(headTags(homeMeta(view, latest.builtAt))).not.toContain("og-reky.png");
+  });
+
+  it.each(["og.png", "og-reky.png"])("ships %s at the size the tags state", (file) => {
+    const png = readFileSync(join(ROOT, "public", file));
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+  });
+
+  it("describes the river data, their source and the way back to the reservoirs", () => {
+    const [dataset, breadcrumbs] = jsonLd(headTags(riverMeta(riverView)));
+    expect(dataset).toMatchObject({
+      "@type": "Dataset",
+      name: "Stav vody na českých řekách",
+      url: "https://stavvody.cz/reky/",
+      isAccessibleForFree: true,
+      dateModified: rivers.collectedAt,
+      isBasedOn: {
+        "@type": "CreativeWork",
+        url: "https://opendata.chmi.cz/hydrology/",
+        license: "https://creativecommons.org/licenses/by/4.0/",
+      },
+      distribution: [
+        {
+          encodingFormat: "application/json",
+          contentUrl: "https://stavvody.cz/data/rivers.json",
+        },
+      ],
+    });
+    // Google asks for 50 to 5000 characters.
+    const { description } = dataset as { description: string };
+    expect(description.length).toBeGreaterThan(50);
+    expect(description).toContain(`${rivers.gauges.length} měřicích stanic`);
+    expect(description).toContain("jednou denně");
+    expect(description).toContain("Neoficiální");
+    expect(description).toContain("Neříká, jestli je řeka sjízdná.");
+    expect(breadcrumbs).toMatchObject({
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { position: 1, name: "Stav nádrží", item: "https://stavvody.cz/" },
+        { position: 2, name: "Stav řek", item: "https://stavvody.cz/reky/" },
+      ],
+    });
+  });
+
+  it("states no collection date before the first collection", () => {
+    const [dataset] = jsonLd(headTags(riverMeta({ ...riverView, collectedAt: null })));
+    expect(dataset).not.toHaveProperty("dateModified");
+  });
+
   it("claims no numbers in the description when no gauge is rated", () => {
     const later = buildRiverView(rivers, new Date("2027-02-01T00:00:00Z"));
     const head = headTags(riverMeta(later));

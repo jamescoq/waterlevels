@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { INDEXNOW_KEY, INDEXNOW_KEY_PATH, VERSIONS_PATH } from "../src/site/indexnow.ts";
 
 /** The fixture data is from 22 November 2026; freeze the page's clock on that day. */
 const FIXTURE_DAY = new Date("2026-11-22T12:00:00+01:00");
@@ -357,7 +358,18 @@ test.describe("prerendered pages (search-visibility spec, Readable without JavaS
     expect(sitemap).toContain("<loc>https://stavvody.cz/nadrz/orlik/</loc>");
     expect(await (await request.get("/llms.txt")).text()).toMatch(/^# Stav nádrží/);
     expect(await (await request.get("/stav.md")).text()).toContain("[VD Orlík]");
-    expect((await request.get("/og.png")).headers()["content-type"]).toBe("image/png");
+    for (const image of ["/og.png", "/og-reky.png"])
+      expect((await request.get(image)).headers()["content-type"]).toBe("image/png");
+  });
+
+  test("the key and the page versions for reports to search engines are served", async ({
+    request,
+  }) => {
+    expect(await (await request.get(INDEXNOW_KEY_PATH)).text()).toBe(INDEXNOW_KEY);
+    const versions = (await (await request.get(VERSIONS_PATH)).json()) as Record<string, string>;
+    const sitemap = await (await request.get("/sitemap.xml")).text();
+    const pages = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]!).pathname);
+    expect(Object.keys(versions).sort()).toEqual(pages.sort());
   });
 });
 
