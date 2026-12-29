@@ -80,6 +80,17 @@ const openFromList = (container: Element, slug: string) => {
 const countLine = (container: Element) => plain(container.querySelector(".map-count")?.textContent);
 
 describe("river page (river-map spec, Headline and notes; data-transparency spec)", () => {
+  it("offers the switch back to the reservoirs and marks the rivers as current", () => {
+    show();
+    const nav = within(screen.getByRole("banner")).getByRole("navigation", { name: "Mapy" });
+    const links = within(nav).getAllByRole("link");
+    expect(links.map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
+      ["Nádrže", "/"],
+      ["Řeky", "/reky/"],
+    ]);
+    expect(links.map((a) => a.getAttribute("aria-current"))).toEqual([null, "page"]);
+  });
+
   it("shows the wordmark, the collection time, the headline and both notes", () => {
     show();
     expect(screen.getByRole("banner").textContent).toContain("Stav řek");

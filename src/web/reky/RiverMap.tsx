@@ -24,6 +24,7 @@ export const DETAIL_FROM_ZOOM = 2;
 export const GAUGE_NAMES_FROM_ZOOM = 3;
 /** One press of "Přiblížit" or "Oddálit". */
 const ZOOM_STEP = 1.8;
+const ZOOM_STEP_MS = 250;
 /** A gauge chosen in the list is shown at least this close. */
 const SELECT_ZOOM = 4;
 /** Smallest distance between two marks' centres, in px; the narrower one below 600 px of map. */
@@ -162,11 +163,20 @@ export function RiverMap({
     if (animate && !reducedMotion()) map.transition().duration(450).call(z.transform, transform);
     else map.call(z.transform, transform);
   };
+  // A second press while the map still moves steps on from where the first one is heading.
+  const heading = useRef<{ k: number; until: number } | null>(null);
   const zoomBy = (factor: number) => {
     const map = select(element.current!);
     const z = behavior.current!;
-    if (reducedMotion()) map.call(z.scaleBy, factor);
-    else map.transition().duration(250).call(z.scaleBy, factor);
+    const now = performance.now();
+    const from = heading.current && now < heading.current.until ? heading.current.k : k;
+    const to = Math.min(MAX_ZOOM, Math.max(1, from * factor));
+    if (reducedMotion()) {
+      map.call(z.scaleTo, to);
+    } else {
+      heading.current = { k: to, until: now + ZOOM_STEP_MS };
+      map.transition().duration(ZOOM_STEP_MS).call(z.scaleTo, to);
+    }
   };
 
   // The map's size: keep the same place in view when it changes.
@@ -362,6 +372,7 @@ export function RiverMap({
       <div
         ref={element}
         class={`rmap${k > 1 ? " zoomed" : ""}${width === 0 ? " map-placeholder" : ""}`}
+        data-zoom={k.toFixed(2)}
         style={{ aspectRatio: `${RIVER_FRAME.width} / ${frameHeight}` }}
       >
         {width > 0 && (
