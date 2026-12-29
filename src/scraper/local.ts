@@ -1,5 +1,5 @@
 /**
- * The scrape from the owner's computer, for days when a portal does not answer GitHub's runners.
+ * The site's daily collection, run every morning on the owner's computer.
  *
  *   pnpm scrape:local [--dry-run]
  *
@@ -107,7 +107,7 @@ async function reservoirHalf(options: LocalScrapeOptions, dataDir: string, log: 
     discard();
     const detail = (err as { stderr?: string }).stderr?.trim() || String(err);
     throw new LocalScrapeError(
-      `The snapshot could not be pushed, so nothing was published. If a GitHub scrape finished meanwhile, run the command again.\n${detail}`,
+      `The snapshot could not be pushed, so nothing was published. If the data branch changed meanwhile, run the command again.\n${detail}`,
     );
   }
   log("Pushed the snapshot to the data branch.");
@@ -124,7 +124,7 @@ async function reservoirHalf(options: LocalScrapeOptions, dataDir: string, log: 
 
 /** The river gauges (river-data-collection spec, "Collected with the reservoir run"). */
 async function riverHalf(options: LocalScrapeOptions, dataDir: string, log: Log) {
-  // A GitHub run may have pushed while the reservoirs were scraped; start from its commit.
+  // Another run may have pushed while the reservoirs were scraped; start from its commit.
   if (gitSucceeds(dataDir, "fetch", "origin", "data")) {
     gitSucceeds(dataDir, "merge", "--ff-only", "origin/data");
   }
@@ -162,7 +162,7 @@ async function riverHalf(options: LocalScrapeOptions, dataDir: string, log: Log)
     discard();
     const detail = (err as { stderr?: string }).stderr?.trim() || String(err);
     throw new LocalScrapeError(
-      `The river data could not be pushed, so they were not published. GitHub's backup run collects them later today.\n${detail}`,
+      `The river data could not be pushed, so they were not published. If the data branch changed meanwhile, run the command again.\n${detail}`,
     );
   }
   log("Pushed the river data.");

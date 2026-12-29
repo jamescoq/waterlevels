@@ -27,18 +27,18 @@ The river page is its own entry (`src/web/reky/`), prerendered from `public/data
 
 GitHub Actions publishes the site to GitHub Pages:
 
-- `scrape.yml` runs daily at 07:17 UTC, commits the snapshot to the `data` branch and calls `deploy.yml`.
-- `deploy.yml` builds `latest.json` and the fill history of each station (`history/{station id}.json`) from the `data` branch (`pnpm derive`), builds the site and deploys it. It also runs on every push to `main`.
+- `deploy.yml` builds `latest.json` and the fill history of each station (`history/{station id}.json`) from the `data` branch (`pnpm derive`), builds the site and deploys it. It runs on every push to `main` and when `pnpm scrape:local` starts it.
+- `scrape.yml` collects the reservoirs on GitHub, by hand only. It has no schedule and is switched off in the repository (`gh workflow enable scrape.yml` before a run). It gets no data from Povodí Moravy and Ohře, which do not answer GitHub's runners, and it does not collect the rivers.
 
-### Scrape from your computer
+### Daily collection from your computer
 
-When a portal does not answer GitHub's runners, run the scrape from a Czech connection:
+The data are collected once a day from a Czech connection, by a scheduled task on the owner's computer. Nothing else collects them: on a day the computer is off, the site keeps the last values, and they are marked as out of date after 36 hours. The command is:
 
 ```bash
 pnpm scrape:local
 ```
 
-It checks out the `data` branch into `data/` (git-ignored), collects the sources, pushes the snapshot and starts the deploy with the [GitHub CLI](https://cli.github.com/). It also collects Povodí Ohře, which blocks GitHub's runners, at most once a day. `pnpm scrape:local --dry-run` collects, shows what would change and publishes nothing. The raw pages stay in `raw-pages/`.
+It checks out the `data` branch into `data/` (git-ignored), collects the sources, pushes the snapshot and starts the deploy with the [GitHub CLI](https://cli.github.com/). It collects Povodí Ohře at most once a day. `pnpm scrape:local --dry-run` collects, shows what would change and publishes nothing. The raw pages stay in `raw-pages/`.
 
 A later run that cannot reach a source does not remove what an earlier one collected: the site shows those values until they are 36 hours old.
 
@@ -46,14 +46,13 @@ A later run that cannot reach a source does not remove what an earlier one colle
 
 The river gauges come from ČHMÚ's open data (https://opendata.chmi.cz/hydrology/, CC BY 4.0), once a day:
 
-- `pnpm scrape:local` collects them after it has published the reservoirs, pushes `rivers/latest.json` to the `data` branch and starts a second deploy. The daily run from the owner's computer is the collection that counts.
-- The job `rivers` of `scrape.yml` is the backup: it collects only when the day's file is not on the `data` branch yet.
+- `pnpm scrape:local` collects them after it has published the reservoirs, pushes `rivers/latest.json` to the `data` branch and starts a second deploy.
 - `pnpm rivers --data-dir data` runs the collection alone: one request per gauge, half a second apart, about five minutes. A second run on the same Prague day makes no request. A gauge that does not answer keeps its previous value; the run fails and changes nothing when fewer than 70 % of the gauges give a value or ten files in a row fail.
 - `pnpm rivers:registry` rebuilds `registry/rivers.json` (names, positions, usual flows, flood thresholds, order on the map) from ČHMÚ's lists: about 550 requests and five minutes the first time. The two gauge lists are fetched on every run; the flow curves are cached in `.cache/rivers/`, so a later run asks only for the curves of new gauges (`--refresh` fetches all again). Run it by hand when ČHMÚ adds or renames gauges; a gauge that the registry lacks is not published and is named in the run's log.
 - `registry/paddling-rivers.json` is a hand-made list of rivers people paddle. It only decides which gauges get a mark first when the map is zoomed out: one gauge per listed river, then the rest by mean flow. It holds no paddling limits, and the site never says whether a river can be paddled.
 - `pnpm map:build` also writes `public/map/rivers-detail.json`, the finer river lines the river map loads when zoomed in (see [`scripts/map/README.md`](scripts/map/README.md)).
 
-One-time setup in the repository settings: Pages source "GitHub Actions"; optionally the repository variable `GOATCOUNTER_HOST` (e.g. `stavvody.goatcounter.com`) to turn on visit counting, and the secret `HEALTHCHECK_URL` for the daily health-check ping.
+One-time setup in the repository settings: Pages source "GitHub Actions"; optionally the repository variable `GOATCOUNTER_HOST` (e.g. `stavvody.goatcounter.com`) to turn on visit counting, and the secret `HEALTHCHECK_URL` for the health-check ping of `scrape.yml`.
 
 ## Data
 

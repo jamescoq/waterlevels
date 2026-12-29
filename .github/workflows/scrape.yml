@@ -1,14 +1,15 @@
 name: Scrape
 
-# Daily collection (design.md Decision 9; tasks 5.3–5.6).
+# Reservoir collection by hand, for days when the owner's computer cannot do it. It has no
+# schedule: the daily collection of reservoirs and rivers is `pnpm scrape:local`, run every
+# morning on the owner's computer (the owner's decision of 2026-12-29). The workflow is also
+# switched off in the repository; before a run: gh workflow enable scrape.yml
+#
 # Commits the day's snapshot and status/last-run.json to the data branch, keeps the raw pages
-# as an artifact for 90 days, pings the health check, collects the river gauges if the owner's
-# computer has not done so today, then checks for data alerts.
-# A failed job emails whoever last changed the cron line below.
+# as an artifact for 90 days, pings the health check, deploys, then checks for data alerts.
+# Povodí Moravy does not answer GitHub's runners and Povodí Ohře blocks them.
 
 on:
-  schedule:
-    - cron: "17 7 * * *" # 08:17 CET / 09:17 CEST
   workflow_dispatch:
 
 permissions:
@@ -74,56 +75,10 @@ jobs:
         if: success() && env.HEALTHCHECK_URL != ''
         run: curl -fsS -m 10 --retry 3 "$HEALTHCHECK_URL" > /dev/null
 
-  # Backup of the river collection (river-data-collection spec). The rivers are normally
-  # collected by `pnpm scrape:local` on the owner's computer in the morning; this job then finds
-  # today's collection on the data branch and makes no request to ČHMÚ. On a day that run did
-  # not happen it collects them itself: about 550 small files, half a second apart.
-  # Runs after a failed reservoir scrape too. Exits with 1 when the collection failed.
-  rivers:
-    needs: scrape
-    if: always() && github.repository == 'jamescoq/waterlevels'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: data
-          path: data
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-
-      - id: rivers
-        run: pnpm rivers --data-dir data
-
-      - name: Commit to the data branch
-        working-directory: data
-        env:
-          MESSAGE: ${{ steps.rivers.outputs.message }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          if git diff --cached --quiet; then
-            echo "Nothing to commit."
-            exit 0
-          fi
-          git commit -m "${MESSAGE:-data: rivers $(date -u +%F)}"
-          # The owner's computer may have pushed since the checkout.
-          git pull --rebase
-          git push
-
-  # Publish the new data. Called directly: the commits above, made with Actions' token, do not
-  # start other workflows. Runs when either collection succeeded.
+  # Publish the new snapshot. Called directly: the commit above, made with Actions' token,
+  # does not start other workflows.
   deploy:
-    needs: [scrape, rivers]
-    if: always() && (needs.scrape.result == 'success' || needs.rivers.result == 'success')
+    needs: scrape
     permissions:
       contents: read
       pages: write
