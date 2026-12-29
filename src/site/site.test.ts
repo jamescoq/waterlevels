@@ -221,6 +221,39 @@ describe("river page (search-visibility spec, River page readable without JavaSc
   });
 });
 
+describe("methodology of the river map (data-transparency spec, River methodology)", () => {
+  const html = readFileSync(join(ROOT, "src/web/metodika/index.html"), "utf8");
+  const section = /<section aria-labelledby="reky">([\s\S]*?)<\/section>/.exec(html)?.[1] ?? "";
+  const text = section
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  it("has a section the river page's footer links to", () => {
+    expect(section).toContain('<h2 id="reky">Řeky</h2>');
+  });
+
+  it.each([
+    ["the source and its licence", "otevřených dat Českého hydrometeorologického ústavu"],
+    ["the licence", "CC BY 4.0"],
+    ["how often", "jednou denně"],
+    ["what Málo vody compares", "nižší než průtok, který stanice překračuje 270 dní"],
+    [
+      "what Hodně vody means (scenario)",
+      "Hodně vody Průtok, který stanice překračuje méně než 90 dní průměrného roku",
+    ],
+    ["the whole year, not the season", "s celým rokem, ne s ročním obdobím"],
+    ["the 36-hour rule", "starší než 36 hodin"],
+    ["the flood-stage mark", "stupně povodňové aktivity"],
+    ["the order on the map", "Přednost mají stanice na řekách, na které se jezdí na lodích"],
+    ["that the list holds no limits", "neobsahuje žádné limity sjízdnosti"],
+    ["that it does not say whether a river can be paddled", "Mapa neříká, jestli je řeka sjízdná"],
+    ["that it is not ČHMÚ's service", "není službou ČHMÚ"],
+  ])("explains %s", (_what, sentence) => {
+    expect(text).toContain(sentence);
+  });
+});
+
 describe("crawler and AI files (search-visibility spec)", () => {
   it("lists every page in the sitemap with the build date", () => {
     expect(pragueDate("2026-11-22T23:30:00Z")).toBe("2026-11-23");

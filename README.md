@@ -1,8 +1,9 @@
 # stavvody.cz
 
-A one-page map of how full Czech reservoirs are today, built from the public reservoir portals of the five Povodí state enterprises. Personal, non-commercial and unofficial. Work in progress.
+A map of how full Czech reservoirs are today, built from the public reservoir portals of the five Povodí state enterprises, and a second, zoomable map of how much water flows in Czech rivers (`/reky/`), built from ČHMÚ's open data. Personal, non-commercial and unofficial. Work in progress.
 
 - What the site does and how it is built: [`openspec/changes/launch-reservoir-map-v1/`](openspec/changes/launch-reservoir-map-v1/) (proposal, specs, design, tasks)
+- The river map: [`openspec/changes/add-river-map/`](openspec/changes/add-river-map/)
 - Visual design reference: [`design/`](design/)
 
 ## Development
@@ -17,6 +18,8 @@ pnpm test
 ```
 
 `pnpm dev:data && pnpm build` builds the site from the saved test pages: Vite builds the app, then `scripts/site/prerender.ts` writes the home page, a page per reservoir (`/nadrz/{name}/`), `404.html`, `sitemap.xml` and `stav.md` with the data already in the HTML. `pnpm preview` serves the result like GitHub Pages; `pnpm e2e` runs the browser tests against it. `pnpm og:build` renders the share image `public/og.png` again after the map or the stations change.
+
+The river page is its own entry (`src/web/reky/`), prerendered from `public/data/rivers.json`; `pnpm dev:data` writes that file from a saved collection (`test/fixtures/rivers-latest.json`), `pnpm derive` from the `data` branch.
 
 `pnpm probe` fetches robots.txt, the overview and the volumes page from each of the five portals (15 requests) and writes a report to `probe-out/`. Run it sparingly.
 
@@ -39,14 +42,27 @@ It checks out the `data` branch into `data/` (git-ignored), collects the sources
 
 A later run that cannot reach a source does not remove what an earlier one collected: the site shows those values until they are 36 hours old.
 
+### Rivers
+
+The river gauges come from ČHMÚ's open data (https://opendata.chmi.cz/hydrology/, CC BY 4.0), once a day:
+
+- `pnpm scrape:local` collects them after it has published the reservoirs, pushes `rivers/latest.json` to the `data` branch and starts a second deploy. The daily run from the owner's computer is the collection that counts.
+- The job `rivers` of `scrape.yml` is the backup: it collects only when the day's file is not on the `data` branch yet.
+- `pnpm rivers --data-dir data` runs the collection alone: one request per gauge, half a second apart, about five minutes. A second run on the same Prague day makes no request. A gauge that does not answer keeps its previous value; the run fails and changes nothing when fewer than 70 % of the gauges give a value or ten files in a row fail.
+- `pnpm rivers:registry` rebuilds `registry/rivers.json` (names, positions, usual flows, flood thresholds, order on the map) from ČHMÚ's lists: about 550 requests and five minutes, cached in `.cache/rivers/`. Run it by hand when ČHMÚ adds or renames gauges; a gauge that the registry lacks is not published and is named in the run's log.
+- `registry/paddling-rivers.json` is a hand-made list of rivers people paddle. It only decides which gauges get a mark first when the map is zoomed out: one gauge per listed river, then the rest by mean flow. It holds no paddling limits, and the site never says whether a river can be paddled.
+- `pnpm map:build` also writes `public/map/rivers-detail.json`, the finer river lines the river map loads when zoomed in (see [`scripts/map/README.md`](scripts/map/README.md)).
+
 One-time setup in the repository settings: Pages source "GitHub Actions"; optionally the repository variable `GOATCOUNTER_HOST` (e.g. `stavvody.goatcounter.com`) to turn on visit counting, and the secret `HEALTHCHECK_URL` for the daily health-check ping.
 
 ## Data
 
 The data belongs to Povodí Moravy, Odry, Ohře, Vltavy and Labe and is published by them without guarantee. This project is not affiliated with them.
 
+The river data come from the Czech Hydrometeorological Institute (ČHMÚ), open data under CC BY 4.0, unverified and without guarantee. This project is not affiliated with ČHMÚ.
+
 Contact: stavvodycz@gmail.com
 
 ## Licence
 
-The code is released under the [MIT licence](LICENSE). The licence does not cover the Povodí data or the map data, which keep their own terms.
+The code is released under the [MIT licence](LICENSE). The licence does not cover the Povodí data, ČHMÚ's data or the map data, which keep their own terms.
