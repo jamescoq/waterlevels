@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "rivers": [
+    {
+      "river": "Vltava",
+      "first": "Vyšší Brod"
+    },
+    {
+      "river": "Teplá Vltava"
+    },
+    {
+      "river": "Malše"
+    },
+    {
+      "river": "Lužnice"
+    },
+    {
+      "river": "Nežárka"
+    },
+    {
+      "river": "Otava"
+    },
+    {
+      "river": "Vydra"
+    },
+    {
+      "river": "Křemelná"
+    },
+    {
+      "river": "Blanice"
+    },
+    {
+      "river": "Volyňka"
+    },
+    {
+      "river": "Sázava"
+    },
+    {
+      "river": "Želivka"
+    },
+    {
+      "river": "Berounka"
+    },
+    {
+      "river": "Mže"
+    },
+    {
+      "river": "Radbuza"
+    },
+    {
+      "river": "Úhlava"
+    },
+    {
+      "river": "Úslava"
+    },
+    {
+      "river": "Střela"
+    },
+    {
+      "river": "Kocába"
+    },
+    {
+      "river": "Ohře"
+    },
+    {
+      "river": "Teplá"
+    },
+    {
+      "river": "Ploučnice"
+    },
+    {
+      "river": "Labe"
+    },
+    {
+      "river": "Úpa"
+    },
+    {
+      "river": "Metuje"
+    },
+    {
+      "river": "Orlice"
+    },
+    {
+      "river": "Divoká Orlice"
+    },
+    {
+      "river": "Tichá Orlice"
+    },
+    {
+      "river": "Chrudimka"
+    },
+    {
+      "river": "Doubrava"
+    },
+    {
+      "river": "Jizera"
+    },
+    {
+      "river": "Kamenice",
+      "gauges": ["Josefův Důl", "Bohuňovsko-Jesenný"]
+    },
+    {
+      "river": "Lužická Nisa"
+    },
+    {
+      "river": "Smědá"
+    },
+    {
+      "river": "Morava"
+    },
+    {
+      "river": "Moravská Sázava"
+    },
+    {
+      "river": "Desná",
+      "gauges": ["Kouty nad Desnou", "Šumperk tok"]
+    },
+    {
+      "river": "Bečva"
+    },
+    {
+      "river": "Vsetínská Bečva"
+    },
+    {
+      "river": "Rožnovská Bečva"
+    },
+    {
+      "river": "Dyje"
+    },
+    {
+      "river": "Moravská Dyje"
+    },
+    {
+      "river": "Svratka"
+    },
+    {
+      "river": "Svitava"
+    },
+    {
+      "river": "Jihlava"
+    },
+    {
+      "river": "Oslava"
+    },
+    {
+      "river": "Odra"
+    },
+    {
+      "river": "Opava"
+    },
+    {
+      "river": "Moravice"
+    },
+    {
+      "river": "Ostravice"
+    },
+    {
+      "river": "Olše"
+    },
+    {
+      "river": "Bělá",
+      "gauges": ["Jeseník", "Mikulovice"]
+    }
+  ]
+}

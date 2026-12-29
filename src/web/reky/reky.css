@@ -1,0 +1,536 @@
+/* The river page (river-map spec). Shares the tokens, header, panels and card parts of
+   ../styles.css; what is here is the zoomable map, the marks, the legend filter and the list. */
+
+.reky {
+  --low: #f4b740;
+  --usual: #9fdcff;
+  --high: #2f8bff;
+  --none: #a9bcd2;
+  --stale: #7a8ba0;
+  --flood: #b79cff;
+}
+.river-hero h1 {
+  font-size: 44px;
+}
+.river-hero p + p {
+  margin-top: -6px;
+}
+
+/* Marks: one size for every gauge, filled like a glass. Nothing is green or red. */
+.mark {
+  --c: var(--none);
+  --fill: 0%;
+  position: relative;
+  flex: none;
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--c);
+  background: linear-gradient(
+    0deg,
+    var(--c) 0%,
+    var(--c) var(--fill),
+    var(--bg-circle) var(--fill)
+  );
+}
+.mark.low {
+  --c: var(--low);
+  --fill: 18%;
+}
+.mark.usual {
+  --c: var(--usual);
+  --fill: 50%;
+}
+.mark.high {
+  --c: var(--high);
+  --fill: 100%;
+}
+/* No comparison: an empty circle with a waterline. */
+.mark.no-comparison::after {
+  content: "";
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--c);
+}
+.mark.stale {
+  --c: var(--stale);
+  border-style: dashed;
+}
+.mark.flood {
+  box-shadow:
+    0 0 0 2px var(--bg-map),
+    0 0 0 4px var(--flood);
+}
+
+/* Map */
+.river-map-panel {
+  gap: 12px;
+}
+.map-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.zoom-buttons {
+  display: flex;
+  gap: 6px;
+}
+.map-tools button,
+.map-tools select {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-panel);
+  background: var(--bg-panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.map-tools button:hover:not(:disabled),
+.map-tools select:hover {
+  border-color: #2e4a68;
+  background: #102338;
+}
+.map-tools button:disabled {
+  color: #6f8299;
+  cursor: default;
+}
+.map-tools select {
+  padding-right: 8px;
+}
+.rmap {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  /* One finger scrolls the page until the map is zoomed in; then it pans the map. */
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.rmap.zoomed {
+  touch-action: none;
+}
+.rmap:active {
+  cursor: grabbing;
+}
+.rmap.map-placeholder {
+  background-size: 100% auto;
+  background-position: center;
+}
+.rmap svg.layers {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.gauge-mark {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+.gauge-mark:hover .mark,
+.gauge-mark[aria-pressed="true"] .mark {
+  transform: scale(1.25);
+}
+.gauge-mark[aria-pressed="true"] {
+  z-index: 2;
+}
+.gauge-mark[aria-pressed="true"] .mark:not(.flood) {
+  box-shadow:
+    0 0 0 2px var(--bg-map),
+    0 0 0 4px var(--text);
+}
+.gauge-mark[aria-pressed="true"] .mark.flood {
+  box-shadow:
+    0 0 0 2px var(--bg-map),
+    0 0 0 4px var(--flood),
+    0 0 0 6px var(--text);
+}
+.gauge-mark:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+.map-name {
+  position: absolute;
+  z-index: 1;
+  font-size: 11px;
+  line-height: 14px;
+  white-space: nowrap;
+  color: var(--text-3);
+  text-shadow:
+    0 0 3px #0a1727,
+    0 0 3px #0a1727,
+    0 0 2px #0a1727;
+  pointer-events: none;
+}
+.map-name.river {
+  color: #8fcdf6;
+  font-style: italic;
+}
+.map-name.gauge {
+  color: var(--text-2);
+}
+.map-name.selected {
+  z-index: 3;
+  padding: 0 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-strong);
+  background: rgba(7, 17, 31, 0.82);
+  border-radius: 4px;
+}
+.map-count {
+  margin: 0;
+  padding: 0 6px;
+  min-height: 20px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text-3);
+}
+
+/* Legend: each entry filters the map and the list. */
+.river-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  margin: 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--border-map);
+  list-style: none;
+}
+.river-legend button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 12px 6px 10px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.river-legend button:hover {
+  background: #0d1d30;
+}
+.river-legend button[aria-pressed="true"] {
+  border-color: #3a6a98;
+  background: #102338;
+}
+.river-legend .title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+.river-legend .count {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-3);
+}
+.river-legend .sub {
+  display: block;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* List */
+.river-panel:focus {
+  outline: none;
+}
+.gauges {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.gauge-search {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-panel);
+  background: var(--bg-inset);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+}
+.gauge-search::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+.list-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.in-view {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  font-size: 13px;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.in-view input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #3db9f2;
+}
+.list-count,
+.empty-list {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.empty-list {
+  padding: 12px 4px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.gauge-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 620px;
+  margin: 0;
+  padding: 0 4px 0 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.gauge-list li[hidden] {
+  display: none;
+}
+.gauge-row {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.gauge-row:hover {
+  background: #102338;
+  border-color: #2e4a68;
+}
+.gauge-row .where,
+.gauge-row .what {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.gauge-row .what {
+  align-items: flex-end;
+}
+.gauge-row .river,
+.gauge-row .value {
+  font-size: 14px;
+  font-weight: 600;
+}
+.gauge-row .name,
+.gauge-row .state {
+  font-size: 12px;
+  color: var(--text-label);
+}
+.gauge-row .river,
+.gauge-row .name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gauge-row .value,
+.gauge-row .state {
+  white-space: nowrap;
+}
+.more,
+.gauge-card .back {
+  align-self: flex-start;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-panel);
+  background: var(--bg-inset);
+  color: var(--link);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.more:hover,
+.gauge-card .back:hover {
+  color: var(--link-hover);
+  border-color: #2e4a68;
+}
+
+/* Card */
+.gauge-card {
+  --c: var(--text-3);
+  --rgb: 169, 188, 210;
+}
+.state-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 8px;
+  border-radius: 999px;
+  background: var(--bg-mainline);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.gauge-card .flood-note {
+  --c: var(--flood);
+  --rgb: 183, 156, 255;
+  align-items: center;
+}
+.gauge-card .flood-note .mark {
+  box-shadow: 0 0 0 2px var(--flood);
+  margin: 0 4px;
+}
+.gauge-values .wide {
+  grid-column: 1 / -1;
+}
+.flow-scale {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 2px;
+}
+.flow-scale .bar {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  height: 10px;
+}
+.flow-scale .zone {
+  height: 100%;
+  border-radius: 3px;
+}
+.flow-scale .zone.low {
+  background: var(--low);
+}
+.flow-scale .zone.usual {
+  background: var(--usual);
+}
+.flow-scale .zone.high {
+  background: var(--high);
+}
+.flow-scale .pin {
+  position: absolute;
+  top: -4px;
+  width: 4px;
+  height: 18px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: var(--text-strong);
+  box-shadow: 0 0 0 2px var(--bg-panel);
+}
+.flow-scale .ticks {
+  position: relative;
+  height: 16px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+.flow-scale .ticks span {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.flow-scale .ticks span:last-child {
+  transform: translateX(-30%);
+}
+.flow-scale .zones {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mark {
+    transition: transform 0.12s ease;
+  }
+}
+
+@media (max-width: 640px) {
+  .river-hero h1 {
+    font-size: 26px;
+  }
+  .map-tools button,
+  .map-tools select {
+    min-width: 44px;
+    height: 44px;
+  }
+  .river-legend {
+    gap: 4px;
+    padding-top: 8px;
+  }
+  .river-legend li {
+    flex: 1 1 46%;
+  }
+  .river-legend button {
+    width: 100%;
+    padding: 6px 8px;
+  }
+  .in-view {
+    min-height: 44px;
+  }
+  .more,
+  .gauge-card .back {
+    min-height: 44px;
+  }
+  .gauge-card .link-btn {
+    min-height: 44px;
+  }
+  .gauge-list {
+    max-height: none;
+  }
+  /* The card is a sheet over at most the lower half of the screen; the map stays above it. */
+  .river-panel.has-card {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    width: auto;
+    max-height: 50vh;
+    max-height: 50dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 24px 24px 0 0;
+  }
+  .reky.with-sheet {
+    padding-bottom: 52vh;
+  }
+}

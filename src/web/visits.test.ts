@@ -32,6 +32,15 @@ describe("visit counting (visit-statistics spec)", () => {
     });
   });
 
+  it("records the river page by its path, whichever gauge the address names (spec: River page)", () => {
+    // location.pathname of https://stavvody.cz/reky/?vodocet=sazava-kacov
+    const loaded = new URL("https://stavvody.cz/reky/?vodocet=sazava-kacov");
+    const e = env({ pathname: loaded.pathname });
+    countVisit(e);
+    expect(e.sent).toHaveLength(1);
+    expect(params(e.sent[0]!).p).toBe("/reky/");
+  });
+
   it("records a station page by its path (spec: Arriving on a station page)", () => {
     const e = env({ pathname: "/nadrz/slezska-harta/" });
     countVisit(e);

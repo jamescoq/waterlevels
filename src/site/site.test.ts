@@ -1,8 +1,20 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { pageHtml, pragueDate, sitemapXml, staticPageHtml, stavMarkdown } from "./files.ts";
-import { headTags, homeMeta, scriptJson, stationMeta, type PageMeta } from "./meta.ts";
+import {
+  pageHtml,
+  pragueDate,
+  sitemapEntries,
+  sitemapXml,
+  staticPageHtml,
+  stavMarkdown,
+} from "./files.ts";
+import { headTags, homeMeta, riverMeta, scriptJson, stationMeta, type PageMeta } from "./meta.ts";
 import { buildView, type View } from "../web/model.ts";
-import { FIXTURE_NOW, fixtureLatest } from "../../test/fixture-latest.ts";
+import { buildRiverView } from "../web/reky/view.ts";
+import { renderRiverHtml } from "../web/ssr.tsx";
+import { FIXTURE_NOW, ROOT, fixtureLatest } from "../../test/fixture-latest.ts";
+import { RIVERS_NOW, fixtureRivers } from "../../test/fixture-rivers.ts";
 import type { Latest } from "../shared/latest.ts";
 
 let latest: Latest;
@@ -161,12 +173,112 @@ describe("built pages (search-visibility spec, Readable without JavaScript)", ()
   });
 });
 
+describe("river page (search-visibility spec, River page readable without JavaScript)", () => {
+  const rivers = fixtureRivers();
+  const riverView = buildRiverView(rivers, RIVERS_NOW);
+
+  it("has its own title, description with the day's headline, and canonical address", () => {
+    const meta = riverMeta(riverView);
+    expect(meta.path).toBe("/reky/");
+    const head = headTags(meta);
+    expect(head).toContain("<title>Stav řek – kolik vody teče v českých řekách</title>");
+    expect(head).toContain('<link rel="canonical" href="https://stavvody.cz/reky/" />');
+    expect(riverView.headline).toMatch(/^Hodně vody teče na \d+ z \d+ porovnaných stanic$/);
+    expect(head).toContain(`content="${riverView.headline}. `);
+    expect(head).toMatch(/<meta name="description" content="[^"]*jednou denně[^"]*ČHMÚ[^"]*"/);
+    expect(head).toMatch(
+      /<meta name="description" content="[^"]*Neříká, jestli je řeka sjízdná\."/,
+    );
+  });
+
+  it("claims no numbers in the description when no gauge is rated", () => {
+    const later = buildRiverView(rivers, new Date("2027-02-01T00:00:00Z"));
+    const head = headTags(riverMeta(later));
+    expect(head).toContain('content="Aktuální data o řekách nejsou k dispozici. ');
+  });
+
+  it("carries the headline, both notes and every gauge with its state in the HTML", () => {
+    const html = renderRiverHtml(rivers, RIVERS_NOW).replace(/&nbsp;|\u00a0/g, " ");
+    expect(html).toContain(`<h1 id="headline">${riverView.headline}</h1>`);
+    expect(html).toContain("Neříká, jestli je řeka sjízdná.");
+    expect(html).toContain("Stav se načítá jednou denně.");
+    expect(html.match(/class="gauge-row"/g)).toHaveLength(rivers.gauges.length);
+    expect(html).toMatch(
+      /<span class="river">Sázava<\/span><span class="name">Kácov<\/span><\/span><span class="what"><span class="state">Běžně vody<\/span><span class="value num">5,20 m³\/s<\/span>/,
+    );
+    // The same page the browser renders first: no loading skeleton.
+    expect(html).not.toContain("skeleton");
+    expect(html).toContain("Stav řek");
+  });
+
+  it("embeds the river data for the browser", () => {
+    const meta = riverMeta(riverView);
+    const html = pageHtml(template, { meta, appHtml: "<p>Řeky</p>", latest: rivers });
+    const data = /<script type="application\/json" id="initial-data">([\s\S]*?)<\/script>/.exec(
+      html,
+    );
+    expect(JSON.parse(data![1]!)).toEqual(rivers);
+  });
+});
+
+describe("methodology of the river map (data-transparency spec, River methodology)", () => {
+  const html = readFileSync(join(ROOT, "src/web/metodika/index.html"), "utf8");
+  const section = /<section aria-labelledby="reky">([\s\S]*?)<\/section>/.exec(html)?.[1] ?? "";
+  const text = section
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  it("has a section the river page's footer links to", () => {
+    expect(section).toContain('<h2 id="reky">Řeky</h2>');
+  });
+
+  it.each([
+    ["the source and its licence", "otevřených dat Českého hydrometeorologického ústavu"],
+    ["the licence", "CC BY 4.0"],
+    ["how often", "jednou denně"],
+    ["what Málo vody compares", "nižší než průtok, který stanice překračuje 270 dní"],
+    [
+      "what Hodně vody means (scenario)",
+      "Hodně vody Průtok, který stanice překračuje méně než 90 dní průměrného roku",
+    ],
+    ["the whole year, not the season", "s celým rokem, ne s ročním obdobím"],
+    ["the 36-hour rule", "starší než 36 hodin"],
+    ["the flood-stage mark", "stupně povodňové aktivity"],
+    ["the order on the map", "Přednost mají stanice na řekách, na které se jezdí na lodích"],
+    ["that the list holds no limits", "neobsahuje žádné limity sjízdnosti"],
+    ["that it does not say whether a river can be paddled", "Mapa neříká, jestli je řeka sjízdná"],
+    ["that it is not ČHMÚ's service", "není službou ČHMÚ"],
+  ])("explains %s", (_what, sentence) => {
+    expect(text).toContain(sentence);
+  });
+});
+
 describe("crawler and AI files (search-visibility spec)", () => {
   it("lists every page in the sitemap with the build date", () => {
     expect(pragueDate("2026-11-22T23:30:00Z")).toBe("2026-11-23");
     const xml = sitemapXml([{ path: "/", lastmod: "2026-11-22" }, { path: "/metodika/" }]);
     expect(xml).toContain("<loc>https://stavvody.cz/</loc>\n    <lastmod>2026-11-22</lastmod>");
     expect(xml).toContain("<loc>https://stavvody.cz/metodika/</loc>\n  </url>");
+  });
+
+  it("lists the home page, the methodology, the river page and every station", () => {
+    const entries = sitemapEntries(view.stations, "2026-11-22");
+    expect(entries).toHaveLength(1 + 1 + 1 + view.stations.length);
+    expect(entries.slice(0, 3)).toEqual([
+      { path: "/", lastmod: "2026-11-22" },
+      { path: "/metodika/" },
+      { path: "/reky/", lastmod: "2026-11-22" },
+    ]);
+    expect(entries.at(-1)!.path).toMatch(/^\/nadrz\/[a-z0-9-]+\/$/);
+  });
+
+  it("tells AI tools about the river map and its data", () => {
+    const llms = readFileSync(join(ROOT, "public/llms.txt"), "utf8");
+    expect(llms).toContain("https://stavvody.cz/reky/");
+    expect(llms).toContain("https://stavvody.cz/data/rivers.json");
+    expect(llms).toMatch(/jednou denně[^\n]*ČHMÚ/);
+    expect(llms).toContain("neříká, jestli je řeka sjízdná");
   });
 
   it("writes the day's state as Markdown", () => {

@@ -3,6 +3,9 @@
  *
  *   pnpm derive [--data-dir data] [--out public/data/latest.json]
  *
+ * Also writes rivers.json next to latest.json, from registry/rivers.json and the data branch's
+ * rivers/latest.json.
+ *
  * Reads the registry, the overrides and the snapshots from the data-branch checkout, and writes
  * latest.json (from the last 31 snapshots) and, next to it, history/{station id}.json with the
  * fill of every measured day (from all of them). Works with no snapshots at all (before the first collection): every
@@ -13,6 +16,8 @@ import { dirname, join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { buildHistories, writeHistories } from "./history.ts";
 import { buildLatest } from "./latest.ts";
+import { buildRivers } from "./rivers.ts";
+import { loadRiverRegistry, readReadings } from "../rivers/run.ts";
 import { readRecentSnapshots } from "../scraper/alerts.ts";
 import { loadRegistry } from "../scraper/output.ts";
 
@@ -47,4 +52,17 @@ console.log(
 console.log(
   `${join(dirname(out), "history")}: ${histories.filter((h) => h.dates.length > 0).length} of ` +
     `${histories.length} stations with a fill, from ${allSnapshots.length} snapshots`,
+);
+
+// The river page's data (add-river-map). Before the first river collection the gauges have no
+// reading and the page says so.
+const riversOut = join(dirname(out), "rivers.json");
+const readings = await readReadings(dataDir, (reason) => console.warn(`::warning::${reason}`));
+const rivers = buildRivers({ registry: await loadRiverRegistry(), readings, now: new Date() });
+const riversJson = JSON.stringify(rivers);
+await writeFile(riversOut, riversJson);
+console.log(
+  `${riversOut}: ${rivers.gauges.filter((g) => g.reading).length} of ${rivers.gauges.length} gauges with a reading` +
+    `${readings ? ` collected ${readings.collectedAt}` : " (no river collection yet)"}, ` +
+    `${Math.round(riversJson.length / 1024)} KB (${Math.round(gzipSync(riversJson).length / 1024)} KB gzipped)`,
 );

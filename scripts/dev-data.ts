@@ -1,7 +1,8 @@
 /**
  * Development data: builds public/data/latest.json from the saved portal pages in
  * test/fixtures, as if collected on 2026-11-22, with a synthetic previous day so the change
- * since yesterday shows, and 35 synthetic days of fill history. For local development only; the deploy builds latest.json from the
+ * since yesterday shows, and 35 synthetic days of fill history. Also builds public/data/rivers.json
+ * from one saved river collection. For local development only; the deploy builds latest.json from the
  * data branch and overwrites this file.
  *
  *   pnpm dev:data
@@ -14,9 +15,12 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { buildHistories, writeHistories } from "../src/derive/history.ts";
 import { buildLatest } from "../src/derive/latest.ts";
+import { buildRivers } from "../src/derive/rivers.ts";
+import { loadRiverRegistry } from "../src/rivers/run.ts";
 import { collect, type PageFetcher } from "../src/scraper/collect.ts";
 import { loadRegistry } from "../src/scraper/output.ts";
 import { SOURCES } from "../src/scraper/sources.ts";
+import { RiverReadingsSchema } from "../src/shared/rivers.ts";
 import type { Snapshot } from "../src/shared/snapshot.ts";
 
 const now = new Date("2026-11-22T11:00:00+01:00");
@@ -116,4 +120,32 @@ await writeHistories(
 );
 console.log(
   `public/data/latest.json: ${latest.stations.length} stations (development data from fixtures)`,
+);
+
+// The river page's data: one real collection (test/fixtures/rivers-latest.json), with all times
+// moved so that its newest measurement is from the fixture day's morning.
+const NEWEST_RIVER_MEASUREMENT = "2026-11-22T09:30:00Z";
+const collected = RiverReadingsSchema.parse(
+  JSON.parse(await readFile("test/fixtures/rivers-latest.json", "utf8")),
+);
+const newest = Math.max(...Object.values(collected.gauges).map((g) => Date.parse(g.measuredAt)));
+const moved = (iso: string) =>
+  new Date(Date.parse(iso) + Date.parse(NEWEST_RIVER_MEASUREMENT) - newest).toISOString();
+const rivers = buildRivers({
+  registry: await loadRiverRegistry(),
+  readings: {
+    ...collected,
+    collectedAt: moved(collected.collectedAt),
+    gauges: Object.fromEntries(
+      Object.entries(collected.gauges).map(([id, g]) => [
+        id,
+        { ...g, measuredAt: moved(g.measuredAt) },
+      ]),
+    ),
+  },
+  now,
+});
+await writeFile("public/data/rivers.json", JSON.stringify(rivers));
+console.log(
+  `public/data/rivers.json: ${rivers.gauges.length} gauges (one real collection moved to the fixture day)`,
 );

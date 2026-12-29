@@ -325,7 +325,8 @@ test.describe("prerendered pages (search-visibility spec, Readable without JavaS
       "Sitemap: https://stavvody.cz/sitemap.xml",
     );
     const sitemap = await (await request.get("/sitemap.xml")).text();
-    expect(sitemap.match(/<loc>/g)).toHaveLength(119);
+    expect(sitemap.match(/<loc>/g)).toHaveLength(120);
+    expect(sitemap).toContain("<loc>https://stavvody.cz/reky/</loc>");
     expect(sitemap).toContain("<loc>https://stavvody.cz/nadrz/orlik/</loc>");
     expect(await (await request.get("/llms.txt")).text()).toMatch(/^# Stav nádrží/);
     expect(await (await request.get("/stav.md")).text()).toContain("[VD Orlík]");
@@ -353,9 +354,14 @@ test.describe("methodology page (data-transparency spec, tasks 9.3)", () => {
       "Souhrnná čísla",
       "Změna od včerejška",
       "Mapa",
+      "Řeky",
       "Počítání návštěv",
       "Mapové podklady a licence",
     ]);
+    await expect(page.locator("#reky")).toBeVisible();
+    await expect(
+      page.getByText("Průtok, který stanice překračuje méně než 90 dní průměrného roku."),
+    ).toBeVisible();
     await expect(page.getByText("přispěvatelé OpenStreetMap")).toBeVisible();
     await expect(page.getByText(/produced using Copernicus\s+WorldDEM-90/)).toBeVisible();
     const { violations } = await new AxeBuilder({ page })

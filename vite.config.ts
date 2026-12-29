@@ -54,6 +54,9 @@ export default defineConfig({
         main: here("src/web/index.html"),
         // Methodology page (data-transparency spec), served at /metodika/.
         metodika: here("src/web/metodika/index.html"),
+        // River map (river-map spec), served at /reky/. Its own entry, so the reservoir
+        // pages load neither its script nor its data.
+        reky: here("src/web/reky/index.html"),
       },
     },
   },

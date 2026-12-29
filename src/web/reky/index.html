@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Stav řek – kolik vody teče v českých řekách</title>
+    <meta
+      name="description"
+      content="Kde v českých řekách teče málo, běžně nebo hodně vody: mapa měřicích stanic ČHMÚ s daty jednou denně. Neříká, jestli je řeka sjízdná."
+    />
+    <meta name="theme-color" content="#050B16" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- Without JavaScript the whole list is shown and the controls that need it are not. -->
+    <noscript>
+      <style>
+        .gauge-list li[hidden] {
+          display: list-item !important;
+        }
+        .gauge-list {
+          max-height: none !important;
+        }
+        .map-tools,
+        .map-count,
+        .gauge-search,
+        .list-tools .in-view,
+        .gauges .more {
+          display: none !important;
+        }
+      </style>
+    </noscript>
+  </head>
+  <body>
+    <div id="app"></div>
+    <noscript
+      >Mapa a hledání potřebují zapnutý JavaScript. Souhrn a seznam všech stanic si přečtete i bez
+      něj.</noscript
+    >
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>

@@ -30,7 +30,10 @@
           </svg>
           <span>Stav nádrží</span>
         </a>
-        <a href="/">Zpět na mapu</a>
+        <nav class="map-switch" aria-label="Mapy">
+          <a href="/">Nádrže</a>
+          <a href="/reky/">Řeky</a>
+        </nav>
       </header>
 
       <main>
@@ -38,7 +41,8 @@
         <h1>Jak data vznikají a co znamenají barvy</h1>
         <p class="lead">
           Mapa ukazuje, jak plné jsou dnes české nádrže, které sledují státní podniky Povodí. Tady
-          najdete, odkud čísla pocházejí, jak z nich vzniká stav každé nádrže a co mapa neříká.
+          najdete, odkud čísla pocházejí, jak z nich vzniká stav každé nádrže a co mapa neříká. Mapu
+          řek popisuje <a href="#reky">oddíl Řeky</a>.
         </p>
 
         <section aria-labelledby="projekt">
@@ -225,14 +229,99 @@
           </p>
         </section>
 
+        <section aria-labelledby="reky">
+          <h2 id="reky">Řeky</h2>
+          <p>
+            Druhá mapa, <a href="/reky/">Stav řek</a>, ukazuje, kolik vody teče v českých řekách.
+            Čísla pocházejí z otevřených dat Českého hydrometeorologického ústavu (ČHMÚ), která
+            vycházejí pod licencí CC BY 4.0. Jsou to provozní, neověřená data bez záruky. Stav řek
+            není službou ČHMÚ ani státních podniků Povodí.
+          </p>
+          <p>
+            Data načítáme jednou denně: u každé stanice poslední naměřený průtok a výšku hladiny s
+            časem měření. Řeky se mění rychle, hodnota na mapě proto může být i den stará. Aktuální
+            stav má vždy ČHMÚ; na jeho stránku stanice vede odkaz z každé karty.
+          </p>
+          <p>
+            Průtok stanice porovnáváme s tím, co na ní běžně teče. ČHMÚ u stanic uvádí průtoky,
+            které jsou v průměrném roce (podle let 1991–2020) dosažené nebo překročené po daný počet
+            dní. Používáme dva z nich: průtok překročený 270 dní a průtok překročený 90 dní v roce.
+            Pravidla platí v tomto pořadí a použije se první, které sedí.
+          </p>
+          <table class="statuses">
+            <thead>
+              <tr>
+                <th scope="col">Stav</th>
+                <th scope="col">Kdy</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Bez aktuálních dat</th>
+                <td>
+                  Poslední měření je starší než 36 hodin, nebo žádné nemáme. Karta dál ukazuje
+                  poslední hodnotu s časem měření.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Bez srovnání</th>
+                <td>
+                  Stanice měří jen výšku hladiny, nebo pro ni ČHMÚ běžné průtoky neuvádí. Ukážeme
+                  naměřenou hodnotu bez hodnocení.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Málo vody</th>
+                <td>
+                  Průtok je nižší než průtok, který stanice překračuje 270 dní průměrného roku. Tak
+                  málo vody tu teče asi čtvrtinu roku.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Hodně vody</th>
+                <td>
+                  Průtok, který stanice překračuje méně než 90 dní průměrného roku. Tolik vody tu
+                  teče asi čtvrtinu roku.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Běžně vody</th>
+                <td>Všechno mezi tím, tedy zhruba polovina roku.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            Srovnáváme s celým rokem, ne s ročním obdobím. „Hodně vody“ při jarním tání nebo „Málo
+            vody“ v srpnu proto může být pro tu dobu obvyklé. Věta „Aspoň tolik vody tu teče asi 120
+            dní v roce“ v kartě stanice vzniká dopočtem mezi průtoky, které ČHMÚ uvádí.
+          </p>
+          <p>
+            Fialový kroužek kolem značky znamená, že hladina nebo průtok v čase měření dosáhly
+            hranice 1., 2. nebo 3. stupně povodňové aktivity, kterou pro stanici uvádí ČHMÚ. Platí
+            pro čas měření uvedený v kartě. Když ČHMÚ označí měření jako ovlivněné, například ledem
+            nebo prací v korytě, karta to uvede.
+          </p>
+          <p>
+            Značky na mapě se nepřekrývají. Při pohledu na celou republiku ukážeme jen ty stanice,
+            které se vejdou, a další přibývají s přiblížením; všechny jsou vždy v seznamu. Přednost
+            mají stanice na řekách, na které se jezdí na lodích, a mezi ostatními ty s větším
+            průměrným průtokem. Seznam těchto řek jsme sestavili ručně, určuje jen pořadí na mapě a
+            neobsahuje žádné limity sjízdnosti.
+          </p>
+          <p>
+            Mapa neříká, jestli je řeka sjízdná. To záleží na konkrétním úseku, lodi a zkušenostech
+            a žádný takový údaj v otevřených datech není.
+          </p>
+        </section>
+
         <section aria-labelledby="navstevnost">
           <h2 id="navstevnost">Počítání návštěv</h2>
           <p>
             Návštěvnost měříme službou GoatCounter, bez cookies a bez ukládání čehokoli do vašeho
             zařízení, proto tu nenajdete žádný souhlas s cookies. Při načtení stránky se zaznamená:
             adresa stránky, web, ze kterého jste přišli, prohlížeč a operační systém, velikost
-            obrazovky, jazyk a země. IP adresu GoatCounter neukládá. Výběr nádrží na mapě se
-            nezaznamenává.
+            obrazovky, jazyk a země. IP adresu GoatCounter neukládá. Výběr nádrží ani stanic na mapě
+            se nezaznamenává.
           </p>
         </section>
 
@@ -256,6 +345,10 @@
             <li>
               Souřadnice nádrží: <a href="https://www.wikidata.org/">Wikidata</a> (CC0) a
               OpenStreetMap.
+            </li>
+            <li>
+              Data o řekách: Český hydrometeorologický ústav,
+              <a href="https://opendata.chmi.cz/">otevřená data</a>, licence CC BY 4.0.
             </li>
             <li>Písma Inter a Outfit: SIL Open Font License.</li>
             <li>

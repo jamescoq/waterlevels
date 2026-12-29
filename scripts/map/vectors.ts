@@ -1,12 +1,15 @@
 /**
  * Border, rivers and cities for the map, projected into the 880 px desktop frame
- * (station-map spec, "Map content"; design.md Decision 5).
+ * (station-map spec, "Map content"; design.md Decision 5), and the finer river lines the river
+ * map loads when zoomed in (river-map spec, "Detail on zoom").
  */
 import mapshaper from "mapshaper";
 import type { Feature, OsmWay } from "./sources.ts";
 import type { Station } from "../../src/shared/registry.ts";
 import type { MapGeometry, RiverWeight } from "../../src/shared/geometry.ts";
 import type { MapFrame } from "../../src/shared/projection.ts";
+import type { RiverDetail } from "../../src/shared/river-detail.ts";
+import { NO_RIVER_NAME } from "../../src/shared/rivers.ts";
 
 export const MAIN_RIVER_KM = 150;
 export const TRIBUTARY_KM = 40;
@@ -54,6 +57,9 @@ export interface BuildGeometryInput {
   rivers: OsmWay[];
   namedWaterways: OsmWay[];
   stations: Station[];
+  /** Waterways with the names of the gauges' rivers, and the gauges (river detail). */
+  gaugeWaterways: OsmWay[];
+  gauges: readonly { slug: string; river: string; lat: number; lon: number }[];
 }
 
 export interface RiverReport {
@@ -236,6 +242,63 @@ function receivingComponent(
   return best?.c ?? null;
 }
 
+/** "Olešnice (Kokorka)" → both names: ČHMÚ gives a river's second name in brackets. */
+export const gaugeRiverNames = (river: string): string[] => {
+  const second = /^(.+?)\s*\((.+)\)$/.exec(river);
+  return second ? [second[1]!, second[2]!] : [river];
+};
+
+/** A gauge stands on its river; ČHMÚ's coordinates and OpenStreetMap's line agree to well under this. */
+const GAUGE_SEARCH_KM = 3;
+
+/**
+ * The rivers of the gauges that the map does not draw yet (river detail): for every gauge the
+ * river of its name that passes it, followed downstream until a drawn river. Returns the ways to
+ * add and the gauges whose river is not in the data.
+ */
+export function selectGauged(
+  all: Component[],
+  drawn: ReadonlySet<number>,
+  gauges: readonly { slug: string; river: string; lat: number; lon: number }[],
+): { ways: OsmWay[]; notFound: string[] } {
+  const byName = new Map<string, Component[]>();
+  for (const c of all) byName.set(c.name, [...(byName.get(c.name) ?? []), c]);
+  const isDrawn = (c: Component) => c.ways.every((w) => drawn.has(w.id));
+
+  const picked = new Set<Component>();
+  const notFound: string[] = [];
+  for (const gauge of gauges) {
+    if (gauge.river === NO_RIVER_NAME) continue;
+    let best: { c: Component; km: number } | null = null;
+    for (const c of gaugeRiverNames(gauge.river).flatMap((name) => byName.get(name) ?? [])) {
+      for (const way of c.ways) {
+        for (const p of way.geometry) {
+          const km = haversineKm(gauge, p);
+          if (km <= GAUGE_SEARCH_KM && (!best || km < best.km)) best = { c, km };
+        }
+      }
+    }
+    if (!best) notFound.push(`${gauge.slug} (${gauge.river})`);
+    else if (!isDrawn(best.c)) picked.add(best.c);
+  }
+
+  const queue = [...picked];
+  while (queue.length > 0) {
+    const c = queue.shift()!;
+    for (const mouth of c.mouths) {
+      const receiver = receivingComponent(all, c, mouth);
+      if (receiver && !isDrawn(receiver) && !picked.has(receiver)) {
+        picked.add(receiver);
+        queue.push(receiver);
+      }
+    }
+  }
+  return {
+    ways: [...picked].flatMap((c) => c.ways.filter((w) => !drawn.has(w.id))),
+    notFound: notFound.sort((a, b) => a.localeCompare(b, "cs")),
+  };
+}
+
 const fmt = (n: number) => (Math.round(n * 10) / 10).toString();
 
 function toPath(lines: Point[][]): string {
@@ -245,9 +308,72 @@ function toPath(lines: Point[][]): string {
     .join("");
 }
 
-export async function buildGeometry(
-  input: BuildGeometryInput,
-): Promise<{ geometry: MapGeometry; report: RiverReport }> {
+/** Lines of geometry.json are simplified to this many px of the 880 px frame. */
+const GEOMETRY_INTERVAL = 0.35;
+/** Lines of rivers-detail.json: 0.8 px on screen at the river map's largest zoom, 8×. */
+const DETAIL_INTERVAL = 0.1;
+/** Weight of the gauges' smaller rivers in rivers-detail.json. */
+const GAUGED = 4;
+
+/** Planar coordinates (px): clips the rivers to the border and simplifies both. */
+async function drawLines(
+  border: unknown,
+  project: (lonLat: number[]) => Point,
+  rivers: { way: OsmWay; w: number }[],
+  interval: number,
+): Promise<{ borderRings: Point[][][]; byWeight: Record<number, Point[][]> }> {
+  const riverFeatures = rivers.map(({ way, w }) => ({
+    type: "Feature",
+    properties: { w },
+    geometry: {
+      type: "LineString",
+      coordinates: way.geometry.map((p) => project([p.lon, p.lat])),
+    },
+  }));
+  const files = {
+    "border.json": { type: "FeatureCollection", features: [border] },
+    "rivers.json": { type: "FeatureCollection", features: riverFeatures },
+  };
+  const out = await mapshaper.applyCommands(
+    [
+      "-i border.json rivers.json combine-files",
+      "-clip target=rivers border",
+      `-simplify interval=${interval} keep-shapes target=*`,
+      "-o format=geojson geojson-type=FeatureCollection precision=0.1 target=*",
+    ].join(" "),
+    files,
+  );
+  const read = (name: string) =>
+    JSON.parse(String(out[name])) as {
+      features: {
+        properties: { w?: number };
+        geometry: { type: string; coordinates: unknown } | null;
+      }[];
+    };
+
+  const borderOut = read("border.json").features[0]!.geometry!;
+  const borderRings = (
+    borderOut.type === "Polygon" ? [borderOut.coordinates] : borderOut.coordinates
+  ) as Point[][][];
+
+  const byWeight: Record<number, Point[][]> = { 1: [], 2: [], 3: [], [GAUGED]: [] };
+  for (const f of read("rivers.json").features) {
+    if (!f.geometry || !f.properties.w) continue;
+    const lines =
+      f.geometry.type === "LineString"
+        ? [f.geometry.coordinates as Point[]]
+        : (f.geometry.coordinates as Point[][]);
+    byWeight[f.properties.w]!.push(...lines);
+  }
+  return { borderRings, byWeight };
+}
+
+export async function buildGeometry(input: BuildGeometryInput): Promise<{
+  geometry: MapGeometry;
+  report: RiverReport;
+  detail: RiverDetail;
+  gaugesNotFound: string[];
+}> {
   const { frame } = input;
   const project = ([lon, lat]: number[]): Point => {
     const p = frame.project(lon!, lat!);
@@ -263,57 +389,10 @@ export async function buildGeometry(
     geometry: { type: "Polygon", coordinates: rings },
   };
 
-  const { chosen, report } = selectRivers(
-    components([...input.rivers, ...input.namedWaterways]),
-    input.stations,
-  );
-  const riverFeatures = [...chosen].flatMap(([c, w]) =>
-    c.ways.map((way) => ({
-      type: "Feature",
-      properties: { w },
-      geometry: {
-        type: "LineString",
-        coordinates: way.geometry.map((p) => project([p.lon, p.lat])),
-      },
-    })),
-  );
-
-  // Planar coordinates (px): clip rivers to the border and simplify both.
-  const files = {
-    "border.json": { type: "FeatureCollection", features: [border] },
-    "rivers.json": { type: "FeatureCollection", features: riverFeatures },
-  };
-  const out = await mapshaper.applyCommands(
-    [
-      "-i border.json rivers.json combine-files",
-      "-clip target=rivers border",
-      "-simplify interval=0.35 keep-shapes target=*",
-      "-o format=geojson geojson-type=FeatureCollection precision=0.1 target=*",
-    ].join(" "),
-    files,
-  );
-  const read = (name: string) =>
-    JSON.parse(String(out[name])) as {
-      features: {
-        properties: { w?: RiverWeight };
-        geometry: { type: string; coordinates: unknown } | null;
-      }[];
-    };
-
-  const borderOut = read("border.json").features[0]!.geometry!;
-  const borderRings = (
-    borderOut.type === "Polygon" ? [borderOut.coordinates] : borderOut.coordinates
-  ) as Point[][][];
-
-  const byWeight: Record<RiverWeight, Point[][]> = { 1: [], 2: [], 3: [] };
-  for (const f of read("rivers.json").features) {
-    if (!f.geometry || !f.properties.w) continue;
-    const lines =
-      f.geometry.type === "LineString"
-        ? [f.geometry.coordinates as Point[]]
-        : (f.geometry.coordinates as Point[][]);
-    byWeight[f.properties.w].push(...lines);
-  }
+  const all = components([...input.rivers, ...input.namedWaterways]);
+  const { chosen, report } = selectRivers(all, input.stations);
+  const weighted = [...chosen].flatMap(([c, w]) => c.ways.map((way) => ({ way, w })));
+  const { borderRings, byWeight } = await drawLines(border, project, weighted, GEOMETRY_INTERVAL);
 
   const cities = input.places.features
     .filter((f) => f.properties.adm0_a3 === "CZE" && f.geometry?.type === "Point")
@@ -329,16 +408,42 @@ export async function buildGeometry(
     })
     .sort((a, b) => b.population - a.population);
 
+  // The river map's finer lines, with the gauges' smaller rivers as a fourth weight.
+  const drawn = new Set(weighted.map(({ way }) => way.id));
+  const gauged = selectGauged(
+    components([...input.rivers, ...input.namedWaterways, ...input.gaugeWaterways]),
+    drawn,
+    input.gauges,
+  );
+  const fine = await drawLines(
+    border,
+    project,
+    [...weighted, ...gauged.ways.map((way) => ({ way, w: GAUGED }))],
+    DETAIL_INTERVAL,
+  );
+
   return {
+    detail: {
+      schemaVersion: 1,
+      width: frame.width,
+      height: frame.height,
+      rivers: {
+        main: toPath(fine.byWeight[1]!),
+        tributary: toPath(fine.byWeight[2]!),
+        feeder: toPath(fine.byWeight[3]!),
+        gauged: toPath(fine.byWeight[GAUGED]!),
+      },
+    },
+    gaugesNotFound: gauged.notFound,
     geometry: {
       schemaVersion: 1,
       width: frame.width,
       height: frame.height,
       border: borderRings.map((polygon) => toPath(polygon) + "Z").join(""),
       rivers: {
-        main: toPath(byWeight[1]),
-        tributary: toPath(byWeight[2]),
-        feeder: toPath(byWeight[3]),
+        main: toPath(byWeight[1]!),
+        tributary: toPath(byWeight[2]!),
+        feeder: toPath(byWeight[3]!),
       },
       cities: cities.map(({ name, x, y }) => ({ name, x, y })),
     },
