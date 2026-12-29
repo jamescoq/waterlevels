@@ -50,6 +50,11 @@ test.describe("river page (river-map spec)", () => {
     await expect(page.getByText("Neříká, jestli je řeka sjízdná.")).toBeVisible();
     await expect(page.getByText("Stav se načítá jednou denně.")).toBeVisible();
     await expect(page.locator(".gauge-row")).toHaveCount(548);
+    // Every row can be read, and the controls that need the script are not offered.
+    await expect(page.locator(".gauge-row:visible")).toHaveCount(548);
+    await expect(page.getByRole("button", { name: "Zobrazit další" })).toBeHidden();
+    await expect(page.getByRole("searchbox")).toBeHidden();
+    await expect(page.getByRole("button", { name: "Přiblížit" })).toBeHidden();
     await expect(page.locator(".gauge-row").filter({ hasText: "Kácov" })).toContainText(
       "Běžně vody",
     );

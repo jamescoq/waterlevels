@@ -57,7 +57,7 @@ console.log(
 // The river page's data (add-river-map). Before the first river collection the gauges have no
 // reading and the page says so.
 const riversOut = join(dirname(out), "rivers.json");
-const readings = await readReadings(dataDir);
+const readings = await readReadings(dataDir, (reason) => console.warn(`::warning::${reason}`));
 const rivers = buildRivers({ registry: await loadRiverRegistry(), readings, now: new Date() });
 const riversJson = JSON.stringify(rivers);
 await writeFile(riversOut, riversJson);

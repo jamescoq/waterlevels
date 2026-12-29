@@ -62,7 +62,11 @@ export function GaugeCard({ gauge: g, onClose }: { gauge: ViewGauge; onClose: ()
         </span>
       </div>
 
-      {g.shown === "stale" && <p class="main-line">Poslední měření je starší než 36 hodin.</p>}
+      {g.shown === "stale" && (
+        <p class="main-line">
+          {reading ? "Poslední měření je starší než 36 hodin." : "Stanice zatím nemá žádné měření."}
+        </p>
+      )}
       {rated && reading?.flow != null && g.curve && (
         <>
           <p class="main-line">{daysSentence(reading.flow, g.curve)}</p>

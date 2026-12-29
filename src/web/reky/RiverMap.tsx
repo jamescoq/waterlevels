@@ -107,6 +107,8 @@ export function RiverMap({
     const node = element.current!;
     const z = zoom<HTMLDivElement, unknown>()
       .scaleExtent([1, MAX_ZOOM])
+      // Double click and double tap: a jump under reduced motion.
+      .duration(reducedMotion() ? 0 : ZOOM_STEP_MS)
       .filter((event: Event) => {
         if (event.type === "wheel") return true;
         if ("touches" in event) {
@@ -179,8 +181,11 @@ export function RiverMap({
     }
   };
 
-  // The map's size: keep the same place in view when it changes.
-  const sizedFor = useRef(0);
+  // The map's size and frame: keep the same place in view when either changes. A phone turned
+  // on its side changes both, and the frame's height can change in a render of its own.
+  const sizedFor = useRef<{ width: number; height: number; unit: number; offsetY: number } | null>(
+    null,
+  );
   useEffect(() => {
     const z = behavior.current;
     const node = element.current;
@@ -190,15 +195,26 @@ export function RiverMap({
       [width, height],
     ];
     z.extent(box).translateExtent(box);
-    if (sizedFor.current !== 0 && sizedFor.current !== width) {
-      const ratio = width / sizedFor.current;
-      const now = zoomTransform(node);
-      select(node).call(
-        z.transform,
-        constrained(zoomIdentity.translate(now.x * ratio, now.y * ratio).scale(now.k)),
-      );
-    }
-    sizedFor.current = width;
+    const was = sizedFor.current;
+    sizedFor.current = { width, height, unit, offsetY };
+    if (!was || (was.width === width && was.height === height)) return;
+    const now = zoomTransform(node);
+    /** Where a point of the frame stood on the old screen. */
+    const stood = (p: { x: number; y: number }) => ({
+      x: now.x + now.k * p.x * was.unit,
+      y: now.y + now.k * (p.y + was.offsetY) * was.unit,
+    });
+    // The selected gauge if it was in view, else the middle of the view.
+    const chosen = selected === null ? undefined : gauges.find((g) => g.slug === selected);
+    const at = chosen && stood(chosen);
+    const keep =
+      chosen && at && at.x >= 0 && at.x <= was.width && at.y >= 0 && at.y <= was.height
+        ? chosen
+        : {
+            x: (was.width / 2 - now.x) / (now.k * was.unit),
+            y: (was.height / 2 - now.y) / (now.k * was.unit) - was.offsetY,
+          };
+    select(node).call(z.transform, centredOn(keep.x, keep.y, now.k));
   }, [width, height]);
 
   // Only the gauges of the active filter compete for space.
@@ -252,6 +268,18 @@ export function RiverMap({
     if (chosen && !matchesFilter(chosen, filter)) {
       const p = onScreen(chosen);
       if (inside(p)) marks.push({ gauge: chosen, ...p });
+    }
+    // The selected gauge is drawn even where it does not fit; its neighbours then give way,
+    // so that no two marks overlap. They stay in the list and in the count of the view.
+    const forced = marks.find((m) => m.gauge.slug === selected);
+    if (forced) {
+      for (let i = marks.length - 1; i >= 0; i--) {
+        const m = marks[i]!;
+        if (m !== forced && Math.hypot(m.x - forced.x, m.y - forced.y) < gap - 1e-6) {
+          marks.splice(i, 1);
+          shown -= 1;
+        }
+      }
     }
   }
 

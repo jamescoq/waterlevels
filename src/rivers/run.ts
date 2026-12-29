@@ -50,16 +50,35 @@ export async function loadRiverRegistry(): Promise<RiverRegistry> {
   return RiverRegistrySchema.parse(JSON.parse(await readFile(RIVER_REGISTRY_FILE, "utf8")));
 }
 
-/** The stored rivers/latest.json, or null when there is none or it cannot be read. */
-export async function readReadings(dataDir: string): Promise<RiverReadings | null> {
+/**
+ * The stored rivers/latest.json, or null when there is none or it cannot be used. A broken file
+ * must not stop the reservoirs' build (river-data-collection spec, "River failure is
+ * contained"): `warn` is told why it is ignored.
+ */
+export async function readReadings(
+  dataDir: string,
+  warn: (reason: string) => void = () => {},
+): Promise<RiverReadings | null> {
+  const path = join(dataDir, READINGS_FILE);
   let text: string;
   try {
-    text = await readFile(join(dataDir, READINGS_FILE), "utf8");
+    text = await readFile(path, "utf8");
   } catch {
     return null;
   }
-  const parsed = RiverReadingsSchema.safeParse(JSON.parse(text));
-  return parsed.success ? parsed.data : null;
+  let json: unknown;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    warn(`${path} is not valid JSON; the river readings are ignored.`);
+    return null;
+  }
+  const parsed = RiverReadingsSchema.safeParse(json);
+  if (!parsed.success) {
+    warn(`${path} does not have the expected shape; the river readings are ignored.`);
+    return null;
+  }
+  return parsed.data;
 }
 
 /** One gauge per line, in the order of their numbers. */

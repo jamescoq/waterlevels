@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/preact";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/preact";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RiverApp } from "./RiverApp.tsx";
 import { buildRiverView, stationsText } from "./view.ts";
@@ -35,6 +35,23 @@ const withGauge = (slug: string, change: (g: Rivers["gauges"][number]) => void):
 
 let mapWidth = 1000;
 let requested: string[] = [];
+let phoneLayout = false;
+let layoutListeners: (() => void)[] = [];
+/** The screen changes: the layout's media query and the window's size, in either order. */
+const resizeTo = (width: number, phone: boolean, first: "layout" | "size") => {
+  const layout = () => {
+    phoneLayout = phone;
+    act(() => layoutListeners.forEach((listener) => listener()));
+  };
+  const size = () => {
+    mapWidth = width;
+    fireEvent(window, new Event("resize"));
+  };
+  for (const step of first === "layout" ? [layout, size] : [size, layout]) step();
+};
+const zoomOf = (container: Element) =>
+  Number(container.querySelector<HTMLElement>(".rmap")!.dataset.zoom);
+const placeOf = (mark: HTMLElement) => [parseFloat(mark.style.left), parseFloat(mark.style.top)];
 
 beforeEach(() => {
   history.replaceState(null, "", "/reky/");
@@ -44,10 +61,18 @@ beforeEach(() => {
     requested.push(url);
     return new Response(url.includes("rivers-detail") ? "{}" : geometry);
   });
-  // No animation, no phone layout: the map jumps and the tests need no timers.
+  // No animation, so the map jumps and the tests need no timers; the phone layout on demand.
+  phoneLayout = false;
+  layoutListeners = [];
   vi.stubGlobal("matchMedia", (query: string) => ({
-    matches: query.includes("prefers-reduced-motion"),
-    addEventListener() {},
+    get matches() {
+      return (
+        query.includes("prefers-reduced-motion") || (query.includes("max-width") && phoneLayout)
+      );
+    },
+    addEventListener(_type: string, listener: () => void) {
+      if (query.includes("max-width")) layoutListeners.push(listener);
+    },
     removeEventListener() {},
   }));
   // happy-dom lays nothing out; the map reads its width from here.
@@ -332,6 +357,21 @@ describe("gauge card (river-map and river-status specs)", () => {
     expect(text).not.toContain("Aspoň tolik vody");
   });
 
+  it("does not claim an old measurement for a gauge that has none", () => {
+    const { container } = show(
+      withGauge("sazava-kacov", (g) => {
+        g.reading = null;
+        g.state = "no-comparison";
+        g.floodStage = null;
+      }),
+    );
+    openFromList(container, "sazava-kacov");
+    const card = within(screen.getByRole("article"));
+    card.getByText("Stanice zatím nemá žádné měření.");
+    expect(card.queryByText("Poslední měření je starší než 36 hodin.")).toBeNull();
+    expect(screen.getByRole("article").textContent).toContain("Bez aktuálních dat");
+  });
+
   it("names a flood stage in ČHMÚ's words and an affected measurement", () => {
     const flood = withGauge("sazava-kacov", (g) => {
       g.floodStage = 2;
@@ -509,6 +549,86 @@ describe("map (river-map spec, Zoom and pan; Which gauges are shown)", () => {
     const selected = container.querySelector<HTMLElement>('.gauge-mark[aria-pressed="true"]')!;
     expect(selected.getAttribute("aria-label")).toContain("Kácov");
     expect(parseFloat(selected.style.left)).toBeLessThan(375);
+  });
+
+  // Review focus 5, zoomed in: a phone turned to landscape gets the wide layout and frame.
+  it.each([
+    ["the layout changes first", "layout"],
+    ["the size changes first", "size"],
+  ] as const)(
+    "keeps the selected gauge in view when a zoomed phone is turned and %s",
+    (_order, first) => {
+      phoneLayout = true;
+      mapWidth = 358;
+      const { container } = show(rivers, "sazava-kacov");
+      const pressed = () =>
+        container.querySelector<HTMLElement>('.gauge-mark[aria-pressed="true"]');
+      expect(zoomOf(container)).toBe(4);
+      expect(pressed()).not.toBeNull();
+
+      resizeTo(812, false, first);
+      const height = (812 * 505.4) / 880;
+      expect(zoomOf(container)).toBe(4);
+      expect(pressed(), "the selected mark is drawn").not.toBeNull();
+      const [x, y] = placeOf(pressed()!);
+      // It was in the middle of the map and still is.
+      expect(Math.abs(x! - 812 / 2)).toBeLessThan(2);
+      expect(Math.abs(y! - height / 2)).toBeLessThan(2);
+      expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("Sázava");
+
+      // And back to portrait at 8×.
+      fireEvent.click(screen.getByRole("button", { name: "Přiblížit" }));
+      expect(zoomOf(container)).toBe(7.2);
+      resizeTo(358, true, first);
+      const [bx, by] = placeOf(pressed()!);
+      expect(Math.abs(bx! - 358 / 2)).toBeLessThan(2);
+      expect(Math.abs(by! - (358 * 690) / 880 / 2)).toBeLessThan(2);
+    },
+  );
+
+  it("keeps the view inside the frame when only the frame's height changes", () => {
+    // Vyšší Brod is at the southern border: at 4× the view rests on the frame's lower edge.
+    phoneLayout = true;
+    mapWidth = 358;
+    const { container } = show(rivers, "vltava-vyssi-brod");
+    // The layout changes and the width stays: a tablet split view, a browser's zoom.
+    phoneLayout = false;
+    act(() => layoutListeners.forEach((listener) => listener()));
+    const height = (358 * 505.4) / 880;
+    const transform = container.querySelector(".rmap svg.layers > g")!.getAttribute("transform")!;
+    const [, ty] = /translate\(([-\d.]+) ([-\d.]+)\) scale\(([\d.]+)\)/.exec(transform)!.slice(1);
+    const scale = Number(/scale\(([\d.]+)\)/.exec(transform)![1]);
+    // The frame's lower edge is not above the map's lower edge.
+    expect(Number(ty) + scale * 505.4).toBeGreaterThanOrEqual(height - 0.5);
+    const mark = container.querySelector<HTMLElement>('.gauge-mark[aria-pressed="true"]')!;
+    expect(placeOf(mark)[1]!).toBeLessThanOrEqual(height);
+  });
+
+  it("draws no other mark within the gap of a selected gauge that does not fit", () => {
+    // Two gauges at Vyšní Lhoty stand on the same spot; the less important one never fits.
+    const { container } = show(rivers, "privadec-moravka-zermanice-vysni-lhoty-privadec");
+    const pressed = container.querySelector<HTMLElement>('.gauge-mark[aria-pressed="true"]')!;
+    expect(pressed.getAttribute("aria-label")).toContain("Vyšní Lhoty přivaděč");
+    const [x, y] = placeOf(pressed);
+    const others = [...container.querySelectorAll<HTMLElement>(".gauge-mark")].filter(
+      (mark) => mark !== pressed,
+    );
+    expect(others.length).toBeGreaterThan(3);
+    for (const mark of others) {
+      const [ox, oy] = placeOf(mark);
+      expect(
+        Math.hypot(ox! - x!, oy! - y!),
+        mark.getAttribute("aria-label")!,
+      ).toBeGreaterThanOrEqual(28 - 0.01);
+    }
+    // The gauge it hides is still counted as not shown, and is in the list.
+    expect(countLine(container)).toMatch(/^Zobrazeno \d+ z \d+ stanic ve výřezu/);
+  });
+
+  it("jumps on a double click when reduced motion is set", () => {
+    const { container } = show();
+    fireEvent.dblClick(container.querySelector(".rmap")!, { clientX: 500, clientY: 280 });
+    expect(zoomOf(container)).toBe(2);
   });
 
   it("asks for the finer rivers only once the map is at 2×", async () => {

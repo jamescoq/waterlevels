@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -140,5 +140,31 @@ describe("runRivers", () => {
     });
     expect(result).toMatchObject({ status: "collected" });
     expect(result.status === "collected" ? result.message : "").toContain("2026-12-29");
+  });
+});
+
+describe("readReadings", () => {
+  it("gives null for a file that is not JSON, so the site still builds", async () => {
+    await mkdir(join(dataDir, "rivers"), { recursive: true });
+    await writeFile(join(dataDir, READINGS_FILE), "<<<<<<< HEAD\n{}\n");
+    expect(await readReadings(dataDir)).toBeNull();
+  });
+
+  it("says why a stored file is not used", async () => {
+    const reasons: string[] = [];
+    await mkdir(join(dataDir, "rivers"), { recursive: true });
+    await writeFile(join(dataDir, READINGS_FILE), "{ not json");
+    await readReadings(dataDir, (reason) => reasons.push(reason));
+    await writeFile(join(dataDir, READINGS_FILE), JSON.stringify({ schemaVersion: 99 }));
+    await readReadings(dataDir, (reason) => reasons.push(reason));
+    expect(reasons).toHaveLength(2);
+    expect(reasons[0]).toContain("is not valid JSON");
+    expect(reasons[1]).toContain("does not have the expected shape");
+  });
+
+  it("says nothing when there is no file yet", async () => {
+    const reasons: string[] = [];
+    expect(await readReadings(dataDir, (reason) => reasons.push(reason))).toBeNull();
+    expect(reasons).toEqual([]);
   });
 });
