@@ -154,7 +154,9 @@ export function RiverApp({
         <>
           <section class="hero river-hero" aria-labelledby="headline">
             <p class="eyebrow">Kolik vody teče v řekách ČR</p>
-            <h1 id="headline">{view.headline}</h1>
+            <h1 id="headline" class="headline">
+              {view.headline}
+            </h1>
             <p>{LEAD}</p>
             <p>{ONCE_A_DAY}</p>
           </section>

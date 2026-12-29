@@ -89,6 +89,7 @@ export function App({
             headline={view.headline}
             hasData={view.lastSuccessfulFetch !== null}
             phone={phone}
+            cardOpen={tab === "detail" && selectedId !== null && view.byId.has(selectedId)}
           />
           <div class="main">
             <MapPanel

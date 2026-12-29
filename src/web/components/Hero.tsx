@@ -18,18 +18,22 @@ export function Hero({
   headline,
   hasData,
   phone,
+  cardOpen,
 }: {
   headline: Headline;
   /** False before the first collection: then no numbers are shown. */
   hasData: boolean;
   phone: boolean;
+  /** A station's card is open: its name is then the page's main heading, not the headline. */
+  cardOpen: boolean;
 }) {
   const text = headlineText(headline);
   const outside = headline.statusCounts;
+  const Headline = cardOpen ? "p" : "h1";
   return (
     <section class="hero" aria-labelledby="headline">
       <p class="eyebrow">Zásoby vody v nádržích ČR</p>
-      <h1 id="headline">
+      <Headline id="headline" class="headline">
         {headline.rated === 0 ? (
           text.main
         ) : (
@@ -41,7 +45,7 @@ export function Hero({
             nádrží je zásoba vody nad 70&nbsp;%
           </>
         )}
-      </h1>
+      </Headline>
       {hasData && (
         <p>
           {text.weighted ? `${text.weighted} ` : ""}

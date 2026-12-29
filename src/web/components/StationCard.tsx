@@ -53,9 +53,10 @@ export function StationCard({ station: s }: { station: ViewStation }) {
     <article class="card" style={statusVars(s.status)} aria-labelledby="card-title">
       <div class="card-title">
         <div>
-          <h2 id="card-title" tabIndex={-1}>
+          {/* The page's main heading while the card is open; the hero then steps back. */}
+          <h1 id="card-title" tabIndex={-1}>
             {s.name}
-          </h2>
+          </h1>
           <span class="sub">
             {s.river} · {s.sourceName}
           </span>

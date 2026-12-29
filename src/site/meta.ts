@@ -107,7 +107,7 @@ export function homeMeta(view: View, builtAt: string): PageMeta {
   const faq = faqItems(view);
   return {
     path: "/",
-    title: `${SITE_NAME} – aktuální naplnění českých přehrad na mapě`,
+    title: "Stav vody v přehradách – hladiny a naplnění nádrží v ČR",
     description,
     jsonLd: [
       {
@@ -201,7 +201,7 @@ export function stationMeta(s: ViewStation, coordinates: Coordinates): PageMeta 
   ].filter((p) => p !== null);
   return {
     path,
-    title: `${s.name} – aktuální stav vody a naplnění | ${SITE_NAME}`,
+    title: `${s.name} – aktuální stav vody, hladina a naplnění | ${SITE_NAME}`,
     description:
       s.sourceStatus === "paused"
         ? `${summary} Neoficiální přehled dat státních podniků Povodí.`
@@ -239,7 +239,7 @@ export function stationMeta(s: ViewStation, coordinates: Coordinates): PageMeta 
 export function riverMeta(view: RiverView): PageMeta {
   return {
     path: RIVERS_PATH,
-    title: "Stav řek – kolik vody teče v českých řekách",
+    title: "Stav vody na řekách – průtoky a hladiny v ČR na mapě",
     description:
       `${view.headline}. Mapa ${view.gauges.length} měřicích stanic na českých řekách: kde teče málo, běžně nebo hodně vody ` +
       `oproti tomu, co je tam během roku obvyklé. Data se načítají jednou denně z otevřených dat ČHMÚ. Neříká, jestli je řeka sjízdná.`,

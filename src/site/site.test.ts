@@ -12,10 +12,11 @@ import {
 import { headTags, homeMeta, riverMeta, scriptJson, stationMeta, type PageMeta } from "./meta.ts";
 import { buildView, type View } from "../web/model.ts";
 import { buildRiverView } from "../web/reky/view.ts";
-import { renderRiverHtml } from "../web/ssr.tsx";
+import { renderAppHtml, renderRiverHtml } from "../web/ssr.tsx";
 import { FIXTURE_NOW, ROOT, fixtureLatest } from "../../test/fixture-latest.ts";
 import { RIVERS_NOW, fixtureRivers } from "../../test/fixture-rivers.ts";
 import type { Latest } from "../shared/latest.ts";
+import { stationPath } from "../shared/pages.ts";
 
 let latest: Latest;
 let view: View;
@@ -51,7 +52,7 @@ describe("head tags (search-visibility spec, Metadata and link previews)", () =>
   it("gives the home page its title, canonical address, preview tags and structured data", () => {
     const head = headTags(homeMeta(view, latest.builtAt));
     expect(head).toContain(
-      "<title>Stav nádrží – aktuální naplnění českých přehrad na mapě</title>",
+      "<title>Stav vody v přehradách – hladiny a naplnění nádrží v ČR</title>",
     );
     expect(head).toContain('<link rel="canonical" href="https://stavvody.cz/" />');
     expect(head).toContain('<meta property="og:image" content="https://stavvody.cz/og.png" />');
@@ -85,7 +86,7 @@ describe("head tags (search-visibility spec, Metadata and link previews)", () =>
     const head = headTags(meta);
     expect(meta.path).toBe("/nadrz/slezska-harta/");
     expect(head).toContain(
-      "<title>VD Slezská Harta – aktuální stav vody a naplnění | Stav nádrží</title>",
+      "<title>VD Slezská Harta – aktuální stav vody, hladina a naplnění | Stav nádrží</title>",
     );
     expect(head).toContain(
       '<link rel="canonical" href="https://stavvody.cz/nadrz/slezska-harta/" />',
@@ -152,6 +153,21 @@ describe("built pages (search-visibility spec, Readable without JavaScript)", ()
     expect(html).toContain('<script type="module"');
   });
 
+  it("links every station page from the home page (Every station page is linked)", () => {
+    const html = renderAppHtml(latest, null, FIXTURE_NOW);
+    for (const s of latest.stations)
+      expect(html).toMatch(new RegExp(`<a [^>]*href="${stationPath(s.id)}"`));
+  });
+
+  it("names the station in a station page's only main heading (Main heading)", () => {
+    const h1 = (html: string) =>
+      [...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => m[1]!.replace(/<[^>]+>/g, ""));
+    expect(h1(renderAppHtml(latest, "pvl-orlik", FIXTURE_NOW))).toEqual(["VD Orlík"]);
+    const home = h1(renderAppHtml(latest, null, FIXTURE_NOW));
+    expect(home).toHaveLength(1);
+    expect(home[0]).toMatch(/^V \d+ z 117 nádrží/);
+  });
+
   it("writes a page without the app script when there is no data", () => {
     const html = pageHtml(template, { meta, appHtml: "<p>404</p>", latest: null });
     expect(html).not.toContain("<script");
@@ -181,7 +197,7 @@ describe("river page (search-visibility spec, River page readable without JavaSc
     const meta = riverMeta(riverView);
     expect(meta.path).toBe("/reky/");
     const head = headTags(meta);
-    expect(head).toContain("<title>Stav řek – kolik vody teče v českých řekách</title>");
+    expect(head).toContain("<title>Stav vody na řekách – průtoky a hladiny v ČR na mapě</title>");
     expect(head).toContain('<link rel="canonical" href="https://stavvody.cz/reky/" />');
     expect(riverView.headline).toMatch(/^Hodně vody teče na \d+ z \d+ porovnaných stanic$/);
     expect(head).toContain(`content="${riverView.headline}. `);
@@ -199,7 +215,7 @@ describe("river page (search-visibility spec, River page readable without JavaSc
 
   it("carries the headline, both notes and every gauge with its state in the HTML", () => {
     const html = renderRiverHtml(rivers, RIVERS_NOW).replace(/&nbsp;|\u00a0/g, " ");
-    expect(html).toContain(`<h1 id="headline">${riverView.headline}</h1>`);
+    expect(html).toContain(`<h1 id="headline" class="headline">${riverView.headline}</h1>`);
     expect(html).toContain("Neříká, jestli je řeka sjízdná.");
     expect(html).toContain("Stav se načítá jednou denně.");
     expect(html.match(/class="gauge-row"/g)).toHaveLength(rivers.gauges.length);

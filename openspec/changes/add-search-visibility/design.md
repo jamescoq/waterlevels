@@ -24,7 +24,7 @@ Each page carries the day's `latest.json` in `<script type="application/json" id
 
 The slug is the station id without its source prefix (`pvl-orlik` → `orlik`); the build fails if two shown stations share a slug. Each station page is the full app with that station selected and the detail tab open, so it works exactly like selecting the station on the home page.
 
-- Title: `{name} – aktuální stav vody a naplnění | Stav nádrží`.
+- Title: `{name} – aktuální stav vody, hladina a naplnění | Stav nádrží`.
 - Description: one sentence from the day's data, e.g. `VD Orlík (Vltava): zásobní prostor naplněn na 20 %, hladina 334,89 m n. m. (23. 11. 2026). Denně aktualizovaná data Povodí Vltavy, neoficiální přehled.` A station whose Povodí is not collected says so and claims no daily data.
 - Selecting a station anywhere replaces the address with its page (`history.replaceState`, so the back button still leaves the site).
 - `?stanice={id}` on any page: `main.tsx` replaces the address with the station page before the first render and before the visit is counted. An unknown id is dropped from the address and selects nothing.

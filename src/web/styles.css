@@ -174,15 +174,16 @@ button {
   text-transform: uppercase;
   color: var(--eyebrow);
 }
-.hero h1 {
+.hero .headline {
   margin: 0;
+  color: var(--text);
   font-family: var(--font-display);
   font-size: 52px;
   font-weight: 600;
   line-height: 1.08;
   letter-spacing: -0.01em;
 }
-.hero h1 .accent {
+.hero .headline .accent {
   color: #3db9f2;
   text-shadow: 0 0 24px rgba(61, 185, 242, 0.55);
 }
@@ -535,8 +536,13 @@ button {
   border: 1px solid transparent;
   background: transparent;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
   transition: background 0.15s ease;
+}
+.row,
+.row:hover {
+  color: inherit;
 }
 .row .dot {
   box-shadow: 0 0 6px var(--c);
@@ -602,11 +608,13 @@ button {
   gap: 4px;
   min-width: 0;
 }
+.card h1:focus-visible,
 .card h2:focus-visible {
   outline: 2px solid var(--text);
   outline-offset: 4px;
   border-radius: 4px;
 }
+.card h1,
 .card h2 {
   margin: 0;
   font-family: var(--font-display);
@@ -1137,11 +1145,11 @@ button {
   .eyebrow {
     font-size: 11px;
   }
-  .hero h1 {
+  .hero .headline {
     font-size: 27px;
     line-height: 1.12;
   }
-  .hero h1 .accent {
+  .hero .headline .accent {
     text-shadow: 0 0 18px rgba(61, 185, 242, 0.55);
   }
   .hero p {
@@ -1202,6 +1210,7 @@ button {
   .card {
     gap: 12px;
   }
+  .card h1,
   .card h2 {
     font-size: 22px;
   }

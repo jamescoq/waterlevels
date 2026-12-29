@@ -8,6 +8,7 @@ import {
   type View,
   type ViewStation,
 } from "../model.ts";
+import { stationPath } from "../../shared/pages.ts";
 
 export type Tab = "detail" | "list";
 
@@ -101,17 +102,23 @@ function StationList({
               const outside =
                 s.status === "planned" || s.status === "no-data" || s.status === "level-only";
               return (
-                <button
+                // A real link: search engines and visitors without JavaScript reach the
+                // station's page through it, and it can be opened in a new tab.
+                <a
                   key={s.id}
-                  type="button"
+                  href={stationPath(s.id)}
                   class={`row${s.id === hoveredId ? " hovered" : ""}${s.id === selectedId ? " selected" : ""}`}
                   style={statusVars(s.status)}
-                  aria-pressed={s.id === selectedId}
+                  aria-current={s.id === selectedId ? "true" : undefined}
                   onMouseEnter={() => onHover(s.id)}
                   onMouseLeave={() => onHover(null)}
                   onFocus={() => onHover(s.id)}
                   onBlur={() => onHover(null)}
-                  onClick={() => onSelect(s.id)}
+                  onClick={(event) => {
+                    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                    event.preventDefault();
+                    onSelect(s.id);
+                  }}
                 >
                   <span class="dot" aria-hidden="true" />
                   <span style={{ minWidth: 0 }}>
@@ -131,7 +138,7 @@ function StationList({
                     {formatPct(fill)}
                   </span>
                   {outside ? null : <span class="visually-hidden">, {statusLower(s.status)}</span>}
-                </button>
+                </a>
               );
             })}
           </section>

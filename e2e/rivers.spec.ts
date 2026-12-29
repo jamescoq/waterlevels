@@ -43,7 +43,7 @@ test.describe("river page (river-map spec)", () => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto("/reky/");
-    await expect(page).toHaveTitle("Stav řek – kolik vody teče v českých řekách");
+    await expect(page).toHaveTitle("Stav vody na řekách – průtoky a hladiny v ČR na mapě");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       /^Hodně vody teče na \d+ z \d+ porovnaných stanic$/,
     );
