@@ -29,3 +29,9 @@
 
 - [ ] 5.1 Check page weight and speed after the change; verify the mobile Lighthouse LCP stays at 2.5 s or less and the HTML of a page is under 30 KB gzipped (HTML 19 KB home, 17 KB station page; CLS ≤ 0.02; LCP 2.9 s home as before the change, 3.2 s station page: over budget because of the web fonts, see design.md Risks)
 - [ ] 5.2 Have the owner verify the domain in Google Search Console and Bing Webmaster Tools (DNS TXT records at Active24) and submit the sitemap; verify both show the sitemap as read
+
+## 6. Internal links, headings and titles
+
+- [x] 6.1 Make each row of the station list a link to its station's page, a plain click still opening the card in place; verify unit tests for the addresses and for Ctrl/Cmd/Shift clicks, and a browser test that a row leads to the page without JavaScript
+- [x] 6.2 Make the station's name the only `h1` while its card is open, with the headline unchanged in looks; verify unit tests of both pages' headings and a browser test that the headline's style is the same
+- [x] 6.3 Use the searched words in the titles of the home, station and river pages; verify unit tests of the titles

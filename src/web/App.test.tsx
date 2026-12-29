@@ -11,6 +11,7 @@ import { loadRegistry } from "../scraper/output.ts";
 import { SOURCES } from "../scraper/sources.ts";
 import type { History } from "../shared/history.ts";
 import type { Latest } from "../shared/latest.ts";
+import { stationPath } from "../shared/pages.ts";
 import type { OverridesFile, StationsFile } from "../shared/registry.ts";
 import type { Snapshot } from "../shared/snapshot.ts";
 
@@ -137,8 +138,8 @@ describe("App", () => {
 
   it("opens a station's card from the list and puts it in the URL", async () => {
     await renderApp();
-    fireEvent.click(screen.getAllByRole("button", { name: /^VD Slezská Harta/ }).at(-1)!);
-    await screen.findByRole("heading", { level: 2, name: "VD Slezská Harta" });
+    fireEvent.click(screen.getByRole("link", { name: /^VD Slezská Harta/ }));
+    await screen.findByRole("heading", { level: 1, name: "VD Slezská Harta" });
     expect(screen.getByRole("button", { name: "Detail nádrže" }).getAttribute("aria-pressed")).toBe(
       "true",
     );
@@ -153,10 +154,47 @@ describe("App", () => {
     expect(text(document.querySelector("[aria-live]")!)).toBe("VD Slezská Harta: Vysoká zásoba");
   });
 
+  it("links every row to its station's page (station-list spec, Rows are links)", async () => {
+    await renderApp();
+    const rows = within(document.querySelector<HTMLElement>(".list")!).getAllByRole("link");
+    expect(rows.map((a) => a.getAttribute("href")).sort()).toEqual(
+      latest.stations.map((s) => stationPath(s.id)).sort(),
+    );
+  });
+
+  it("leaves a click for a new tab to the browser (station-list spec, Rows are links)", async () => {
+    await renderApp();
+    const row = screen.getByRole("link", { name: /^VD Orlík/ });
+    const handled: boolean[] = [];
+    // Runs after the row's own handler; stops jsdom from trying to follow the link.
+    const record = (event: Event) => {
+      handled.push(event.defaultPrevented);
+      event.preventDefault();
+    };
+    window.addEventListener("click", record);
+    for (const key of ["ctrlKey", "metaKey", "shiftKey"]) fireEvent.click(row, { [key]: true });
+    expect(document.getElementById("card-title")).toBeNull();
+    fireEvent.click(row);
+    window.removeEventListener("click", record);
+    expect(handled).toEqual([false, false, false, true]);
+    expect(document.getElementById("card-title")?.textContent).toBe("VD Orlík");
+  });
+
+  it("has one main heading: the open station, otherwise the headline (search-visibility spec)", async () => {
+    await renderApp();
+    const main = () => screen.getAllByRole("heading", { level: 1 }).map((h) => h.id);
+    expect(main()).toEqual(["headline"]);
+    fireEvent.click(screen.getByRole("link", { name: /^VD Orlík/ }));
+    expect(main()).toEqual(["card-title"]);
+    expect(text(document.getElementById("headline")!)).toMatch(/^V \d+ z 117 nádrží/);
+    fireEvent.click(screen.getByRole("button", { name: "Všechny nádrže" }));
+    expect(main()).toEqual(["headline"]);
+  });
+
   it("opens an old shared link with its station selected (spec: Open a shared link)", async () => {
     history.replaceState(null, "", "/?stanice=poh-flaje");
     await renderApp();
-    await screen.findByRole("heading", { level: 2, name: "VD Fláje" });
+    await screen.findByRole("heading", { level: 1, name: "VD Fláje" });
     // The old link becomes the station's page.
     expect(location.pathname + location.search).toBe("/nadrz/flaje/");
     expect(
@@ -257,7 +295,7 @@ describe("App states (tasks 8.6)", () => {
     const data = buildLatest({ registry, overrides, snapshots: [twoDaysAgo, failed], now });
     history.replaceState(null, "", "/?stanice=pla-bedrichov");
     await renderApp(data);
-    await screen.findByRole("heading", { level: 2, name: "Bedřichov" });
+    await screen.findByRole("heading", { level: 1, name: "Bedřichov" });
     expect(
       screen.getByText(
         /^Dnešní měření se nepodařilo načíst\. Poslední známé hodnoty jsou z 20\. 11\. 2026\.$/,
@@ -270,14 +308,14 @@ describe("App states (tasks 8.6)", () => {
   it("says the change since yesterday is unknown on the first day (spec: First day)", async () => {
     history.replaceState(null, "", "/?stanice=pod-slezska-harta");
     await renderApp();
-    await screen.findByRole("heading", { level: 2, name: "VD Slezská Harta" });
+    await screen.findByRole("heading", { level: 1, name: "VD Slezská Harta" });
     expect(screen.getByText("Změnu od včerejška neznáme")).toBeTruthy();
   });
 
   it("opens a station page with its card (search-visibility spec)", async () => {
     history.replaceState(null, "", "/nadrz/slezska-harta/");
     await renderApp();
-    await screen.findByRole("heading", { level: 2, name: "VD Slezská Harta" });
+    await screen.findByRole("heading", { level: 1, name: "VD Slezská Harta" });
     expect(location.pathname).toBe("/nadrz/slezska-harta/");
   });
 
@@ -285,7 +323,7 @@ describe("App states (tasks 8.6)", () => {
     const load = vi.fn(async () => latest);
     render(<App load={load} now={() => now} initial={latest} initialSelectedId="pvl-orlik" />);
     expect(document.querySelector(".skeleton")).toBeNull();
-    expect(text(screen.getByRole("heading", { level: 1 }))).toMatch(/^V \d+ z 117 nádrží/);
+    expect(text(document.getElementById("headline")!)).toMatch(/^V \d+ z 117 nádrží/);
     expect(document.getElementById("card-title")?.textContent).toBe("VD Orlík");
     expect(load).not.toHaveBeenCalled();
   });
@@ -396,7 +434,7 @@ describe("fill history (station-detail spec)", () => {
     ];
     await openStation("slezska-harta");
     fireEvent.click(screen.getByRole("button", { name: "Všechny nádrže" }));
-    fireEvent.click(screen.getAllByRole("button", { name: /^VD Orlík/ }).at(-1)!);
+    fireEvent.click(screen.getByRole("link", { name: /^VD Orlík/ }));
     await chart();
     arrive(HARTA);
     await new Promise((resolve) => setTimeout(resolve, 20));

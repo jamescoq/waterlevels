@@ -9,7 +9,7 @@
   --stale: #7a8ba0;
   --flood: #b79cff;
 }
-.river-hero h1 {
+.river-hero .headline {
   font-size: 44px;
 }
 .river-hero p + p {
@@ -513,7 +513,7 @@
 }
 
 @media (max-width: 640px) {
-  .river-hero h1 {
+  .river-hero .headline {
     font-size: 26px;
   }
   .map-tools button,

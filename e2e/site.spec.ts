@@ -28,7 +28,7 @@ test.describe("station pages and shared links (search-visibility spec, station-d
     await page.goto("/nadrz/slezska-harta/");
     await expect(cardTitle(page)).toHaveText("VD Slezská Harta");
     await expect(page).toHaveTitle(
-      "VD Slezská Harta – aktuální stav vody a naplnění | Stav nádrží",
+      "VD Slezská Harta – aktuální stav vody, hladina a naplnění | Stav nádrží",
     );
   });
 
@@ -297,10 +297,37 @@ test.describe("prerendered pages (search-visibility spec, Readable without JavaS
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto("/nadrz/orlik/");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("nádrží");
-    await expect(cardTitle(page)).toHaveText("VD Orlík");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("VD Orlík");
+    await expect(page.locator("#headline")).toContainText("nádrží");
     await expect(page.getByRole("heading", { name: "Časté otázky" })).toBeVisible();
     await context.close();
+  });
+
+  test("without JavaScript a list row leads to the station's page", async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto("/");
+    await page.locator(".row").filter({ hasText: "VD Orlík" }).click();
+    await expect(page).toHaveURL(/\/nadrz\/orlik\/$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("VD Orlík");
+    await context.close();
+  });
+
+  test("the headline looks the same as the main heading and beside an open card", async ({
+    page,
+  }) => {
+    const look = () =>
+      page.locator("#headline").evaluate((el) => {
+        const { fontFamily, fontSize, fontWeight, lineHeight, color, margin } =
+          getComputedStyle(el);
+        const accent = getComputedStyle(el.querySelector(".accent")!).color;
+        return { fontFamily, fontSize, fontWeight, lineHeight, color, margin, accent };
+      });
+    await page.goto("/");
+    const alone = await look();
+    await selectFromList(page, /VD Orlík/);
+    await expect(cardTitle(page)).toHaveText("VD Orlík");
+    expect(await look()).toEqual(alone);
   });
 
   test("the loading skeleton never appears and the content stays", async ({ page }) => {

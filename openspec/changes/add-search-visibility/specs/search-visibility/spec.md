@@ -28,6 +28,24 @@ The site SHALL publish a page for every shown station at `https://stavvody.cz/na
 - **WHEN** a visitor opens an address on the site that does not exist
 - **THEN** a page "Stránka nenalezena" with a link to the map is shown, and it asks search engines not to index it
 
+### Requirement: Every station page is linked
+The HTML of the home page SHALL contain a link to every station page, so crawlers reach them without the sitemap. A plain click or tap on such a link SHALL open the station's card in place, without loading a new page.
+
+#### Scenario: Crawler follows the list
+- **WHEN** a client that does not run JavaScript fetches https://stavvody.cz/
+- **THEN** the list row of VD Orlík is a link to /nadrz/orlik/, and so is every other shown station's row to its own page
+
+### Requirement: Main heading
+Every page SHALL have exactly one main heading (`h1`): the station's name while its card is open, otherwise the headline with the day's numbers. The headline SHALL look the same in both cases.
+
+#### Scenario: Station page
+- **WHEN** a search engine reads https://stavvody.cz/nadrz/orlik/
+- **THEN** the only `h1` is "VD Orlík"
+
+#### Scenario: Home page
+- **WHEN** a search engine reads https://stavvody.cz/
+- **THEN** the only `h1` is the headline with the day's numbers
+
 ### Requirement: Selection follows the address
 Selecting a station SHALL replace the page address with that station's page without adding a history entry. A link of the form `?stanice={station id}` SHALL lead to that station's page.
 
@@ -40,7 +58,7 @@ Selecting a station SHALL replace the page address with that station's page with
 - **THEN** the address becomes https://stavvody.cz/nadrz/slezska-harta/ and the card for Slezská Harta is open
 
 ### Requirement: Metadata and link previews
-Every page SHALL have a canonical address, a description, and link-preview tags (Open Graph and Twitter card) with a title, description and a 1200×630 share image.
+Titles SHALL use the words people search for: "stav vody", "hladina" and "naplnění" for reservoirs, "stav vody", "průtoky" and "hladiny" for rivers. Every page SHALL have a canonical address, a description, and link-preview tags (Open Graph and Twitter card) with a title, description and a 1200×630 share image.
 
 #### Scenario: Shared on a social network
 - **WHEN** a station page is shared on a site that reads Open Graph tags
