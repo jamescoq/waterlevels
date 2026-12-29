@@ -243,11 +243,17 @@ describe("App", () => {
     await renderApp();
     const nav = within(screen.getByRole("banner")).getByRole("navigation", { name: "Mapy" });
     const links = within(nav).getAllByRole("link");
-    expect(links.map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
+    expect(
+      links.map((a) => [a.querySelector(".label")!.textContent, a.getAttribute("href")]),
+    ).toEqual([
       ["Nádrže", "/"],
       ["Řeky", "/reky/"],
     ]);
     expect(links.map((a) => a.getAttribute("aria-current"))).toEqual(["page", null]);
+    expect(links.map((a) => a.querySelector(".about")!.textContent)).toEqual([
+      "naplnění 117 přehrad",
+      "průtoky na 548 stanicích",
+    ]);
   });
 
   it("states that the site is unofficial and names the sources (data-transparency spec)", async () => {

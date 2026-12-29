@@ -25,10 +25,10 @@ import { noteFor, shownFill, statusLabel, statusVars, type ViewStation } from ".
 import { stationPath } from "../../shared/pages.ts";
 
 const TREND = {
-  up: { icon: <UpIcon />, color: "#3DB9F2" },
-  down: { icon: <DownIcon />, color: "#F4B740" },
-  flat: { icon: <FlatIcon />, color: "#93A7BF" },
-  unknown: { icon: <FlatIcon />, color: "#93A7BF" },
+  up: { icon: <UpIcon />, color: "var(--status-high-text)" },
+  down: { icon: <DownIcon />, color: "var(--status-medium-text)" },
+  flat: { icon: <FlatIcon />, color: "var(--text-muted)" },
+  unknown: { icon: <FlatIcon />, color: "var(--text-muted)" },
 };
 
 export function StationCard({
@@ -72,7 +72,7 @@ export function StationCard({
             {s.river} · {s.sourceName}
           </span>
         </div>
-        <span class={s.status === "no-data" ? "status-chip muted" : "status-chip"}>
+        <span class="status-chip">
           <span class="dot" aria-hidden="true" />
           {statusLabel(s.status)}
         </span>
@@ -124,7 +124,7 @@ export function StationCard({
 
       <p class="trend" style={{ color: TREND[change.trend].color }}>
         {TREND[change.trend].icon}
-        <span style={{ color: "#C9D8EA" }}>{change.text}</span>
+        <span style={{ color: "var(--text-2)" }}>{change.text}</span>
       </p>
 
       {/* Without a fill there is no history of it; the note above says why. */}

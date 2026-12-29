@@ -122,7 +122,9 @@ describe("river page (river-map spec, Headline and notes; data-transparency spec
     show();
     const nav = within(screen.getByRole("banner")).getByRole("navigation", { name: "Mapy" });
     const links = within(nav).getAllByRole("link");
-    expect(links.map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
+    expect(
+      links.map((a) => [a.querySelector(".label")!.textContent, a.getAttribute("href")]),
+    ).toEqual([
       ["Nádrže", "/"],
       ["Řeky", "/reky/"],
     ]);

@@ -25,7 +25,7 @@ export function renderRiverHtml(rivers: Rivers, now: Date): string {
 export function renderNotFoundHtml(): string {
   return renderToString(
     <div class="page">
-      <Header lastSuccessfulFetch={null} />
+      <Header page={null} lastSuccessfulFetch={null} />
       <main class="not-found">
         <h1>Stránka nenalezena</h1>
         <p>

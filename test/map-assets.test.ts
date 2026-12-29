@@ -62,17 +62,19 @@ describe("committed map assets (tasks 7.1–7.3)", () => {
     }
   });
 
-  it.each([880, 1760])(
-    "keep hillshade-%i.webp within 300 KB at the frame's size",
-    async (width) => {
-      const file = asset(`hillshade-${width}.webp`);
-      expect(statSync(file).size).toBeLessThan(300 * 1024);
-      const meta = await sharp(file).metadata();
-      expect(meta.width).toBe(width);
-      expect(meta.height).toBe(Math.round(mapFrame(width).height));
-      expect(meta.hasAlpha).toBe(true);
-    },
-  );
+  it.each(
+    [880, 1760].flatMap((width) => [
+      { name: `hillshade-${width}.webp`, width },
+      { name: `hillshade-light-${width}.webp`, width },
+    ]),
+  )("keep $name within 300 KB at the frame's size", async ({ name, width }) => {
+    const file = asset(name);
+    expect(statSync(file).size).toBeLessThan(300 * 1024);
+    const meta = await sharp(file).metadata();
+    expect(meta.width).toBe(width);
+    expect(meta.height).toBe(Math.round(mapFrame(width).height));
+    expect(meta.hasAlpha).toBe(true);
+  });
 });
 
 describe("river detail for the zoomed river map (river-map spec, Detail on zoom)", () => {

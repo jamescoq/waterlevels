@@ -2,18 +2,9 @@
    ../styles.css, the zoomable map, the counts, the list's tools and the card's sheet among them;
    what is here is the marks, the rows and the gauge's card. */
 
-.reky {
-  --low: #f4b740;
-  --usual: #9fdcff;
-  --high: #2f8bff;
-  --none: #a9bcd2;
-  --stale: #7a8ba0;
-  --flood: #b79cff;
-}
-
 /* Marks: one size for every gauge, filled like a glass. Nothing is green or red. */
 .mark {
-  --c: var(--none);
+  --c: var(--river-none);
   --fill: 0%;
   position: relative;
   flex: none;
@@ -30,15 +21,15 @@
   );
 }
 .mark.low {
-  --c: var(--low);
+  --c: var(--river-low);
   --fill: 18%;
 }
 .mark.usual {
-  --c: var(--usual);
+  --c: var(--river-usual);
   --fill: 50%;
 }
 .mark.high {
-  --c: var(--high);
+  --c: var(--river-high);
   --fill: 100%;
 }
 /* No comparison: an empty circle with a waterline. */
@@ -53,13 +44,13 @@
   background: var(--c);
 }
 .mark.stale {
-  --c: var(--stale);
+  --c: var(--river-stale);
   border-style: dashed;
 }
 .mark.flood {
   box-shadow:
     0 0 0 2px var(--bg-map),
-    0 0 0 4px var(--flood);
+    0 0 0 4px var(--river-flood);
 }
 
 /* Map */
@@ -99,7 +90,7 @@
 .gauge-mark[aria-pressed="true"] .mark.flood {
   box-shadow:
     0 0 0 2px var(--bg-map),
-    0 0 0 4px var(--flood),
+    0 0 0 4px var(--river-flood),
     0 0 0 6px var(--text);
 }
 .gauge-mark:focus-visible {
@@ -107,7 +98,7 @@
   outline-offset: 1px;
 }
 .map-name.river {
-  color: #8fcdf6;
+  color: var(--water-name);
   font-style: italic;
 }
 .map-name.gauge {
@@ -119,7 +110,7 @@
   font-size: 12px;
   font-weight: 600;
   color: var(--text-strong);
-  background: rgba(7, 17, 31, 0.82);
+  background: var(--bg-label);
   border-radius: 4px;
 }
 .map-count {
@@ -167,8 +158,8 @@
   cursor: pointer;
 }
 .gauge-row:hover {
-  background: #102338;
-  border-color: #2e4a68;
+  background: var(--bg-hover);
+  border-color: var(--border-hover);
 }
 .gauge-row .where,
 .gauge-row .what {
@@ -202,7 +193,7 @@
 /* Card */
 .gauge-card {
   --c: var(--text-3);
-  --rgb: 169, 188, 210;
+  --c-text: var(--text-3);
 }
 .state-chip {
   display: inline-flex;
@@ -217,12 +208,11 @@
   white-space: nowrap;
 }
 .gauge-card .flood-note {
-  --c: var(--flood);
-  --rgb: 183, 156, 255;
+  --c: var(--river-flood);
   align-items: center;
 }
 .gauge-card .flood-note .mark {
-  box-shadow: 0 0 0 2px var(--flood);
+  box-shadow: 0 0 0 2px var(--river-flood);
   margin: 0 4px;
 }
 .gauge-values .wide {
@@ -245,13 +235,13 @@
   border-radius: 3px;
 }
 .flow-scale .zone.low {
-  background: var(--low);
+  background: var(--river-low);
 }
 .flow-scale .zone.usual {
-  background: var(--usual);
+  background: var(--river-usual);
 }
 .flow-scale .zone.high {
-  background: var(--high);
+  background: var(--river-high);
 }
 .flow-scale .pin {
   position: absolute;

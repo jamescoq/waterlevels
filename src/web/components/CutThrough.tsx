@@ -4,7 +4,7 @@
  * measured level.
  */
 import { czNumber } from "../format.ts";
-import { STATUS_STYLE, type ViewStation } from "../model.ts";
+import { statusVars, type ViewStation } from "../model.ts";
 
 /** Desktop geometry in px from the top (brief §5). */
 const G = { crest: 14, maxRet: 38, full: 66, dead: 168, bottom: 210, damWidth: 96, inset: 80 };
@@ -45,22 +45,22 @@ export function CutThrough({ station: s }: { station: ViewStation }) {
       y: G.maxRet,
       value: s.levels.maxRetention,
       text: "Max. hladina",
-      line: "rgba(183,156,255,0.55)",
-      color: "#D9CCFF",
+      line: "var(--cut-max)",
+      color: "var(--cut-max-text)",
     },
     {
       y: G.full,
       value: s.levels.storage,
       text: "Plná zásoba",
-      line: "rgba(189,235,255,0.55)",
-      color: "#D6F1FF",
+      line: "var(--cut-full)",
+      color: "var(--cut-full-text)",
     },
     {
       y: G.dead,
       value: s.levels.permanent,
       text: "Stálé nadržení",
-      line: "rgba(157,176,198,0.45)",
-      color: "#C9D8EA",
+      line: "var(--cut-dead)",
+      color: "var(--cut-dead-text)",
     },
   ].filter((l) => l.value !== null);
 
@@ -68,21 +68,21 @@ export function CutThrough({ station: s }: { station: ViewStation }) {
     <figure class="cut" style={{ margin: 0 }}>
       <div class="cut-box" style={{ height: `${G.bottom}px` }} aria-hidden="true">
         <span
+          class="cut-retention"
           style={{
             left: 0,
             right: `${G.inset + 4}px`,
             top: `${G.maxRet}px`,
             height: `${G.full - G.maxRet}px`,
-            background: "rgba(183,156,255,0.08)",
           }}
         />
         <span
+          class="cut-storage"
           style={{
             left: 0,
             right: `${G.inset + 4}px`,
             top: `${G.full}px`,
             height: `${G.dead - G.full}px`,
-            background: "rgba(61,185,242,0.035)",
           }}
         />
         <div
@@ -95,17 +95,11 @@ export function CutThrough({ station: s }: { station: ViewStation }) {
         >
           <div class="wave-strip">
             <svg class="back" viewBox="0 0 696 8" preserveAspectRatio="none">
-              <path d={`${WAVE} L696,8 L0,8 Z`} fill="#7FD0FA" />
+              <path d={`${WAVE} L696,8 L0,8 Z`} />
             </svg>
             <svg class="front" viewBox="0 0 696 8" preserveAspectRatio="none">
-              <path d={`${WAVE} L696,8 L0,8 Z`} fill="rgba(61,185,242,0.72)" />
-              <path
-                d={WAVE}
-                fill="none"
-                stroke="#BDEBFF"
-                stroke-width="1.2"
-                vector-effect="non-scaling-stroke"
-              />
+              <path d={`${WAVE} L696,8 L0,8 Z`} class="body" />
+              <path d={WAVE} class="foam" stroke-width="1.2" vector-effect="non-scaling-stroke" />
             </svg>
           </div>
         </div>
@@ -114,11 +108,10 @@ export function CutThrough({ station: s }: { station: ViewStation }) {
           preserveAspectRatio="none"
           style={{ left: 0, bottom: 0, width: `calc(100% - ${G.inset}px)`, height: "63px" }}
         >
-          <path d="M0,10 C70,16 130,40 210,52 L300,57 L300,60 L0,60 Z" fill="#0A1726" />
+          <path d="M0,10 C70,16 130,40 210,52 L300,57 L300,60 L0,60 Z" class="ground" />
           <path
             d="M0,10 C70,16 130,40 210,52 L300,57"
-            fill="none"
-            stroke="#2A527B"
+            class="ground-edge"
             stroke-width="1.2"
             vector-effect="non-scaling-stroke"
           />
@@ -130,14 +123,14 @@ export function CutThrough({ station: s }: { station: ViewStation }) {
         >
           <defs>
             <linearGradient id="dam" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stop-color="#2B4A6C" />
-              <stop offset="1" stop-color="#13263D" />
+              <stop offset="0" class="dam-from" />
+              <stop offset="1" class="dam-to" />
             </linearGradient>
           </defs>
           <polygon
             points={`10,${crestY} 28,${crestY} 96,200 4,200`}
+            class="dam"
             fill="url(#dam)"
-            stroke="#4A7BAA"
             stroke-width="1"
             vector-effect="non-scaling-stroke"
           />
@@ -146,7 +139,7 @@ export function CutThrough({ station: s }: { station: ViewStation }) {
             y1={crestY}
             x2="28"
             y2={crestY}
-            stroke="#9DB0C6"
+            class="crest"
             stroke-width="2"
             vector-effect="non-scaling-stroke"
           />
@@ -175,7 +168,7 @@ export function CutThrough({ station: s }: { station: ViewStation }) {
           style={{
             right: `${G.inset + 8}px`,
             top: `${pillTop}px`,
-            "--c": STATUS_STYLE[s.status].color,
+            ...statusVars(s.status),
           }}
         >
           {shown && s.level !== null ? `${czNumber(s.level, 2)} m` : "bez dat"}

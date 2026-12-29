@@ -8,7 +8,7 @@
       name="description"
       content="Odkud mapa nádrží bere data, co znamenají jednotlivé stavy a barvy a jak vznikají souhrnná čísla."
     />
-    <meta name="theme-color" content="#050B16" />
+    <!-- theme -->
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
@@ -30,9 +30,79 @@
           </svg>
           <span>Stav nádrží</span>
         </a>
+        <button type="button" class="theme-toggle">
+          <span class="to-light"
+            ><svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8" />
+              <path
+                d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"
+              /></svg
+            ><span class="name">Světlý režim</span></span
+          >
+          <span class="to-dark"
+            ><svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" /></svg
+            ><span class="name">Tmavý režim</span></span
+          >
+        </button>
         <nav class="map-switch" aria-label="Mapy">
-          <a href="/">Nádrže</a>
-          <a href="/reky/">Řeky</a>
+          <a href="/"
+            ><svg
+              width="26"
+              height="26"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M14 4h3l4 16h-9z" />
+              <path d="M2 10c1.7-1.4 3.3-1.4 5 0s3.3 1.4 5 0" />
+              <path d="M2 15c1.7-1.4 3.3-1.4 5 0s3 1.4 4.5.2" /></svg
+            ><span class="label">Nádrže</span> <span class="about">naplnění 117 přehrad</span></a
+          >
+          <a href="/reky/"
+            ><svg
+              width="26"
+              height="26"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M8 3c-4 5 6 7 1 12-1.8 2-3 3.5-3 6" />
+              <path d="M15 3c-3.5 5 6 7.5 1.5 12.5C15 17.2 14 19 14 21" /></svg
+            ><span class="label">Řeky</span> <span class="about">průtoky na 548 stanicích</span></a
+          >
         </nav>
       </header>
 
@@ -131,7 +201,9 @@
             </thead>
             <tbody>
               <tr>
-                <th scope="row"><span class="dot" style="--c: #7a8ba0"></span> Bez dat</th>
+                <th scope="row">
+                  <span class="dot" style="--c: var(--status-no-data)"></span> Bez dat
+                </th>
                 <td>
                   Povodí pro nádrž nic nezveřejnilo, nebo je poslední měření, které se podařilo
                   stáhnout, starší než 36 hodin.
@@ -139,7 +211,7 @@
               </tr>
               <tr>
                 <th scope="row">
-                  <span class="dot" style="--c: #b4c3d6"></span> Plánované snížení
+                  <span class="dot" style="--c: var(--status-planned)"></span> Plánované snížení
                 </th>
                 <td>
                   Správce hladinu záměrně snížil, například kvůli opravě hráze. Zapisujeme podle
@@ -148,7 +220,8 @@
               </tr>
               <tr>
                 <th scope="row">
-                  <span class="dot" style="--c: #b79cff"></span> Nad zásobní hladinou
+                  <span class="dot" style="--c: var(--status-above-storage)"></span> Nad zásobní
+                  hladinou
                 </th>
                 <td>
                   Voda zasahuje do retenčního prostoru, hladina je nad plnou zásobou, nebo Povodí
@@ -156,7 +229,9 @@
                 </td>
               </tr>
               <tr>
-                <th scope="row"><span class="dot" style="--c: #a9bcd2"></span> Jen hladina</th>
+                <th scope="row">
+                  <span class="dot" style="--c: var(--status-level-only)"></span> Jen hladina
+                </th>
                 <td>
                   Nádrž nemá vymezený zásobní prostor, zásobní hladina je stejná jako hladina
                   stálého nadržení (naplnění pak může být jen 0, nebo 100 %), nebo Povodí naplnění
@@ -164,15 +239,21 @@
                 </td>
               </tr>
               <tr>
-                <th scope="row"><span class="dot" style="--c: #3db9f2"></span> Vysoká zásoba</th>
+                <th scope="row">
+                  <span class="dot" style="--c: var(--status-high)"></span> Vysoká zásoba
+                </th>
                 <td>Zásobní prostor je plný ze 70 % a více.</td>
               </tr>
               <tr>
-                <th scope="row"><span class="dot" style="--c: #f4b740"></span> Střední zásoba</th>
+                <th scope="row">
+                  <span class="dot" style="--c: var(--status-medium)"></span> Střední zásoba
+                </th>
                 <td>Zásobní prostor je plný ze 40 až 70 %.</td>
               </tr>
               <tr>
-                <th scope="row"><span class="dot" style="--c: #ff6e6e"></span> Nízká zásoba</th>
+                <th scope="row">
+                  <span class="dot" style="--c: var(--status-low)"></span> Nízká zásoba
+                </th>
                 <td>Zásobní prostor je plný méně než ze 40 %.</td>
               </tr>
             </tbody>
@@ -328,6 +409,15 @@
             adresa stránky, web, ze kterého jste přišli, prohlížeč a operační systém, velikost
             obrazovky, jazyk a země. IP adresu GoatCounter neukládá. Výběr nádrží ani stanic na mapě
             se nezaznamenává.
+          </p>
+        </section>
+
+        <section aria-labelledby="vzhled">
+          <h2 id="vzhled">Světlý a tmavý vzhled</h2>
+          <p>
+            Světlý nebo tmavý vzhled se řídí nastavením vašeho zařízení. Když si tlačítkem nahoře
+            vyberete ten druhý, prohlížeč si tuto jedinou volbu zapamatuje ve vašem zařízení. Nikam
+            se neposílá a návratem k původnímu vzhledu se smaže.
           </p>
         </section>
 

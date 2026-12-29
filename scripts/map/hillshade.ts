@@ -1,6 +1,6 @@
 /**
  * Hillshade background (design.md Decision 5): elevation shaded in the map's projection,
- * tinted in the design's blues, transparent outside Czechia.
+ * tinted in the blues of the dark or the light mode, transparent outside Czechia.
  */
 import sharp from "sharp";
 import type { Dem } from "./sources.ts";
@@ -15,11 +15,28 @@ const ALTITUDE_DEG = 45;
 type Rgb = [number, number, number];
 const hex = (h: string): Rgb => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as Rgb;
 
-/** Design palette (desktop mockup's relief gradient and land fill). */
-const LOWLAND = hex("#0E2238");
-const UPLAND = hex("#1D3D60");
-const LIT = hex("#4674A3");
-const SHADOW = hex("#071322");
+interface Palette {
+  lowland: Rgb;
+  upland: Rgb;
+  lit: Rgb;
+  shadow: Rgb;
+}
+
+/** Dark: the desktop mockup's relief gradient and land fill. Light: the same land by day. */
+export const PALETTES: Record<"dark" | "light", Palette> = {
+  dark: {
+    lowland: hex("#0E2238"),
+    upland: hex("#1D3D60"),
+    lit: hex("#4674A3"),
+    shadow: hex("#071322"),
+  },
+  light: {
+    lowland: hex("#DCE8F0"),
+    upland: hex("#C6D6E3"),
+    lit: hex("#FFFFFF"),
+    shadow: hex("#7F9AB3"),
+  },
+};
 
 function sample(dem: Dem, lon: number, lat: number): number {
   const fx = (lon - dem.west) * dem.perDegree - 0.5;
@@ -100,6 +117,7 @@ export async function renderHillshade(
   /** Border path in the 880 px desktop frame (geometry.json). */
   borderPath: string,
   borderHeight880: number,
+  { lowland, upland: highland, lit, shadow }: Palette = PALETTES.dark,
 ): Promise<Buffer> {
   const grid = elevationGrid(dem, frame);
   const shade = hillshade(grid, frame.metresPerPx);
@@ -119,14 +137,14 @@ export async function renderHillshade(
   for (let p = 0; p < width * height; p++) {
     const elevation = grid.data[p]!;
     const upland = Math.min(1, Math.max(0, (elevation - 250) / 1000));
-    const base = mix(LOWLAND, UPLAND, Math.sqrt(upland));
+    const base = mix(lowland, highland, Math.sqrt(upland));
     const light = (shade[p]! - flat) / (1 - flat); // -flat/(1-flat) … 1
     // Lowlands stay calm; shading grows with elevation so the mountains carry the relief.
     const strength = 0.35 + 0.65 * Math.sqrt(upland);
     const color =
       light >= 0
-        ? mix(base, LIT, Math.min(1, light * 1.1 * strength))
-        : mix(base, SHADOW, Math.min(1, -light * 1.3 * strength));
+        ? mix(base, lit, Math.min(1, light * 1.1 * strength))
+        : mix(base, shadow, Math.min(1, -light * 1.3 * strength));
     rgba[p * 4] = Math.round(color[0]);
     rgba[p * 4 + 1] = Math.round(color[1]);
     rgba[p * 4 + 2] = Math.round(color[2]);
