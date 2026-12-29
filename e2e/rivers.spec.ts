@@ -132,6 +132,16 @@ test.describe("zooming (river-map spec, Zoom and pan)", () => {
     expect(await zoom(page)).toBe(8);
   });
 
+  test("at 1× the wheel turned down over the map scrolls the page", async ({ page }) => {
+    test.skip(isPhone(page), "no mouse wheel on a phone");
+    await openRivers(page);
+    const box = (await map(page).boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.wheel(0, 300);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+    expect(await zoom(page)).toBe(1);
+  });
+
   test("choosing Odry moves the map to that basin", async ({ page }) => {
     await openRivers(page);
     await page.getByRole("combobox", { name: "Povodí" }).selectOption({ label: "Odry" });
@@ -250,6 +260,19 @@ test.describe("list, card and link (river-map spec)", () => {
     const mark = (await page.getByRole("button", { name: /^Sázava – Kácov/ }).boundingBox())!;
     expect(mark.y).toBeGreaterThanOrEqual(0);
     expect(mark.y + mark.height).toBeLessThanOrEqual(sheet.y);
+  });
+
+  test("on a phone a link with ?vodocet= shows the mark above the card", async ({ page }) => {
+    test.skip(!isPhone(page), "phone layout only");
+    await openRivers(page, "/reky/?vodocet=sazava-kacov");
+    await expect(cardTitle(page)).toHaveText("Sázava");
+    await expect
+      .poll(async () => {
+        const sheet = (await page.locator(".river-panel").boundingBox())!;
+        const mark = (await page.getByRole("button", { name: /^Sázava – Kácov/ }).boundingBox())!;
+        return mark.y >= 0 && mark.y + mark.height <= sheet.y;
+      })
+      .toBe(true);
   });
 
   test("a link with ?vodocet= opens that gauge's card", async ({ page }) => {

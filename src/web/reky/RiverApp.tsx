@@ -19,7 +19,7 @@ import {
 import { Footer } from "../components/Footer.tsx";
 import { Header } from "../components/Header.tsx";
 import { pageNow } from "../data.ts";
-import { usePhone } from "../usePhone.ts";
+import { PHONE_QUERY, usePhone } from "../usePhone.ts";
 import { gaugeSlug, type Rivers } from "../../shared/rivers.ts";
 
 const czech = new Intl.Collator("cs");
@@ -102,7 +102,23 @@ export function RiverApp({
     setInView(on ? latestInView.current : null);
   };
 
+  /** On a phone the card is a sheet over the lower half: bring the map above it. */
+  const mapAboveSheet = () => {
+    if (typeof matchMedia === "function" && matchMedia(PHONE_QUERY).matches) {
+      document.querySelector(".rmap")?.scrollIntoView({ block: "start" });
+    }
+  };
+  // A shared link opens with its card: the gauge's mark must not start under the sheet.
+  // Only for the card the page opened with; later ones are scrolled by select().
+  const opened = useRef(false);
+  useEffect(() => {
+    if (opened.current || !chosen) return;
+    opened.current = true;
+    requestAnimationFrame(mapAboveSheet);
+  });
+
   const select = (slug: string, from: "map" | "list") => {
+    opened.current = true;
     setSelected(slug);
     if (from === "list") {
       setFocus((last) => ({ slug, seq: (last?.seq ?? 0) + 1, animate: true }));
@@ -112,8 +128,7 @@ export function RiverApp({
     requestAnimationFrame(() => {
       // The row is gone once the card replaces the list; keep keyboard users in the card.
       if (from === "list") document.getElementById("card-title")?.focus({ preventScroll: true });
-      // On a phone the card is a sheet over the lower half: bring the map above it.
-      if (phone) document.querySelector(".rmap")?.scrollIntoView({ block: "start" });
+      mapAboveSheet();
     });
   };
   const close = useCallback(() => {

@@ -221,7 +221,7 @@ export function resolveGauge(slugs: readonly string[], loc: Pick<Location, "path
 - [x] 5.2 Add the section "Řeky" to `src/web/metodika/index.html` with every point of specs/data-transparency "River methodology", and describe the river data, both commands and the paddling list in the README. Verify by reading `/metodika/` and by the scenario's sentence about "Hodně vody".
 - [x] 5.3 Add the switch "Nádrže | Řeky" to `Header.tsx` (the current link by its `page` prop, `aria-current="page"`, links at least 44 px tall on phones) on the reservoir pages, the 404 page and the river page. Verify `src/web/App.test.tsx` and e2e: the switch leads both ways and marks the current page; the reservoir e2e tests pass unchanged.
 - [x] 5.4 Run `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm e2e`; verify all pass.
-- [ ] 5.5 Build from the real `data` branch and look at the river page on desktop and phone: the whole country, Šumava at 4×, Jesenicko at 8×, the cards of Vltava – Vyšší Brod, Sázava – Kácov, a level-only gauge and a gauge without a curve. Compare with the prototype and list every difference for the owner.
+- [x] 5.5 Build from the real `data` branch and look at the river page on desktop and phone: the whole country, Šumava at 4×, Jesenicko at 8×, the cards of Vltava – Vyšší Brod, Sázava – Kácov, a level-only gauge and a gauge without a curve. Compare with the prototype and list every difference for the owner.
 
 ## 6. After merge
 
