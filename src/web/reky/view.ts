@@ -5,12 +5,12 @@
  */
 import { NBSP, czNumber } from "../format.ts";
 import { daysAtLeast } from "../../shared/river-status.ts";
-import type { BuiltState, RiverArea, Rivers } from "../../shared/rivers.ts";
+import type { BuiltState, Rivers } from "../../shared/rivers.ts";
 import { isStale } from "../../shared/status.ts";
 
 export type ShownState = BuiltState | "stale";
 export type ViewGauge = Rivers["gauges"][number] & { shown: ShownState };
-/** A legend entry that filters the map and the list. */
+/** A count above the map that filters the map and the list. */
 export type RiverFilter = ShownState | "flood";
 
 export interface RiverView {
@@ -18,24 +18,26 @@ export interface RiverView {
   gauges: ViewGauge[];
   counts: Record<RiverFilter, number>;
   headline: string;
+  /** The part of the headline set in the accent colour, "194 z 450"; null without rated gauges. */
+  headlineCount: string | null;
   /** Time of the last successful river collection; null before the first one. */
   collectedAt: string | null;
 }
 
 export const STATE_LABEL: Record<ShownState, string> = {
-  low: "Málo vody",
-  usual: "Běžně vody",
-  high: "Hodně vody",
+  low: "Nízký průtok",
+  usual: "Běžný průtok",
+  high: "Vysoký průtok",
   "no-comparison": "Bez srovnání",
   stale: "Bez aktuálních dat",
 };
 export const FLOOD_LABEL = "Povodňový stupeň";
 
-/** The legend, in its order, with the few words of explanation next to each count. */
+/** The legend and the counts above the map, in their order; the hint explains each state. */
 export const LEGEND: { key: RiverFilter; label: string; hint: string }[] = [
-  { key: "low", label: STATE_LABEL.low, hint: "jako v nejsušší čtvrtině roku" },
-  { key: "usual", label: STATE_LABEL.usual, hint: "prostřední polovina roku" },
   { key: "high", label: STATE_LABEL.high, hint: "jako v nejvodnější čtvrtině roku" },
+  { key: "usual", label: STATE_LABEL.usual, hint: "prostřední polovina roku" },
+  { key: "low", label: STATE_LABEL.low, hint: "jako v nejsušší čtvrtině roku" },
   {
     key: "no-comparison",
     label: STATE_LABEL["no-comparison"],
@@ -45,21 +47,17 @@ export const LEGEND: { key: RiverFilter; label: string; hint: string }[] = [
   { key: "flood", label: FLOOD_LABEL, hint: "podle ČHMÚ" },
 ];
 
-export const AREA_LABEL: Record<RiverArea, string> = {
-  vltavy: "Vltavy",
-  labe: "Labe",
-  ohre: "Ohře",
-  moravy: "Moravy",
-  odry: "Odry",
-};
+/** Counted above the map only when there are some; the legend explains them always. */
+const ONLY_WHEN_ANY: readonly RiverFilter[] = ["stale", "flood"];
+export const countedStates = (counts: RiverView["counts"]) =>
+  LEGEND.filter((entry) => counts[entry.key] > 0 || !ONLY_WHEN_ANY.includes(entry.key));
 
 export const LEAD =
-  "Mapa porovnává průtok s tím, co stanicí běžně teče během roku. Neříká, jestli je řeka sjízdná.";
-export const ONCE_A_DAY =
-  "Stav se načítá jednou denně. Řeky se mění rychle, aktuální hodnotu najdete u ČHMÚ.";
+  "Průtok porovnáváme s tím, co je na stanici během roku běžné. Neříká, jestli je řeka sjízdná. " +
+  "Stav se načítá jednou denně, aktuální hodnotu najdete u ČHMÚ.";
 export const NO_DATA_HEADLINE = "Aktuální data o řekách nejsou k dispozici";
 
-/** Most common first on a tie: Hodně, Běžně, Málo. */
+/** Which state the headline names on a tie: high, usual, low. */
 const HEADLINE_ORDER = ["high", "usual", "low"] as const;
 
 export function buildRiverView(rivers: Rivers, now: Date): RiverView {
@@ -84,19 +82,20 @@ export function buildRiverView(rivers: Rivers, now: Date): RiverView {
   const compared = counts.low + counts.usual + counts.high;
   let top: (typeof HEADLINE_ORDER)[number] = "high";
   for (const state of HEADLINE_ORDER) if (counts[state] > counts[top]) top = state;
+  const headlineCount = compared === 0 ? null : `${counts[top]} z ${compared}`;
   const headline =
-    compared === 0
+    headlineCount === null
       ? NO_DATA_HEADLINE
-      : `${STATE_LABEL[top]} teče na ${counts[top]} z ${compared} porovnaných stanic`;
+      : `Na ${headlineCount} stanic je ${STATE_LABEL[top].toLowerCase()}`;
 
-  return { gauges, counts, headline, collectedAt: rivers.collectedAt };
+  return { gauges, counts, headline, headlineCount, collectedAt: rivers.collectedAt };
 }
 
-/** Whether a gauge passes the legend's filter. */
+/** Whether a gauge passes the filter. */
 export const matchesFilter = (gauge: ViewGauge, filter: RiverFilter | null) =>
   filter === null || (filter === "flood" ? gauge.floodStage !== null : gauge.shown === filter);
 
-/** "Sázava – Kácov: Běžně vody", with the flood stage when the gauge carries one. */
+/** "Sázava – Kácov: Běžný průtok", with the flood stage when the gauge carries one. */
 export function gaugeAria(gauge: ViewGauge): string {
   const stage = gauge.floodStage === null ? "" : `, ${gauge.floodStage}. povodňový stupeň`;
   return `${gauge.river} – ${gauge.name}: ${STATE_LABEL[gauge.shown]}${stage}`;

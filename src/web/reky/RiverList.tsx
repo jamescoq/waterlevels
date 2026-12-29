@@ -1,30 +1,24 @@
 /** The list of gauges with its search (river-map spec, "List, search and filter"). */
+import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { Mark } from "./Mark.tsx";
-import { STATE_LABEL, readingText, stationsText, type ViewGauge } from "./view.ts";
+import { STATE_LABEL, readingText, type ViewGauge } from "./view.ts";
+import { NOTHING_FOUND } from "../map/ListTools.tsx";
 
 /** Rows shown at first, and added by each "Zobrazit další". */
 export const FIRST_ROWS = 60;
 export const MORE_ROWS = 100;
 
 export interface RiverListProps {
-  /** Already sorted, filtered by the legend and, when asked, by the map's view. */
+  /** Already sorted and narrowed by everything the visitor chose. */
   gauges: ViewGauge[];
   query: string;
-  onQuery: (query: string) => void;
-  onlyInView: boolean;
-  onOnlyInView: (on: boolean) => void;
+  /** Search and count, above the rows. */
+  tools: ComponentChildren;
   onSelect: (slug: string) => void;
 }
 
-export function RiverList({
-  gauges,
-  query,
-  onQuery,
-  onlyInView,
-  onOnlyInView,
-  onSelect,
-}: RiverListProps) {
+export function RiverList({ gauges, query, tools, onSelect }: RiverListProps) {
   const [limit, setLimit] = useState(FIRST_ROWS);
   // A new search or filter starts from the top again.
   useEffect(() => setLimit(FIRST_ROWS), [query, gauges.length]);
@@ -32,29 +26,9 @@ export function RiverList({
   return (
     <div class="gauges">
       <h2 class="visually-hidden">Seznam stanic</h2>
-      <input
-        type="search"
-        class="gauge-search"
-        aria-label="Hledat řeku nebo stanici"
-        placeholder="Hledat řeku nebo stanici"
-        value={query}
-        onInput={(event) => onQuery(event.currentTarget.value)}
-      />
-      <div class="list-tools">
-        <label class="in-view">
-          <input
-            type="checkbox"
-            checked={onlyInView}
-            onChange={(event) => onOnlyInView(event.currentTarget.checked)}
-          />
-          Jen stanice ve výřezu mapy
-        </label>
-        <p class="list-count" role="status">
-          {stationsText(gauges.length)}
-        </p>
-      </div>
+      {tools}
       {gauges.length === 0 ? (
-        <p class="empty-list">Nic neodpovídá. Zkuste jiný název nebo zrušte filtr.</p>
+        <p class="empty-list">{NOTHING_FOUND}</p>
       ) : (
         <ul class="gauge-list">
           {gauges.map((gauge, i) => (

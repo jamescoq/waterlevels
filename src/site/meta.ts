@@ -8,7 +8,7 @@ import type { View, ViewStation } from "../web/model.ts";
 import type { RiverView } from "../web/reky/view.ts";
 import { RIVERS_PATH } from "../shared/rivers.ts";
 import { headlineText } from "../shared/headline.ts";
-import { SITE_ORIGIN, stationPath } from "../shared/pages.ts";
+import { HOME_TITLE, SITE_ORIGIN, stationPath } from "../shared/pages.ts";
 import { SOURCES } from "../scraper/sources.ts";
 
 export const SITE_NAME = "Stav nádrží";
@@ -139,7 +139,7 @@ export function homeMeta(view: View, builtAt: string): PageMeta {
   const faq = faqItems(view);
   return {
     path: "/",
-    title: "Stav vody v přehradách – hladiny a naplnění nádrží v ČR",
+    title: HOME_TITLE,
     description,
     jsonLd: [
       {
@@ -263,7 +263,7 @@ export function riverMeta(view: RiverView): PageMeta {
     path: RIVERS_PATH,
     title: "Stav vody na řekách – průtoky a hladiny v ČR na mapě",
     description:
-      `${view.headline}. Mapa ${view.gauges.length} měřicích stanic na českých řekách: kde teče málo, běžně nebo hodně vody ` +
+      `${view.headline}. Mapa ${view.gauges.length} měřicích stanic na českých řekách: kde je průtok vysoký, běžný nebo nízký ` +
       `oproti tomu, co je tam během roku obvyklé. Data se načítají jednou denně z otevřených dat ČHMÚ. Neříká, jestli je řeka sjízdná.`,
     image: OG_IMAGE_RIVERS,
     jsonLd: [
@@ -273,7 +273,7 @@ export function riverMeta(view: RiverView): PageMeta {
         name: "Stav vody na českých řekách",
         description:
           `Průtoky a výšky hladiny z ${view.gauges.length} měřicích stanic na českých řekách, načítané jednou denně, a porovnání, ` +
-          `jestli stanicí teče málo, běžně nebo hodně vody oproti tomu, co je tam během roku obvyklé. ` +
+          `jestli je průtok vysoký, běžný nebo nízký oproti tomu, co je tam během roku obvyklé. ` +
           `Neoficiální přehled otevřených dat ČHMÚ. Neříká, jestli je řeka sjízdná.`,
         url,
         inLanguage: "cs",

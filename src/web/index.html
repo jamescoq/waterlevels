@@ -13,6 +13,19 @@
     <!-- The map's relief is the largest image: fetch it with the stylesheet, not after it. -->
     <link rel="preload" as="image" href="/map/hillshade-1760.webp" media="(min-width: 641px)" />
     <link rel="preload" as="image" href="/map/hillshade-880.webp" media="(max-width: 640px)" />
+    <!-- Without JavaScript the whole list is shown and the controls that need it are not. -->
+    <noscript>
+      <style>
+        .list-scroll {
+          max-height: none !important;
+        }
+        .map-tools,
+        .list-search,
+        .list-tools .in-view {
+          display: none !important;
+        }
+      </style>
+    </noscript>
   </head>
   <body>
     <div id="app"></div>

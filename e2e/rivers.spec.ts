@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1000) < 640;
-const map = (page: Page) => page.locator(".rmap");
+const map = (page: Page) => page.locator(".zoom-map");
 const zoom = async (page: Page) => Number(await map(page).getAttribute("data-zoom"));
 const marks = (page: Page) => page.locator(".gauge-mark");
 const cardTitle = (page: Page) => page.locator("#card-title");
@@ -45,10 +45,10 @@ test.describe("river page (river-map spec)", () => {
     await page.goto("/reky/");
     await expect(page).toHaveTitle("Stav vody na řekách – průtoky a hladiny v ČR na mapě");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      /^Hodně vody teče na \d+ z \d+ porovnaných stanic$/,
+      /^Na \d+ z \d+ stanic je vysoký průtok$/,
     );
     await expect(page.getByText("Neříká, jestli je řeka sjízdná.")).toBeVisible();
-    await expect(page.getByText("Stav se načítá jednou denně.")).toBeVisible();
+    await expect(page.getByText("Stav se načítá jednou denně,")).toBeVisible();
     await expect(page.locator(".gauge-row")).toHaveCount(548);
     // Every row can be read, and the controls that need the script are not offered.
     await expect(page.locator(".gauge-row:visible")).toHaveCount(548);
@@ -56,18 +56,36 @@ test.describe("river page (river-map spec)", () => {
     await expect(page.getByRole("searchbox")).toBeHidden();
     await expect(page.getByRole("button", { name: "Přiblížit" })).toBeHidden();
     await expect(page.locator(".gauge-row").filter({ hasText: "Kácov" })).toContainText(
-      "Běžně vody",
+      "Běžný průtok",
     );
     await context.close();
+  });
+
+  test("the headline has the same size and place as the reservoirs' one", async ({ page }) => {
+    const look = () =>
+      page.locator("#headline").evaluate((el) => {
+        const { fontSize, fontFamily, lineHeight, color } = getComputedStyle(el);
+        const accent = getComputedStyle(el.querySelector(".accent")!).color;
+        return {
+          fontSize,
+          fontFamily,
+          lineHeight,
+          color,
+          accent,
+          top: el.getBoundingClientRect().top,
+        };
+      });
+    await page.goto("/");
+    const reservoirs = await look();
+    await openRivers(page);
+    expect(await look()).toEqual(reservoirs);
   });
 
   test("says once a day above the map, visible without scrolling", async ({ page }) => {
     test.skip(isPhone(page), "the spec asks for a desktop screen");
     await openRivers(page);
     await expect(
-      page.getByText(
-        "Stav se načítá jednou denně. Řeky se mění rychle, aktuální hodnotu najdete u ČHMÚ.",
-      ),
+      page.getByText("Stav se načítá jednou denně, aktuální hodnotu najdete u ČHMÚ."),
     ).toBeInViewport();
   });
 
@@ -180,7 +198,7 @@ test.describe("zooming (river-map spec, Zoom and pan)", () => {
     await openRivers(page);
     await page.getByRole("combobox", { name: "Povodí" }).selectOption({ label: "Povodí Odry" });
     await expect.poll(() => zoom(page)).toBeGreaterThan(1.5);
-    await expect(page.locator(".rmap .basin")).toBeVisible();
+    await expect(page.locator(".zoom-map .basin")).toBeVisible();
     await expect(page.locator(".gauge-mark.outside").first()).toBeVisible();
     const menu = page.getByRole("combobox", { name: "Povodí" });
     await expect(menu.locator("option:checked")).toHaveText("Povodí Odry");
@@ -241,7 +259,7 @@ test.describe("zooming (river-map spec, Zoom and pan)", () => {
         });
       await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     };
-    const transform = () => page.locator(".rmap svg.layers > g").getAttribute("transform");
+    const transform = () => page.locator(".zoom-map svg.layers > g").getAttribute("transform");
 
     const scrolled = await page.evaluate(() => window.scrollY);
     const still = await transform();
@@ -277,7 +295,7 @@ test.describe("list, card and link (river-map spec)", () => {
       /^https:\/\/hydro\.chmi\.cz\//,
     );
     expect(new URL(page.url()).search).toBe("?vodocet=sazava-kacov");
-    const mark = page.getByRole("button", { name: /^Sázava – Kácov: Běžně vody/ });
+    const mark = page.getByRole("button", { name: /^Sázava – Kácov: Běžný průtok/ });
     await expect(mark).toHaveAttribute("aria-pressed", "true");
     await expect(mark).toBeInViewport();
     await expect.poll(() => zoom(page)).toBeGreaterThanOrEqual(4);
@@ -292,7 +310,7 @@ test.describe("list, card and link (river-map spec)", () => {
     await openFromList(page, "Kácov");
     await expect(cardTitle(page)).toBeVisible();
     const screen = page.viewportSize()!;
-    const sheet = (await page.locator(".river-panel").boundingBox())!;
+    const sheet = (await page.locator(".side-panel").boundingBox())!;
     expect(sheet.height).toBeLessThanOrEqual(screen.height / 2 + 1);
     expect(Math.round(sheet.y + sheet.height)).toBe(screen.height);
     const mark = (await page.getByRole("button", { name: /^Sázava – Kácov/ }).boundingBox())!;
@@ -306,7 +324,7 @@ test.describe("list, card and link (river-map spec)", () => {
     await expect(cardTitle(page)).toHaveText("Sázava");
     await expect
       .poll(async () => {
-        const sheet = (await page.locator(".river-panel").boundingBox())!;
+        const sheet = (await page.locator(".side-panel").boundingBox())!;
         const mark = (await page.getByRole("button", { name: /^Sázava – Kácov/ }).boundingBox())!;
         return mark.y >= 0 && mark.y + mark.height <= sheet.y;
       })
@@ -404,7 +422,7 @@ test.describe("accessibility and layout (river-map spec)", () => {
       page.getByRole("combobox", { name: "Povodí" }),
       page.getByRole("searchbox", { name: "Hledat řeku nebo stanici" }),
       page.locator(".gauge-row").first(),
-      page.locator(".river-legend button").first(),
+      page.locator(".chip").first(),
     ]) {
       const box = (await control.boundingBox())!;
       expect(

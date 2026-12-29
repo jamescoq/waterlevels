@@ -12,7 +12,7 @@ Naplnění je procento zásobního prostoru nádrže, tedy vody pro odběry a na
 
 ## Řeky
 
-- [Stav řek (mapa a seznam stanic)](https://stavvody.cz/reky/): u každé měřicí stanice, jestli teče málo, běžně nebo hodně vody oproti tomu, co je tam během roku obvyklé, s průtokem, výškou hladiny a časem měření
+- [Stav řek (mapa a seznam stanic)](https://stavvody.cz/reky/): u každé měřicí stanice, jestli je průtok vysoký, běžný nebo nízký oproti tomu, co je tam během roku obvyklé, s naměřeným průtokem, výškou hladiny a časem měření
 - [Data pro mapu řek (JSON)](https://stavvody.cz/data/rivers.json): stejná data strojově, včetně běžných průtoků a povodňových stupňů podle ČHMÚ
 
 Hodnoty řek se načítají jednou denně z otevřených dat ČHMÚ (licence CC BY 4.0), jsou neověřené a bez záruky. Řeky se mění rychle; aktuální hodnotu má ČHMÚ. Mapa porovnává průtok s běžnými hodnotami stanice a neříká, jestli je řeka sjízdná. Odkaz na jednu stanici má tvar /reky/?vodocet={řeka-stanice}.

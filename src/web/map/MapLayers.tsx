@@ -1,0 +1,189 @@
+/**
+ * The drawing under both maps: border, relief, rivers, cities and the chosen basin. The finer
+ * rivers and the basins' outlines are loaded only once they are needed.
+ */
+import type { ComponentChildren } from "preact";
+import { useEffect, useState } from "preact/hooks";
+import type { MapZoom } from "./useMapZoom.ts";
+import { MAP_FRAME, type Area } from "../../shared/areas.ts";
+import type { BasinShapes } from "../../shared/basins.ts";
+import type { MapGeometry } from "../../shared/geometry.ts";
+import type { RiverDetail } from "../../shared/river-detail.ts";
+
+/** The finer river lines are loaded and drawn from this zoom. */
+export const DETAIL_FROM_ZOOM = 2;
+
+/** A map file, or null while it loads and when it cannot be had: the map works without it. */
+function useMapFile<T>(name: string, wanted: boolean, valid: (file: T) => boolean): T | null {
+  const [file, setFile] = useState<T | null>(null);
+  const load = wanted && file === null;
+  useEffect(() => {
+    if (!load) return;
+    fetch(`/map/${name}?v=${__BUILD_ID__}`)
+      .then((r) => (r.ok ? (r.json() as Promise<T>) : null))
+      .then(
+        (loaded) => setFile(loaded && valid(loaded) ? loaded : null),
+        () => setFile(null),
+      );
+  }, [load]);
+  return file;
+}
+
+export function useMapShapes(k: number, area: Area | null) {
+  const geometry = useMapFile<MapGeometry>("geometry.json", true, () => true);
+  const wantDetail = k >= DETAIL_FROM_ZOOM;
+  const detail = useMapFile<RiverDetail>("rivers-detail.json", wantDetail, (f) => !!f.rivers);
+  const basins = useMapFile<BasinShapes>("basins.json", area !== null, (f) => !!f.areas);
+  return {
+    geometry,
+    detail: wantDetail ? detail : null,
+    basin: area === null ? null : (basins?.areas[area] ?? null),
+  };
+}
+
+export type MapShapes = ReturnType<typeof useMapShapes>;
+
+/** The map's element: the drawing, with the marks and names given as children over it. */
+export function ZoomMap({
+  zoom,
+  shapes,
+  phone,
+  glow = false,
+  frames,
+  children,
+}: {
+  zoom: MapZoom;
+  shapes: MapShapes;
+  phone: boolean;
+  /** A soft glow along the border and the rivers in the wide view. */
+  glow?: boolean;
+  /** Height of the map's frame when it is 880 wide, on wide screens and on phones. */
+  frames: { wide: number; phone: number };
+  children?: ComponentChildren;
+}) {
+  const { width, k } = zoom;
+  return (
+    <div
+      ref={zoom.element}
+      // Until the map is drawn, the relief alone: it is in the prerendered HTML, so the page's
+      // largest image does not wait for the script, and it already has the map's exact size.
+      class={`zoom-map${k > 1 ? " zoomed" : ""}${width === 0 ? " map-placeholder" : ""}`}
+      data-zoom={k.toFixed(2)}
+      // The stylesheet picks one by the screen's width, so the page keeps its layout when the
+      // script starts on a phone.
+      style={{
+        "--frame": `${MAP_FRAME.width} / ${frames.wide}`,
+        "--frame-phone": `${MAP_FRAME.width} / ${frames.phone}`,
+        "--relief": `${(100 * MAP_FRAME.height) / frames.wide}%`,
+        "--relief-phone": `${(100 * MAP_FRAME.height) / frames.phone}%`,
+      }}
+    >
+      {width > 0 && <Layers zoom={zoom} shapes={shapes} phone={phone} glow={glow} />}
+      {children}
+    </div>
+  );
+}
+
+function Layers({
+  zoom,
+  shapes: { geometry, detail, basin },
+  phone,
+  glow,
+}: {
+  zoom: MapZoom;
+  shapes: MapShapes;
+  phone: boolean;
+  glow: boolean;
+}) {
+  const { width, height, unit, offsetY, view, k } = zoom;
+  // Lines keep a steady weight: they grow much less than the map does.
+  const line = (base: number) => base / k ** 0.7;
+  const rivers = detail?.rivers ?? geometry?.rivers;
+  // A blur over the whole map is slow to draw anew at every step of a zoom.
+  const blurred = glow && k === 1 ? geometry : null;
+  return (
+    <svg class="layers" viewBox={`0 0 ${width} ${height}`} aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="landfill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#0D1D30" />
+          <stop offset="1" stop-color="#0A1727" />
+        </linearGradient>
+        <filter id="glow" x="-10%" y="-10%" width="120%" height="120%">
+          <feGaussianBlur stdDeviation="2" />
+        </filter>
+      </defs>
+      <g transform={`translate(${view.x} ${view.y}) scale(${k * unit}) translate(0 ${offsetY})`}>
+        {blurred && (
+          <path
+            d={blurred.border}
+            fill="none"
+            stroke="#1E4A73"
+            stroke-width="9"
+            opacity="0.18"
+            filter="url(#glow)"
+          />
+        )}
+        {geometry && <path d={geometry.border} fill="url(#landfill)" />}
+        <image
+          href={phone && k < 2 ? "/map/hillshade-880.webp" : "/map/hillshade-1760.webp"}
+          x="0"
+          y="0"
+          width={MAP_FRAME.width}
+          height={MAP_FRAME.height}
+          preserveAspectRatio="none"
+          // The relief steps back as the rivers' detail comes forward.
+          opacity={k < DETAIL_FROM_ZOOM ? 1 : Math.max(0.3, 1 - (k - DETAIL_FROM_ZOOM) / 6)}
+        />
+        {blurred && (
+          <g fill="none" stroke="#2F8FD6" stroke-linecap="round" stroke-linejoin="round">
+            <path
+              d={blurred.rivers.tributary}
+              stroke-opacity="0.25"
+              stroke-width="3.3"
+              filter="url(#glow)"
+            />
+            <path
+              d={blurred.rivers.main}
+              stroke-opacity="0.35"
+              stroke-width="5"
+              filter="url(#glow)"
+            />
+          </g>
+        )}
+        {rivers && (
+          <g fill="none" stroke="#4FB3F0" stroke-linecap="round" stroke-linejoin="round">
+            {detail && (
+              <path d={detail.rivers.gauged} stroke-opacity="0.45" stroke-width={line(0.6)} />
+            )}
+            <path d={rivers.feeder} stroke-opacity="0.45" stroke-width={line(0.66)} />
+            <path d={rivers.tributary} stroke-opacity="0.62" stroke-width={line(0.96)} />
+            <path d={rivers.main} stroke-opacity="0.8" stroke-width={line(1.45)} />
+          </g>
+        )}
+        {geometry && (
+          <path
+            d={geometry.border}
+            fill="none"
+            stroke="#3A6A98"
+            stroke-opacity="0.7"
+            stroke-width={line(1)}
+          />
+        )}
+        {basin && (
+          <>
+            {/* Everything but the basin steps back: a frame with the basin cut out. */}
+            <path
+              class="around-basin"
+              d={`M0 0H${MAP_FRAME.width}V${MAP_FRAME.height}H0Z${basin}`}
+              fill-rule="evenodd"
+            />
+            <path class="basin" d={basin} stroke-width={line(1.8)} />
+          </>
+        )}
+        {geometry?.cities.map((c) => (
+          <circle key={c.name} cx={c.x} cy={c.y} r={2.3 / k ** 0.7} fill="#C9D8EA" opacity="0.55" />
+        ))}
+      </g>
+    </svg>
+  );
+}

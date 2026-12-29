@@ -1,17 +1,24 @@
-import { statusVars } from "../model.ts";
+import { FilterChips } from "../map/FilterChips.tsx";
+import { statusVars, type StatusFilter } from "../model.ts";
 import { headlineText, type Headline } from "../../shared/headline.ts";
 import type { Status } from "../../shared/status.ts";
 
-const CHIPS: { label: string; status: Status; count: (h: Headline) => number }[] = [
+const CHIPS: {
+  key: StatusFilter;
+  label: string;
+  status: Status;
+  count: (h: Headline) => number;
+}[] = [
   {
+    key: "above-storage",
     label: "nad zásobní hladinou",
     status: "above-storage",
     count: (h) => h.statusCounts["above-storage"],
   },
-  { label: "vysoká zásoba", status: "high", count: (h) => h.statusCounts.high },
-  { label: "střední zásoba", status: "medium", count: (h) => h.statusCounts.medium },
-  { label: "nízká zásoba", status: "low", count: (h) => h.statusCounts.low },
-  { label: "mimo hodnocení", status: "planned", count: (h) => h.outsideRating },
+  { label: "vysoká zásoba", status: "high", key: "high", count: (h) => h.statusCounts.high },
+  { label: "střední zásoba", status: "medium", key: "medium", count: (h) => h.statusCounts.medium },
+  { label: "nízká zásoba", status: "low", key: "low", count: (h) => h.statusCounts.low },
+  { label: "mimo hodnocení", status: "planned", key: "outside", count: (h) => h.outsideRating },
 ];
 
 export function Hero({
@@ -19,6 +26,8 @@ export function Hero({
   hasData,
   phone,
   cardOpen,
+  filter,
+  onFilter,
 }: {
   headline: Headline;
   /** False before the first collection: then no numbers are shown. */
@@ -26,6 +35,8 @@ export function Hero({
   phone: boolean;
   /** A station's card is open: its name is then the page's main heading, not the headline. */
   cardOpen: boolean;
+  filter: StatusFilter | null;
+  onFilter: (filter: StatusFilter | null) => void;
 }) {
   const text = headlineText(headline);
   const outside = headline.statusCounts;
@@ -49,30 +60,25 @@ export function Hero({
       {hasData && (
         <p>
           {text.weighted ? `${text.weighted} ` : ""}
-          {phone
-            ? "Klepnutím na kruh nebo na nádrž v seznamu otevřete její detail."
-            : "Najetím na kruh zobrazíte náhled, kliknutím otevřete řez hrází. Všechny nádrže najdete také v seznamu vedle mapy."}
+          {phone ? "Klepnutím" : "Kliknutím"} na kruh nebo na nádrž v seznamu otevřete její detail.
         </p>
       )}
       {hasData && (
-        <ul class="chips" aria-label="Počty nádrží podle stavu">
-          {CHIPS.map((chip) => (
-            <li
-              key={chip.label}
-              class="chip"
-              title={
-                chip.status === "planned"
-                  ? `${outside["no-data"]} bez dat, ${outside.planned} plánované snížení, ${outside["level-only"]} jen hladina`
-                  : undefined
-              }
-            >
-              <span class="dot" style={statusVars(chip.status)} aria-hidden="true" />
-              <span>
-                <strong>{chip.count(headline)}</strong> {chip.label}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <FilterChips
+          label="Počty nádrží podle stavu"
+          chips={CHIPS.map(({ key, label, status, count }) => ({
+            key,
+            label,
+            count: count(headline),
+            mark: <span class="dot" style={statusVars(status)} aria-hidden="true" />,
+            title:
+              key === "outside"
+                ? `${outside["no-data"]} bez dat, ${outside.planned} plánované snížení, ${outside["level-only"]} jen hladina`
+                : undefined,
+          }))}
+          filter={filter}
+          onFilter={onFilter}
+        />
       )}
     </section>
   );

@@ -199,7 +199,7 @@ describe("river page (search-visibility spec, River page readable without JavaSc
     const head = headTags(meta);
     expect(head).toContain("<title>Stav vody na řekách – průtoky a hladiny v ČR na mapě</title>");
     expect(head).toContain('<link rel="canonical" href="https://stavvody.cz/reky/" />');
-    expect(riverView.headline).toMatch(/^Hodně vody teče na \d+ z \d+ porovnaných stanic$/);
+    expect(riverView.headline).toMatch(/^Na \d+ z \d+ stanic je vysoký průtok$/);
     expect(head).toContain(`content="${riverView.headline}. `);
     expect(head).toMatch(/<meta name="description" content="[^"]*jednou denně[^"]*ČHMÚ[^"]*"/);
     expect(head).toMatch(
@@ -270,14 +270,16 @@ describe("river page (search-visibility spec, River page readable without JavaSc
     expect(head).toContain('content="Aktuální data o řekách nejsou k dispozici. ');
   });
 
-  it("carries the headline, both notes and every gauge with its state in the HTML", () => {
+  it("carries the headline, the note and every gauge with its state in the HTML", () => {
     const html = renderRiverHtml(rivers, RIVERS_NOW).replace(/&nbsp;|\u00a0/g, " ");
-    expect(html).toContain(`<h1 id="headline" class="headline">${riverView.headline}</h1>`);
+    const headline = /<h1 id="headline" class="headline">(.*?)<\/h1>/.exec(html)![1]!;
+    expect(headline.replace(/<[^>]+>/g, "")).toBe(riverView.headline);
+    expect(headline).toContain(`<span class="accent">${riverView.headlineCount}</span>`);
     expect(html).toContain("Neříká, jestli je řeka sjízdná.");
-    expect(html).toContain("Stav se načítá jednou denně.");
+    expect(html).toContain("Stav se načítá jednou denně,");
     expect(html.match(/class="gauge-row"/g)).toHaveLength(rivers.gauges.length);
     expect(html).toMatch(
-      /<span class="river">Sázava<\/span><span class="name">Kácov<\/span><\/span><span class="what"><span class="state">Běžně vody<\/span><span class="value num">5,20 m³\/s<\/span>/,
+      /<span class="river">Sázava<\/span><span class="name">Kácov<\/span><\/span><span class="what"><span class="state">Běžný průtok<\/span><span class="value num">5,20 m³\/s<\/span>/,
     );
     // The same page the browser renders first: no loading skeleton.
     expect(html).not.toContain("skeleton");
@@ -310,10 +312,10 @@ describe("methodology of the river map (data-transparency spec, River methodolog
     ["the source and its licence", "otevřených dat Českého hydrometeorologického ústavu"],
     ["the licence", "CC BY 4.0"],
     ["how often", "jednou denně"],
-    ["what Málo vody compares", "nižší než průtok, který stanice překračuje 270 dní"],
+    ["what Nízký průtok compares", "nižší než průtok, který stanice překračuje 270 dní"],
     [
-      "what Hodně vody means (scenario)",
-      "Hodně vody Průtok, který stanice překračuje méně než 90 dní průměrného roku",
+      "what Vysoký průtok means (scenario)",
+      "Vysoký průtok Průtok, který stanice překračuje méně než 90 dní průměrného roku",
     ],
     ["the whole year, not the season", "s celým rokem, ne s ročním obdobím"],
     ["the 36-hour rule", "starší než 36 hodin"],

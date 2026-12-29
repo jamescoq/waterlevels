@@ -20,6 +20,7 @@ import {
   LinkIcon,
   UpIcon,
 } from "../icons.tsx";
+import { inPlace } from "../inPlace.ts";
 import { noteFor, shownFill, statusLabel, statusVars, type ViewStation } from "../model.ts";
 import { stationPath } from "../../shared/pages.ts";
 
@@ -30,7 +31,13 @@ const TREND = {
   unknown: { icon: <FlatIcon />, color: "#93A7BF" },
 };
 
-export function StationCard({ station: s }: { station: ViewStation }) {
+export function StationCard({
+  station: s,
+  onClose,
+}: {
+  station: ViewStation;
+  onClose: () => void;
+}) {
   const [copied, setCopied] = useState(false);
   const noData = s.status === "no-data";
   const note = noteFor(s);
@@ -51,6 +58,10 @@ export function StationCard({ station: s }: { station: ViewStation }) {
 
   return (
     <article class="card" style={statusVars(s.status)} aria-labelledby="card-title">
+      {/* A link: without JavaScript it leads from a station's page to the map and its list. */}
+      <a class="to-list" href="/" onClick={inPlace(onClose)}>
+        ← Zpět na seznam
+      </a>
       <div class="card-title">
         <div>
           {/* The page's main heading while the card is open; the hero then steps back. */}

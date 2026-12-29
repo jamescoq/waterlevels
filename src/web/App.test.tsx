@@ -26,6 +26,10 @@ let today: Snapshot;
 type Days = [date: string, fill: number][] | "missing";
 let histories: Record<string, Days | Promise<Days>>;
 let requested: string[];
+let basins: string;
+/** What the map measures; happy-dom lays nothing out. */
+let mapWidth: number;
+let phoneLayout: boolean;
 
 const fixtures: PageFetcher = {
   async get(url) {
@@ -63,6 +67,7 @@ beforeAll(async () => {
   today = result.snapshot;
   latest = buildLatest({ registry, overrides, snapshots: [today], now });
   geometry = await readFile(join(root, "public/map/geometry.json"), "utf8");
+  basins = await readFile(join(root, "public/map/basins.json"), "utf8");
 });
 
 beforeEach(() => {
@@ -71,6 +76,8 @@ beforeEach(() => {
   requested = [];
   vi.stubGlobal("fetch", async (url: string) => {
     requested.push(url);
+    if (url.includes("basins")) return new Response(basins);
+    if (url.includes("rivers-detail")) return new Response("{}");
     const id = /^\/data\/history\/([^/]+)\.json/.exec(url)?.[1];
     if (id === undefined) return new Response(geometry);
     const days = await (histories[id] ?? []);
@@ -82,6 +89,21 @@ beforeEach(() => {
       fillPct: days.map(([, fill]) => fill),
     };
     return new Response(JSON.stringify(history));
+  });
+  mapWidth = 880;
+  phoneLayout = false;
+  // No animation, so the map jumps and the tests need no timers.
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches:
+      query.includes("prefers-reduced-motion") || (query.includes("max-width") && phoneLayout),
+    addEventListener() {},
+    removeEventListener() {},
+  }));
+  Object.defineProperty(HTMLElement.prototype, "clientWidth", {
+    configurable: true,
+    get(this: HTMLElement) {
+      return this.classList.contains("zoom-map") ? mapWidth : 0;
+    },
   });
 });
 afterEach(() => {
@@ -121,9 +143,6 @@ describe("App", () => {
 
   it("lists every station grouped by Povodí (station-list spec)", async () => {
     await renderApp();
-    expect(
-      screen.getByRole("button", { name: "Všechny nádrže" }).getAttribute("aria-pressed"),
-    ).toBe("true");
     const groups = within(document.querySelector(".side-panel")!)
       .getAllByRole("heading", { level: 2 })
       .map((h) => text(h).replace(/\d+$/, "").trim());
@@ -140,9 +159,8 @@ describe("App", () => {
     await renderApp();
     fireEvent.click(screen.getByRole("link", { name: /^VD Slezská Harta/ }));
     await screen.findByRole("heading", { level: 1, name: "VD Slezská Harta" });
-    expect(screen.getByRole("button", { name: "Detail nádrže" }).getAttribute("aria-pressed")).toBe(
-      "true",
-    );
+    // The card takes the list's place, as on the river page.
+    expect(document.querySelector(".list-scroll")!.closest("[hidden]")).not.toBeNull();
     expect(text(document.querySelector(".main-line")!)).toBe("Hladina je 4,9 m pod plnou hladinou");
     expect(
       screen.getByRole("link", { name: "Živá data na webu Povodí" }).getAttribute("href"),
@@ -187,7 +205,7 @@ describe("App", () => {
     fireEvent.click(screen.getByRole("link", { name: /^VD Orlík/ }));
     expect(main()).toEqual(["card-title"]);
     expect(text(document.getElementById("headline")!)).toMatch(/^V \d+ z 117 nádrží/);
-    fireEvent.click(screen.getByRole("button", { name: "Všechny nádrže" }));
+    fireEvent.click(screen.getByRole("link", { name: "← Zpět na seznam" }));
     expect(main()).toEqual(["headline"]);
   });
 
@@ -211,9 +229,7 @@ describe("App", () => {
     // No station card is open, and the unknown id leaves the address.
     expect(document.getElementById("card-title")).toBeNull();
     expect(location.pathname + location.search).toBe("/");
-    expect(
-      screen.getByRole("button", { name: "Všechny nádrže" }).getAttribute("aria-pressed"),
-    ).toBe("true");
+    expect(document.querySelectorAll(".row")).toHaveLength(117);
   });
 
   it("draws a circle for every placed station", async () => {
@@ -240,6 +256,272 @@ describe("App", () => {
     expect(footer).toContain("Povodí Vltavy, Labe, Ohře, Moravy a Odry");
     expect(footer).toContain("Neoficiální projekt");
     expect(footer).toContain("bez záruky");
+  });
+});
+
+/** The rows of the list, by station name. */
+const rowNames = () => [...document.querySelectorAll(".row .name")].map((el) => el.textContent!);
+const listCount = () => text(document.querySelector(".list-count")!);
+const circle = (name: string) =>
+  screen.getByRole<HTMLElement>("button", { name: new RegExp(`^${name}:`) });
+const circles = () => [...document.querySelectorAll<HTMLElement>(".resbtn")];
+const drawn = () => waitFor(() => expect(circles().length).toBeGreaterThan(0));
+const zoomOf = () => Number(document.querySelector<HTMLElement>(".zoom-map")!.dataset.zoom);
+const placeOf = (el: HTMLElement) => [parseFloat(el.style.left), parseFloat(el.style.top)] as const;
+const chooseBasin = (value: string) =>
+  fireEvent.change(screen.getByRole("combobox", { name: "Povodí" }), { target: { value } });
+const search = (value: string) =>
+  fireEvent.input(screen.getByRole("searchbox", { name: "Hledat nádrž nebo řeku" }), {
+    target: { value },
+  });
+
+describe("counts as a filter (map-controls spec, Counts above the map)", () => {
+  const counts = () => screen.getByRole("list", { name: "Počty nádrží podle stavu" });
+  const chip = (name: RegExp) => within(counts()).getByRole("button", { name });
+
+  it("narrows the map and the list to one status, and clears on a second press", async () => {
+    await renderApp();
+    await drawn();
+    const low = chip(/nízká zásoba$/);
+    const count = Number(/^\d+/.exec(text(low))![0]);
+    expect(low.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(low);
+    expect(low.getAttribute("aria-pressed")).toBe("true");
+    expect(rowNames()).toHaveLength(count);
+    expect(circles()).toHaveLength(count);
+    for (const c of circles()) expect(c.getAttribute("aria-label")).toContain("nízká zásoba");
+    fireEvent.click(low);
+    expect(low.getAttribute("aria-pressed")).toBe("false");
+    expect(rowNames()).toHaveLength(117);
+  });
+
+  it("takes the three statuses outside the rating together", async () => {
+    await renderApp();
+    const outside = chip(/mimo hodnocení$/);
+    fireEvent.click(outside);
+    expect(rowNames()).toHaveLength(Number(/^\d+/.exec(text(outside))![0]));
+    const words = [...document.querySelectorAll(".row .meta")].map((el) => text(el));
+    for (const line of words) expect(line).toMatch(/· (bez dat|plánované snížení|jen hladina)$/);
+  });
+
+  it("explains the marks under the map without repeating the counts", async () => {
+    await renderApp();
+    const counted = within(counts())
+      .getAllByRole("button")
+      .map((b) => /^\d+/.exec(text(b))![0]);
+    expect(text(screen.getByRole("list", { name: "Legenda" }))).not.toMatch(
+      new RegExp(`\\b(${counted.join("|")})\\b(?!–| %)`),
+    );
+    expect(within(screen.getByRole("list", { name: "Legenda" })).queryByRole("button")).toBeNull();
+  });
+});
+
+describe("search and list (station-list spec)", () => {
+  it("finds reservoirs by name or river without diacritics and counts them", async () => {
+    await renderApp();
+    expect(listCount()).toBe("117 nádrží");
+    search("orlik");
+    expect(rowNames()).toEqual(["VD Orlík"]);
+    expect(listCount()).toBe("1 nádrž");
+    search("ZELIVKA");
+    expect(rowNames()).toContain("VD Švihov (Želivka)");
+    search("moravice");
+    expect(rowNames()).toContain("VD Slezská Harta");
+    expect(listCount()).toMatch(/^[234] nádrže$/);
+    // Only groups with something in them, each with the number of its rows.
+    expect(document.querySelectorAll(".group")).toHaveLength(1);
+    expect(text(document.querySelector(".group h2")!)).toBe(`Povodí Odry${rowNames().length}`);
+  });
+
+  it("says when nothing matches", async () => {
+    await renderApp();
+    search("xyzxyz");
+    expect(listCount()).toBe("0 nádrží");
+    screen.getByText("Nic neodpovídá. Zkuste jiný název nebo zrušte filtr.");
+  });
+
+  it("narrows to the reservoirs in the map's view", async () => {
+    await renderApp();
+    await drawn();
+    const inView = screen.getByRole("checkbox", { name: "Jen nádrže ve výřezu mapy" });
+    fireEvent.click(inView);
+    // Four have no known place, so no part of the map shows them.
+    expect(rowNames()).toHaveLength(113);
+    for (let i = 0; i < 4; i++) fireEvent.click(screen.getByRole("button", { name: "Přiblížit" }));
+    expect(rowNames().length).toBeLessThan(40);
+    expect(rowNames().length).toBeGreaterThan(0);
+    fireEvent.click(inView);
+    expect(rowNames()).toHaveLength(117);
+  });
+});
+
+describe("card in place of the list (station-detail spec)", () => {
+  it.each([
+    [
+      "the link back",
+      () => fireEvent.click(screen.getByRole("link", { name: "← Zpět na seznam" })),
+    ],
+    ["Escape", () => fireEvent.keyDown(document, { key: "Escape" })],
+  ])("closes by %s and gives the address back to the map", async (_how, close) => {
+    await renderApp();
+    fireEvent.click(screen.getByRole("link", { name: /^VD Orlík/ }));
+    expect(location.pathname).toBe("/nadrz/orlik/");
+    close();
+    expect(document.getElementById("card-title")).toBeNull();
+    expect(rowNames()).toHaveLength(117);
+    expect(location.pathname).toBe("/");
+  });
+
+  it("keeps the search, the filter and the basin while a card is open", async () => {
+    await renderApp();
+    await drawn();
+    chooseBasin("vltavy");
+    const low = screen.getByRole("button", { name: /^\d+ nízká zásoba$/ });
+    fireEvent.click(low);
+    search("vltava");
+    const before = rowNames();
+    expect(before).toContain("VD Orlík");
+    fireEvent.click(screen.getByRole("link", { name: /^VD Orlík/ }));
+    fireEvent.click(screen.getByRole("link", { name: "← Zpět na seznam" }));
+    expect(rowNames()).toEqual(before);
+    expect(low.getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole<HTMLSelectElement>("combobox", { name: "Povodí" }).value).toBe(
+      "vltavy",
+    );
+    expect(screen.getByRole<HTMLInputElement>("searchbox").value).toBe("vltava");
+  });
+
+  it("lets go of the circle when its row leaves the list under the pointer", async () => {
+    await renderApp();
+    await drawn();
+    fireEvent.mouseEnter(screen.getByRole("link", { name: /^VD Hněvkovice/ }));
+    expect(document.querySelector(".map-label.hovered")).not.toBeNull();
+    search("orlik");
+    await waitFor(() => expect(document.querySelector(".map-label.hovered")).toBeNull());
+  });
+
+  it("gives the page the map's title and address when a station's page is closed", async () => {
+    document.head.innerHTML =
+      '<title>VD Orlík</title><link rel="canonical" href="https://stavvody.cz/nadrz/orlik/" />';
+    await renderApp();
+    fireEvent.click(screen.getByRole("link", { name: /^VD Orlík/ }));
+    fireEvent.click(screen.getByRole("link", { name: "← Zpět na seznam" }));
+    expect(document.title).toBe("Stav vody v přehradách – hladiny a naplnění nádrží v ČR");
+    expect(document.querySelector<HTMLLinkElement>('link[rel="canonical"]')!.href).toBe(
+      "https://stavvody.cz/",
+    );
+  });
+
+  it("has no tabs", async () => {
+    await renderApp();
+    expect(document.querySelector(".tabs")).toBeNull();
+  });
+});
+
+describe("zoom, pan and basins (map-controls spec)", () => {
+  const areaOf = (name: string) => latest.stations.find((s) => s.name === name)!.basin;
+  const nameOf = (el: Element) => el.getAttribute("aria-label")!.split(":")[0]!;
+
+  it("zooms with the buttons between 1× and 8× and returns with Celá ČR", async () => {
+    await renderApp();
+    await drawn();
+    const closer = screen.getByRole<HTMLButtonElement>("button", { name: "Přiblížit" });
+    const away = screen.getByRole<HTMLButtonElement>("button", { name: "Oddálit" });
+    const whole = screen.getByRole<HTMLButtonElement>("button", { name: "Celá ČR" });
+    expect([away.disabled, whole.disabled]).toEqual([true, true]);
+    const all = circles().length;
+    for (let i = 0; i < 6; i++) fireEvent.click(closer);
+    expect(zoomOf()).toBe(8);
+    expect(closer.disabled).toBe(true);
+    expect(circles().length).toBeLessThan(all);
+    fireEvent.click(whole);
+    expect(zoomOf()).toBe(1);
+    expect(circles()).toHaveLength(all);
+  });
+
+  it("brings the circles to their true places as the map is zoomed in", async () => {
+    await renderApp();
+    await drawn();
+    // The dam the layout pushes furthest from where it stands.
+    const shift = (s: Latest["stations"][number]) =>
+      s.place && s.desktop ? Math.hypot(s.desktop.x - s.place.x, s.desktop.y - s.place.y) : 0;
+    const pushed = [...latest.stations].sort((a, b) => shift(b) - shift(a))[0]!;
+    expect(shift(pushed)).toBeGreaterThan(5);
+    const [x, y] = placeOf(circle(pushed.name.replace(/[()]/g, "\\$&")));
+    expect(x).toBeCloseTo(pushed.desktop!.x, 1);
+    expect(y).toBeCloseTo(pushed.desktop!.y, 1);
+
+    // Zoomed in first: a station chosen in the list then comes to the middle of the map.
+    for (let i = 0; i < 6; i++) fireEvent.click(screen.getByRole("button", { name: "Přiblížit" }));
+    search(pushed.name);
+    fireEvent.click(document.querySelector(".row")!);
+    const [, tx, ty, k] = /translate\(([-\d.]+) ([-\d.]+)\) scale\(([\d.]+)\)/
+      .exec(document.querySelector(".zoom-map svg > g")!.getAttribute("transform")!)!
+      .map(Number);
+    const place = { x: tx! + k! * pushed.place!.x, y: ty! + k! * pushed.place!.y };
+    const [zx, zy] = placeOf(document.querySelector('.resbtn[aria-pressed="true"]')!);
+    // Kilometres on the ground: the push is a few pixels at 1× and far less of the map at 8×.
+    expect(Math.hypot(zx - place.x, zy - place.y) / k!).toBeLessThan(shift(pushed) / 3);
+  });
+
+  it("shows all of a Povodí's reservoirs, outlines the basin and narrows the list", async () => {
+    await renderApp();
+    await drawn();
+    expect(requested.some((url) => url.includes("basins"))).toBe(false);
+    chooseBasin("ohre");
+    await waitFor(() => expect(document.querySelector(".basin")).not.toBeNull());
+    expect(zoomOf()).toBeGreaterThan(1);
+    const ohre = latest.stations.filter((s) => s.basin === "ohre");
+    expect(rowNames()).toHaveLength(ohre.length);
+    expect(listCount()).toBe(`${ohre.length} nádrží`);
+    expect([...document.querySelectorAll(".group h2")].map(text)).toEqual([
+      `Povodí Ohře${ohre.length}`,
+    ]);
+    // Some of them lie outside the river's own basin: they are its Povodí's all the same.
+    const bright = circles().filter((c) => !c.classList.contains("outside"));
+    expect(bright.map(nameOf).sort()).toEqual(
+      ohre
+        .filter((s) => s.desktop)
+        .map((s) => s.name)
+        .sort(),
+    );
+    for (const c of circles().filter((c) => c.classList.contains("outside")))
+      expect(areaOf(nameOf(c))).not.toBe("ohre");
+    chooseBasin("");
+    expect(document.querySelector(".basin")).toBeNull();
+    expect(zoomOf()).toBe(1);
+    expect(rowNames()).toHaveLength(117);
+  });
+
+  it("moves to a reservoir chosen in the list only when it is out of view", async () => {
+    await renderApp();
+    await drawn();
+    fireEvent.click(screen.getByRole("link", { name: /^VD Orlík/ }));
+    expect(zoomOf()).toBe(1);
+    fireEvent.click(screen.getByRole("link", { name: "← Zpět na seznam" }));
+    for (let i = 0; i < 4; i++) fireEvent.click(screen.getByRole("button", { name: "Přiblížit" }));
+    const zoomed = zoomOf();
+    expect(screen.queryByRole("button", { name: /^VD Slezská Harta:/ })).toBeNull();
+    fireEvent.click(screen.getByRole("link", { name: /^VD Slezská Harta/ }));
+    expect(circle("VD Slezská Harta").getAttribute("aria-pressed")).toBe("true");
+    expect(zoomOf()).toBe(zoomed);
+  });
+
+  it("keeps the chosen reservoir on the map when the filter leaves it out", async () => {
+    await renderApp();
+    await drawn();
+    fireEvent.click(screen.getByRole("link", { name: /^VD Slezská Harta/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^\d+ nízká zásoba$/ }));
+    expect(circle("VD Slezská Harta").getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("asks for the finer rivers only once the map is at 2×", async () => {
+    await renderApp();
+    await drawn();
+    expect(requested.some((u) => u.includes("rivers-detail"))).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Přiblížit" }));
+    fireEvent.click(screen.getByRole("button", { name: "Přiblížit" }));
+    await waitFor(() => expect(requested.some((u) => u.includes("rivers-detail"))).toBe(true));
   });
 });
 
@@ -433,7 +715,7 @@ describe("fill history (station-detail spec)", () => {
       ["2026-11-22", 21],
     ];
     await openStation("slezska-harta");
-    fireEvent.click(screen.getByRole("button", { name: "Všechny nádrže" }));
+    fireEvent.click(screen.getByRole("link", { name: "← Zpět na seznam" }));
     fireEvent.click(screen.getByRole("link", { name: /^VD Orlík/ }));
     await chart();
     arrive(HARTA);

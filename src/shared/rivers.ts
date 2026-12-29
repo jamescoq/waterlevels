@@ -3,22 +3,15 @@
  * generated gauge registry, the daily readings on the data branch, and the file the site reads.
  */
 import { z } from "zod";
+import { AREAS, MAP_FRAME, type Area } from "./areas.ts";
 
-export { RIVERS_PATH } from "./pages.ts";
-/** Query parameter of a selected gauge. `stanice` belongs to the reservoirs (web/data.ts). */
-export const GAUGE_PARAM = "vodocet";
+export { GAUGE_PARAM, NO_RIVER_NAME, RIVERS_PATH, gaugeSlug } from "./pages.ts";
 
-/** The five areas of the basin menu and the list, in menu order. A navigation aid only. */
-export const RIVER_AREAS = ["vltavy", "labe", "ohre", "moravy", "odry"] as const;
-export type RiverArea = (typeof RIVER_AREAS)[number];
-
-/** Shown where ČHMÚ gives a gauge no river. */
-/**
- * The frame the gauges' x and y are in: `mapFrame(DESKTOP_MAP_WIDTH)` of the projection, the
- * frame of public/map/geometry.json. Written out, so the browser needs no projection code.
- */
-export const RIVER_FRAME = { width: 880, height: 505.4 } as const;
-export const NO_RIVER_NAME = "Tok neuveden";
+/** The area each gauge belongs to: the basin menu's five. A navigation aid only. */
+export const RIVER_AREAS = AREAS;
+export type RiverArea = Area;
+/** The frame the gauges' x and y are in. */
+export const RIVER_FRAME = MAP_FRAME;
 
 /** registry/paddling-rivers.json: decides only which gauges show first on the map. */
 export const PaddlingListSchema = z
@@ -145,17 +138,3 @@ export const RiversSchema = z
   })
   .strict();
 export type Rivers = z.infer<typeof RiversSchema>;
-
-const fold = (text: string) =>
-  text
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-
-/** "Sázava" + "Kácov" → "sazava-kacov"; a gauge without a river is named by itself. */
-export function gaugeSlug(river: string, name: string): string {
-  const known = river.trim() !== "" && river !== NO_RIVER_NAME;
-  return fold(known ? `${river} ${name}` : name);
-}

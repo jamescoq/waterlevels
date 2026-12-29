@@ -65,7 +65,9 @@ const many = (low: number, usual: number, high: number) => [
 describe("buildRiverView (river-map spec, Headline and notes)", () => {
   it("names the most common state among the compared gauges", () => {
     const view = buildRiverView(rivers([...many(80, 159, 211), gauge("no-comparison")]), now);
-    expect(view.headline).toBe("Hodně vody teče na 211 z 450 porovnaných stanic");
+    expect(view.headline).toBe("Na 211 z 450 stanic je vysoký průtok");
+    // The page sets these numbers in the accent colour, as the reservoir page does.
+    expect(view.headlineCount).toBe("211 z 450");
     expect(view.counts).toEqual({
       low: 80,
       usual: 159,
@@ -78,19 +80,19 @@ describe("buildRiverView (river-map spec, Headline and notes)", () => {
 
   it("words each state", () => {
     expect(buildRiverView(rivers(many(5, 3, 1)), now).headline).toBe(
-      "Málo vody teče na 5 z 9 porovnaných stanic",
+      "Na 5 z 9 stanic je nízký průtok",
     );
     expect(buildRiverView(rivers(many(1, 3, 1)), now).headline).toBe(
-      "Běžně vody teče na 3 z 5 porovnaných stanic",
+      "Na 3 z 5 stanic je běžný průtok",
     );
   });
 
-  it("breaks a tie in the order Hodně, Běžně, Málo", () => {
+  it("breaks a tie in the order high, usual, low", () => {
     expect(buildRiverView(rivers(many(4, 4, 4)), now).headline).toMatch(
-      /^Hodně vody teče na 4 z 12/,
+      /^Na 4 z 12 stanic je vysoký průtok$/,
     );
     expect(buildRiverView(rivers(many(4, 4, 1)), now).headline).toMatch(
-      /^Běžně vody teče na 4 z 9/,
+      /^Na 4 z 9 stanic je běžný průtok$/,
     );
   });
 
@@ -98,6 +100,7 @@ describe("buildRiverView (river-map spec, Headline and notes)", () => {
     const later = new Date("2027-01-05T12:00:00Z");
     const view = buildRiverView(rivers(many(2, 2, 2)), later);
     expect(view.headline).toBe("Aktuální data o řekách nejsou k dispozici");
+    expect(view.headlineCount).toBeNull();
     expect(view.counts.stale).toBe(6);
     expect(buildRiverView(rivers([]), now).headline).toBe(
       "Aktuální data o řekách nejsou k dispozici",
@@ -142,7 +145,7 @@ describe("river texts", () => {
       rivers([gauge("usual", { river: "Sázava", name: "Kácov", floodStage: 1 })]),
       now,
     );
-    expect(gaugeAria(view.gauges[0]!)).toBe("Sázava – Kácov: Běžně vody, 1. povodňový stupeň");
+    expect(gaugeAria(view.gauges[0]!)).toBe("Sázava – Kácov: Běžný průtok, 1. povodňový stupeň");
   });
 
   it("counts gauges in Czech", () => {

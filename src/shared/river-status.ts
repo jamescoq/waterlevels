@@ -4,7 +4,7 @@
  */
 import type { BuiltState, RiverGauge, RiverReading } from "./rivers.ts";
 
-/** Days of the flow-duration curve that bound "Běžně vody". */
+/** Days of the flow-duration curve that bound "Běžný průtok". */
 export const HIGH_FLOW_DAYS = 90;
 export const LOW_FLOW_DAYS = 270;
 

@@ -18,5 +18,4 @@ export const HistorySchema = z
 
 export type History = z.infer<typeof HistorySchema>;
 
-/** Path of a station's history under the site's root. */
-export const historyPath = (id: string) => `data/history/${id}.json`;
+export { historyPath } from "./pages.ts";
