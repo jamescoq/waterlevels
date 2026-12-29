@@ -13,3 +13,7 @@ Detail pages: Moravy – VD Dalešice (`id=14&oid=2`), Odry – VD Slezská Hart
 The pages and their data belong to the respective Povodí state enterprises and are kept here unchanged, only for testing. The repository's MIT licence does not cover them.
 
 Replace a fixture only when a portal changes its layout, and keep the parser tests passing against the new copy.
+
+## rivers-latest.json
+
+One real `rivers/latest.json` as `pnpm rivers` stores it on the data branch: the readings of all 548 river gauges, collected from ČHMÚ's open data (CC BY 4.0) on 2026-12-29 at 11:33 Prague time. `pnpm dev:data` builds `public/data/rivers.json` from it, with all times moved to the fixture day (2026-11-22), and the browser tests run against that.
