@@ -147,10 +147,43 @@ test.describe("zooming (river-map spec, Zoom and pan)", () => {
     expect(await zoom(page)).toBe(1);
   });
 
-  test("choosing Odry moves the map to that basin", async ({ page }) => {
+  // The page moved under the visitor's hand once the map reached either end of the zoom.
+  test("the page stays put when wheel zooming reaches 8× and 1×", async ({ page }) => {
+    test.skip(isPhone(page), "no mouse wheel on a phone");
     await openRivers(page);
-    await page.getByRole("combobox", { name: "Povodí" }).selectOption({ label: "Odry" });
+    const box = (await map(page).boundingBox())!;
+    const scrolled = () => page.evaluate(() => window.scrollY);
+    // Some way down, so the page could move both up and down.
+    await page.evaluate(() => window.scrollTo(0, 60));
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    for (let i = 0; i < 20; i++) await page.mouse.wheel(0, -300);
+    await expect.poll(() => zoom(page)).toBe(8);
+    for (let i = 0; i < 5; i++) await page.mouse.wheel(0, -300);
+    await page.waitForTimeout(300);
+    expect(await scrolled()).toBe(60);
+    for (let i = 0; i < 20; i++) await page.mouse.wheel(0, 300);
+    await expect.poll(() => zoom(page)).toBe(1);
+    // A slow visitor too: the pause does not hand the wheel back to the page.
+    await page.waitForTimeout(700);
+    for (let i = 0; i < 5; i++) await page.mouse.wheel(0, 300);
+    await page.waitForTimeout(300);
+    expect(await scrolled()).toBe(60);
+    // Once the pointer has left the map, the wheel is the page's again, also back over the map.
+    await page.mouse.move(box.x + box.width / 2, 5);
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.wheel(0, 300);
+    await expect.poll(scrolled).toBeGreaterThan(100);
+    expect(await zoom(page)).toBe(1);
+  });
+
+  test("choosing Odry moves the map to that basin and outlines it", async ({ page }) => {
+    await openRivers(page);
+    await page.getByRole("combobox", { name: "Povodí" }).selectOption({ label: "Povodí Odry" });
     await expect.poll(() => zoom(page)).toBeGreaterThan(1.5);
+    await expect(page.locator(".rmap .basin")).toBeVisible();
+    await expect(page.locator(".gauge-mark.outside").first()).toBeVisible();
+    const menu = page.getByRole("combobox", { name: "Povodí" });
+    await expect(menu.locator("option:checked")).toHaveText("Povodí Odry");
     // Gauges of the Odra basin are in view, the Vltava's are not.
     await expect(marks(page).filter({ hasText: "" }).first()).toBeVisible();
     const names = await marks(page).evaluateAll((buttons) =>
@@ -337,6 +370,29 @@ test.describe("accessibility and layout (river-map spec)", () => {
       }
     });
   }
+
+  test("the basin menu shows its whole text beside the arrow", async ({ page }) => {
+    await openRivers(page);
+    const menu = page.getByRole("combobox", { name: "Povodí" });
+    for (const label of await menu.locator("option").allTextContents()) {
+      await menu.selectOption({ label });
+      const { text, room } = await menu.evaluate((select: HTMLSelectElement) => {
+        const style = getComputedStyle(select);
+        const pen = document.createElement("canvas").getContext("2d")!;
+        pen.font = style.font;
+        return {
+          text: pen.measureText(select.selectedOptions[0]!.text).width,
+          room: select.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
+        };
+      });
+      expect(room, label).toBeGreaterThanOrEqual(text);
+    }
+    // The arrow is the page's own, in the right padding, so no browser draws it over the text.
+    expect(await menu.evaluate((s) => getComputedStyle(s).appearance)).toBe("none");
+    expect(
+      await menu.evaluate((s) => parseFloat(getComputedStyle(s).paddingRight)),
+    ).toBeGreaterThanOrEqual(28);
+  });
 
   test("controls are at least 44 px on a phone", async ({ page }) => {
     test.skip(!isPhone(page), "phone layout only");

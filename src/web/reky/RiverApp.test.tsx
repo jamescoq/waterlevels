@@ -16,6 +16,7 @@ import {
 const root = join(import.meta.dirname, "../../..");
 const json = (path: string) => JSON.parse(readFileSync(join(root, path), "utf8"));
 const geometry = readFileSync(join(root, "public/map/geometry.json"), "utf8");
+const basins = readFileSync(join(root, "public/map/basins.json"), "utf8");
 /** Half an hour after the saved collection. */
 const now = new Date("2026-12-29T11:00:00Z");
 const rivers: Rivers = buildRivers({
@@ -59,6 +60,7 @@ beforeEach(() => {
   requested = [];
   vi.stubGlobal("fetch", async (url: string) => {
     requested.push(url);
+    if (url.includes("basins")) return new Response(basins);
     return new Response(url.includes("rivers-detail") ? "{}" : geometry);
   });
   // No animation, so the map jumps and the tests need no timers; the phone layout on demand.
@@ -519,6 +521,81 @@ describe("map (river-map spec, Zoom and pan; Which gauges are shown)", () => {
     const inView = Number(/(?:z |výřezu: )(\d+)/.exec(countLine(container))![1]);
     expect(inView).toBeGreaterThanOrEqual(rivers.gauges.filter((g) => g.area === "ohre").length);
     expect(inView).toBeLessThan(300);
+  });
+
+  const basinMenu = () => screen.getByRole<HTMLSelectElement>("combobox", { name: "Povodí" });
+  const choose = (area: string) => fireEvent.change(basinMenu(), { target: { value: area } });
+  const highlight = (container: Element) => container.querySelector(".basin");
+
+  it("names every basin in full and keeps the chosen one in the menu", () => {
+    show();
+    expect([...basinMenu().options].map((o) => o.textContent)).toEqual([
+      "Všechna povodí",
+      "Povodí Vltavy",
+      "Povodí Labe",
+      "Povodí Ohře",
+      "Povodí Moravy",
+      "Povodí Odry",
+    ]);
+    choose("odry");
+    expect(basinMenu().value).toBe("odry");
+  });
+
+  it("outlines the chosen basin and dims the gauges outside it", async () => {
+    const { container } = show();
+    expect(highlight(container)).toBeNull();
+    expect(requested.some((url) => url.includes("basins"))).toBe(false);
+    choose("ohre");
+    await waitFor(() => expect(highlight(container)).not.toBeNull());
+    const shapes = JSON.parse(basins) as { areas: Record<string, string> };
+    expect(highlight(container)!.getAttribute("d")).toBe(shapes.areas.ohre);
+
+    const area = (mark: Element) =>
+      rivers.gauges.find((g) =>
+        mark
+          .getAttribute("aria-label")!
+          .replace(/\u00a0/g, " ")
+          .startsWith(`${g.river} – ${g.name}:`),
+      )!.area;
+    const all = [...container.querySelectorAll(".gauge-mark")];
+    const dimmed = all.filter((mark) => mark.classList.contains("outside"));
+    expect(dimmed.length).toBeGreaterThan(0);
+    expect(dimmed.length).toBeLessThan(all.length);
+    for (const mark of all) {
+      expect(mark.classList.contains("outside"), mark.getAttribute("aria-label")!).toBe(
+        area(mark) !== "ohre",
+      );
+    }
+    // Another basin replaces it, from the file already loaded.
+    choose("odry");
+    expect(highlight(container)!.getAttribute("d")).toBe(shapes.areas.odry);
+    expect(requested.filter((url) => url.includes("basins"))).toHaveLength(1);
+  });
+
+  it.each([
+    ["the menu's first entry", () => choose("")],
+    ["Celá ČR", () => fireEvent.click(screen.getByRole("button", { name: "Celá ČR" }))],
+  ])("goes back to the whole country without a highlight by %s", async (_name, reset) => {
+    const { container } = show();
+    choose("odry");
+    await waitFor(() => expect(highlight(container)).not.toBeNull());
+    reset();
+    expect(highlight(container)).toBeNull();
+    expect(container.querySelector(".gauge-mark.outside")).toBeNull();
+    expect(basinMenu().value).toBe("");
+    expect(zoomOf(container)).toBe(1);
+  });
+
+  it("drops the highlight when a gauge of another basin is chosen in the list", async () => {
+    const { container } = show();
+    choose("vltavy");
+    await waitFor(() => expect(highlight(container)).not.toBeNull());
+    openFromList(container, "sazava-kacov");
+    expect(basinMenu().value).toBe("vltavy");
+    fireEvent.click(screen.getByRole("button", { name: /Zpět na seznam|Zavřít/ }));
+    openFromList(container, "opava-karlovice");
+    expect(basinMenu().value).toBe("");
+    expect(highlight(container)).toBeNull();
   });
 
   it("moves to a gauge chosen in the list, also one that never fits among its neighbours", () => {

@@ -3,7 +3,8 @@ import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import type { OsmWay } from "../scripts/map/sources.ts";
+import { basinArea, buildBasins, pathToRings } from "../scripts/map/basins.ts";
+import type { Feature, OsmWay } from "../scripts/map/sources.ts";
 import {
   MAIN_RIVER_KM,
   components,
@@ -11,10 +12,12 @@ import {
   selectGauged,
   selectRivers,
 } from "../scripts/map/vectors.ts";
+import type { BasinShapes } from "../src/shared/basins.ts";
 import type { MapGeometry } from "../src/shared/geometry.ts";
 import type { RiverDetail } from "../src/shared/river-detail.ts";
 import { DESKTOP_MAP_WIDTH, mapFrame } from "../src/shared/projection.ts";
 import type { Station } from "../src/shared/registry.ts";
+import { RIVER_AREAS, RiverRegistrySchema } from "../src/shared/rivers.ts";
 
 const root = join(import.meta.dirname, "..");
 const asset = (file: string) => join(root, "public/map", file);
@@ -105,6 +108,97 @@ describe("river detail for the zoomed river map (river-map spec, Detail on zoom)
         expect(n).toBeLessThanOrEqual((i % 2 === 0 ? detail.width : detail.height) + 0.1);
       }
     }
+  });
+});
+
+describe("basin outlines (river-map spec, Chosen basin)", () => {
+  const raw = readFileSync(asset("basins.json"), "utf8");
+  const shapes = JSON.parse(raw) as BasinShapes;
+  const geometry = JSON.parse(readFileSync(asset("geometry.json"), "utf8")) as MapGeometry;
+  const { gauges } = RiverRegistrySchema.parse(
+    JSON.parse(readFileSync(join(root, "registry/rivers.json"), "utf8")),
+  );
+  const contains = (d: string, x: number, y: number) =>
+    pathToRings(d).filter((ring) => {
+      let inside = false;
+      for (let i = 1; i < ring.length; i++) {
+        const [[x1, y1], [x2, y2]] = [ring[i - 1]!, ring[i]!];
+        if (y1 > y !== y2 > y && x < ((x2 - x1) * (y - y1)) / (y2 - y1) + x1) inside = !inside;
+      }
+      return inside;
+    }).length %
+      2 ===
+    1;
+
+  it("has the five areas of the menu in the frame of geometry.json, under 60 KB gzipped", () => {
+    expect(shapes.width).toBe(geometry.width);
+    expect(shapes.height).toBe(geometry.height);
+    expect(Object.keys(shapes.areas)).toEqual([...RIVER_AREAS]);
+    expect(gzipSync(raw).length).toBeLessThan(60 * 1024);
+  });
+
+  it("puts the gauges inside the outline of their own area, apart from the Labe itself", () => {
+    // Gauges abroad and on the border line are in no outline. The lower Labe runs through the
+    // watersheds of the areas Vltavy and Ohře, while all its gauges belong to Labe.
+    const elsewhere = gauges
+      .filter((g) => !contains(shapes.areas[g.area], g.x, g.y))
+      .map((g) => ({
+        gauge: `${g.river} – ${g.name}`,
+        in: RIVER_AREAS.filter((area) => contains(shapes.areas[area], g.x, g.y)),
+      }));
+    expect(elsewhere.length).toBeLessThan(20);
+    expect(elsewhere.filter((g) => g.in.length > 0).map((g) => g.gauge.split(" – ")[0])).toEqual(
+      Array(4).fill("Labe"),
+    );
+  });
+});
+
+describe("joining watersheds into basins", () => {
+  const square = (chp: string, lon: number, lat: number, size = 1): Feature => ({
+    type: "Feature",
+    properties: { chp_3: chp },
+    geometry: {
+      type: "Polygon",
+      coordinates: [
+        [
+          [lon, lat],
+          [lon, lat + size],
+          [lon + size, lat + size],
+          [lon + size, lat],
+          [lon, lat],
+        ],
+      ],
+    },
+  });
+  const frame = { width: 100, height: 100, project: (x: number, y: number) => ({ x, y }) };
+  const all = [
+    square("1-08-01", 10, 10, 10),
+    square("1-08-02", 20, 10, 10),
+    square("1-01-01", 30, 10, 10),
+    square("1-13-01", 40, 10, 10),
+    square("2-01-01", 50, 10, 10),
+    square("4-10-01", 60, 10, 10),
+  ];
+
+  it("gives a watershed the area its gauges have", () => {
+    expect(basinArea(square("1-09-03", 15, 49))).toBe("vltavy");
+    expect(basinArea(square("2-04-07", 14.5, 50))).toBe("labe"); // Lužická Nisa
+    expect(basinArea(square("2-04-02", 17, 50))).toBe("odry"); // Jeseníky
+  });
+
+  it("joins neighbours, cuts them at the border and drops specks", async () => {
+    // The border leaves out the lower half, and only a speck of the last square.
+    const { areas } = await buildBasins({
+      frame,
+      border: "M0 15L69 15L69 19.9L60.2 19.9L60.2 30L0 30Z",
+      watersheds: all,
+    });
+    expect(pathToRings(areas.vltavy)).toHaveLength(1);
+    const xs = pathToRings(areas.vltavy)[0]!.map((p) => p[0]);
+    const ys = pathToRings(areas.vltavy)[0]!.map((p) => p[1]);
+    expect([Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]).toEqual([
+      10, 30, 15, 20,
+    ]);
   });
 });
 

@@ -13,6 +13,7 @@ import { Mark } from "./Mark.tsx";
 import { minimumZooms } from "./placement.ts";
 import { AREA_LABEL, gaugeAria, matchesFilter, type RiverFilter, type ViewGauge } from "./view.ts";
 import { NBSP } from "../format.ts";
+import type { BasinShapes } from "../../shared/basins.ts";
 import type { MapGeometry } from "../../shared/geometry.ts";
 import type { RiverDetail } from "../../shared/river-detail.ts";
 import { RIVER_AREAS, RIVER_FRAME, type RiverArea } from "../../shared/rivers.ts";
@@ -75,6 +76,9 @@ export function RiverMap({
   const [view, setView] = useState({ k: 1, x: 0, y: 0 });
   const [geometry, setGeometry] = useState<MapGeometry | null>(null);
   const [detail, setDetail] = useState<RiverDetail | null>(null);
+  /** The basin chosen in the menu, outlined on the map. */
+  const [area, setArea] = useState<RiverArea | null>(null);
+  const [basins, setBasins] = useState<BasinShapes | null>(null);
 
   const frameHeight = phone ? PHONE_FRAME_HEIGHT : RIVER_FRAME.height;
   const height = (width * frameHeight) / RIVER_FRAME.width;
@@ -101,6 +105,18 @@ export function RiverMap({
       );
   }, [wantDetail]);
 
+  // The basins' outlines, once one is chosen. Without them the marks are still told apart.
+  const wantBasins = area !== null && basins === null;
+  useEffect(() => {
+    if (!wantBasins) return;
+    fetch(`/map/basins.json?v=${__BUILD_ID__}`)
+      .then((r) => (r.ok ? (r.json() as Promise<BasinShapes>) : null))
+      .then(
+        (file) => setBasins(file?.areas ? file : null),
+        () => setBasins(null),
+      );
+  }, [wantBasins]);
+
   // Zoom and pan: wheel, pinch, double click, drag. One finger scrolls the page until the map
   // is zoomed in.
   useEffect(() => {
@@ -122,8 +138,27 @@ export function RiverMap({
       );
     behavior.current = z;
     select(node).call(z);
+
+    // d3-zoom leaves the wheel to the page at either end of the zoom, so the page would jump
+    // the moment the map is all the way in or out. A wheel that zooms the map therefore stays
+    // the map's until the pointer leaves it. A visitor who only scrolls down past the map is
+    // not held: at 1× a turn down that did not follow a zoom belongs to the page.
+    let zooming = false;
+    const keepPageStill = (event: WheelEvent) => {
+      if (event.deltaY === 0) return;
+      if (event.deltaY < 0 || event.ctrlKey || zoomTransform(node).k > 1) zooming = true;
+      if (zooming) event.preventDefault();
+    };
+    const release = () => {
+      zooming = false;
+    };
+    // Capturing: d3-zoom stops every wheel event it uses, so it must be seen before.
+    node.addEventListener("wheel", keepPageStill, { passive: false, capture: true });
+    node.addEventListener("pointerleave", release);
     return () => {
       select(node).on(".zoom", null);
+      node.removeEventListener("wheel", keepPageStill, { capture: true });
+      node.removeEventListener("pointerleave", release);
     };
   }, []);
 
@@ -235,6 +270,8 @@ export function RiverMap({
     focused.current = focus.seq;
     const gauge = gauges.find((g) => g.slug === focus.slug);
     if (!gauge) return;
+    // A gauge asked for elsewhere would stand in the dimmed part of the map.
+    if (gauge.area !== area) setArea(null);
     const needs = zooms[candidates.indexOf(gauge)] ?? Infinity;
     const scale = Math.max(
       zoomTransform(element.current!).k,
@@ -305,8 +342,13 @@ export function RiverMap({
               k >= MAX_ZOOM ? "ostatní jsou v seznamu" : "přibližte pro další"
             }`;
 
-  const toArea = (area: RiverArea) => {
-    const inArea = gauges.filter((g) => g.area === area);
+  const wholeCountry = () => {
+    setArea(null);
+    go(zoomIdentity);
+  };
+  const toArea = (chosen: RiverArea) => {
+    setArea(chosen);
+    const inArea = gauges.filter((g) => g.area === chosen);
     if (inArea.length === 0 || width === 0) return;
     const xs = inArea.map((g) => g.x);
     const ys = inArea.map((g) => g.y);
@@ -330,6 +372,9 @@ export function RiverMap({
     go(centredOn((minX + maxX) / 2, (minY + maxY) / 2, scale));
   };
 
+  /** Outside the chosen basin: drawn faintly and without a name. */
+  const isOutside = (g: ViewGauge) => area !== null && g.area !== area && g.slug !== selected;
+
   const labels =
     width > 0 && geometry
       ? placeLabels({
@@ -342,6 +387,7 @@ export function RiverMap({
             river: m.gauge.river,
             name: m.gauge.name,
             selected: m.gauge.slug === selected,
+            unnamed: isOutside(m.gauge),
           })),
           cities: geometry.cities.map((c) => ({ name: c.name, ...onScreen(c) })),
         })
@@ -352,6 +398,7 @@ export function RiverMap({
   const rivers = wantDetail && detail ? detail.rivers : geometry?.rivers;
   const gauged = wantDetail && detail ? detail.rivers.gauged : null;
   const cityDot = 2.3 / k ** 0.7;
+  const basin = area !== null ? basins?.areas[area] : undefined;
 
   return (
     <section class="map-panel river-map-panel" aria-label="Mapa řek">
@@ -375,23 +422,28 @@ export function RiverMap({
           >
             −
           </button>
-          <button type="button" class="whole" disabled={k <= 1} onClick={() => go(zoomIdentity)}>
+          <button
+            type="button"
+            class="whole"
+            disabled={k <= 1 && area === null}
+            onClick={wholeCountry}
+          >
             Celá ČR
           </button>
         </div>
         <select
           aria-label="Povodí"
-          value=""
+          value={area ?? ""}
           onChange={(event) => {
-            const area = event.currentTarget.value as RiverArea | "";
-            event.currentTarget.value = "";
-            if (area !== "") toArea(area);
+            const chosen = event.currentTarget.value as RiverArea | "";
+            if (chosen === "") wholeCountry();
+            else toArea(chosen);
           }}
         >
-          <option value="">Povodí…</option>
-          {RIVER_AREAS.map((area) => (
-            <option key={area} value={area}>
-              {AREA_LABEL[area]}
+          <option value="">Všechna povodí</option>
+          {RIVER_AREAS.map((one) => (
+            <option key={one} value={one}>
+              Povodí {AREA_LABEL[one]}
             </option>
           ))}
         </select>
@@ -447,6 +499,17 @@ export function RiverMap({
                   stroke-width={line(1)}
                 />
               )}
+              {basin && (
+                <>
+                  {/* Everything but the basin steps back: a frame with the basin cut out. */}
+                  <path
+                    class="around-basin"
+                    d={`M0 0H${RIVER_FRAME.width}V${RIVER_FRAME.height}H0Z${basin}`}
+                    fill-rule="evenodd"
+                  />
+                  <path class="basin" d={basin} stroke-width={line(1.8)} />
+                </>
+              )}
               {geometry?.cities.map((c) => (
                 <circle key={c.name} cx={c.x} cy={c.y} r={cityDot} fill="#C9D8EA" opacity="0.55" />
               ))}
@@ -467,7 +530,7 @@ export function RiverMap({
           <button
             key={gauge.slug}
             type="button"
-            class={`gauge-mark${gauge.floodStage !== null ? " flood" : ""}`}
+            class={`gauge-mark${gauge.floodStage !== null ? " flood" : ""}${isOutside(gauge) ? " outside" : ""}`}
             aria-label={gaugeAria(gauge)}
             aria-pressed={gauge.slug === selected}
             style={{ left: `${x}px`, top: `${y}px` }}

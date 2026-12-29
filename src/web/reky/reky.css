@@ -99,14 +99,25 @@
 .map-tools button:hover:not(:disabled),
 .map-tools select:hover {
   border-color: #2e4a68;
+}
+.map-tools button:hover:not(:disabled) {
   background: #102338;
 }
 .map-tools button:disabled {
   color: #6f8299;
   cursor: default;
 }
+/* The arrow is drawn here: browsers leave different room for their own beside the text. */
 .map-tools select {
-  padding-right: 8px;
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23a9bcd2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+.map-tools select:hover {
+  background-color: #102338;
 }
 .rmap {
   position: relative;
@@ -148,6 +159,24 @@
   border-radius: 50%;
   background: none;
   cursor: pointer;
+}
+/* The basin chosen in the menu: outlined, with the rest of the map stepped back. */
+.around-basin {
+  fill: #07111f;
+  fill-opacity: 0.62;
+}
+.basin {
+  fill: #4fb3f0;
+  fill-opacity: 0.1;
+  stroke: #9fdcff;
+  stroke-linejoin: round;
+}
+.gauge-mark.outside {
+  opacity: 0.35;
+}
+.gauge-mark.outside:hover,
+.gauge-mark.outside:focus-visible {
+  opacity: 1;
 }
 .gauge-mark:hover .mark,
 .gauge-mark[aria-pressed="true"] .mark {

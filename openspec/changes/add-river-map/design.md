@@ -89,6 +89,8 @@ The owner spoke of the result, not the technique, so A is the author's pick. It 
 - Gauges still hidden at 8× are in the list. Selecting any gauge moves the map to it and shows it at every zoom. The map says how many are shown: "Zobrazeno 26 z 547 stanic ve výřezu, přibližte pro další".
 - With a filter on, only the matching gauges compete for space, so more of them show.
 - The basin menu and the list use five areas named after the Povodí enterprises. A gauge's area comes from ČHMÚ's hydrological order number: 1-01 to 1-05 Labe, 1-06 to 1-12 Vltavy, 1-13 to 1-15 Ohře, 2-01 to 2-03 Odry, 2-04 Labe west of 16° E and Odry east of it, 4-02 Vltavy, the rest of 4 Moravy; every gauge on the Labe itself is Labe. It is a navigation aid, not a statement of who manages the river.
+- The chosen basin is outlined with `public/map/basins.json` (39 KB gzipped, loaded on the first choice, built by `pnpm map:basins`): ČHMÚ's 3rd-order watersheds joined by the same rule, so gauges and outline agree. The exceptions are gauges abroad or on the border line, and the lower Labe: its gauges belong to Labe while it runs through the watersheds of the areas Vltavy and Ohře. Opencast mines without an outflow, holes in the source, are filled.
+- `d3-zoom` hands the wheel to the page at either end of the zoom. The map keeps it instead until the pointer leaves, so the page does not jump; a visitor who only scrolls down past the map at 1× is not held.
 - On phones the map is taller than the country's shape, and the card opens as a sheet over the lower half, so the selected gauge stays visible.
 - Names on the map are the cities and, next to marks, the river's name in the wide view and the gauge's name from 3× up. The browser places them where they touch no mark and no other name, and leaves out those that do not fit; the counts above are marks only. Rivers get no names along their lines in this change.
 - Marks and labels keep their screen size. The current relief and `geometry.json` serve 1×. Above 2× the browser loads `rivers-detail.json` with finer lines and the smaller gauged rivers, and the relief fades so its pixels do not show.
@@ -147,6 +149,7 @@ Rejected: collecting only on GitHub (the first draft of this decision: rivers wo
 | 2026-12-29 | Collection once a day is enough for now |
 | 2026-12-29 | Rivers are collected the way the reservoirs really are: by the scheduled task on the owner's computer, with GitHub as the backup (the owner's correction of the draft) |
 | 2026-12-29 | No collection on GitHub: the scheduled task on the owner's computer is the only one, for reservoirs and rivers |
+| 2026-12-29 | After seeing it live: the page must not scroll when wheel zooming reaches its end, the menu shows its whole text, and the chosen basin is highlighted on the map |
 
 ## Rollout
 

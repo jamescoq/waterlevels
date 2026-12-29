@@ -3,6 +3,7 @@
  *
  *   Natural Earth 1:10m (public domain): country border, cities
  *   OpenStreetMap via Overpass (ODbL): rivers, and the streams that feed registered reservoirs
+ *   ČHMÚ, 3rd-order watersheds (CC BY 4.0): the basins of the river map's menu
  *   Copernicus DEM GLO-90 (Copernicus licence, attribution required): elevation
  *
  * Every download is plain data; nothing from it is executed.
@@ -50,6 +51,25 @@ export async function naturalEarth(layer: string): Promise<{ features: Feature[]
     download(
       `https://raw.githubusercontent.com/nvkelso/natural-earth-vector/${NATURAL_EARTH_VERSION}/geojson/${layer}.geojson`,
     ),
+  );
+  return JSON.parse(body.toString("utf8"));
+}
+
+const WATERSHEDS =
+  "https://services1.arcgis.com/ZszVN9lBVA5x4VmX/arcgis/rest/services/rozvodnice5G_3_radu/FeatureServer/4";
+
+/** ČHMÚ's 3rd-order watersheds with their number (`chp_3`), generalised to about 10 m. */
+export async function watersheds(): Promise<{ features: Feature[] }> {
+  const query = new URLSearchParams({
+    where: "1=1",
+    outFields: "chp_3,naz_pov",
+    outSR: "4326",
+    geometryPrecision: "5",
+    maxAllowableOffset: "0.0001",
+    f: "geojson",
+  });
+  const body = await cached("chmi/watersheds-3.geojson", () =>
+    download(`${WATERSHEDS}/query?${query}`),
   );
   return JSON.parse(body.toString("utf8"));
 }
