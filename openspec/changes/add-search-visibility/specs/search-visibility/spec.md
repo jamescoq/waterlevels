@@ -58,18 +58,26 @@ Selecting a station SHALL replace the page address with that station's page with
 - **THEN** the address becomes https://stavvody.cz/nadrz/slezska-harta/ and the card for Slezská Harta is open
 
 ### Requirement: Metadata and link previews
-Titles SHALL use the words people search for: "stav vody", "hladina" and "naplnění" for reservoirs, "stav vody", "průtoky" and "hladiny" for rivers. Every page SHALL have a canonical address, a description, and link-preview tags (Open Graph and Twitter card) with a title, description and a 1200×630 share image.
+Titles SHALL use the words people search for: "stav vody", "hladina" and "naplnění" for reservoirs, "stav vody", "průtoky" and "hladiny" for rivers. Every page SHALL have a canonical address, a description, and link-preview tags (Open Graph and Twitter card) with a title, description and a 1200×630 share image. The river page SHALL have its own share image. The images MUST NOT suggest a day's state, because they are not updated daily.
 
 #### Scenario: Shared on a social network
 - **WHEN** a station page is shared on a site that reads Open Graph tags
 - **THEN** the preview shows the station's title, the day's description and the share image
 
+#### Scenario: River page shared
+- **WHEN** https://stavvody.cz/reky/ is shared on a site that reads Open Graph tags
+- **THEN** the preview shows the image with "Stav řek" and the rivers, not the one with the reservoirs
+
 ### Requirement: Structured data
-The home page SHALL describe the site as a daily-updated `Dataset` and its FAQ as an `FAQPage`; each station page SHALL describe its station as a `Reservoir` with location and, when known, fill, level and measurement time. The markup MUST NOT claim a licence for the Povodí data.
+The home page SHALL describe the site as a daily-updated `Dataset` and its FAQ as an `FAQPage`; each station page SHALL describe its station as a `Reservoir` with location and, when known, fill, level and measurement time. The river page SHALL describe its data as a `Dataset` that names ČHMÚ's open data and their CC BY 4.0 licence as its source, and says that it does not tell whether a river can be paddled. The markup MUST NOT claim a licence for the Povodí data.
 
 #### Scenario: Station markup
 - **WHEN** a search engine reads https://stavvody.cz/nadrz/orlik/
 - **THEN** it finds a `Reservoir` named "VD Orlík" with its coordinates and the day's fill
+
+#### Scenario: River markup
+- **WHEN** a search engine reads https://stavvody.cz/reky/
+- **THEN** it finds a `Dataset` "Stav vody na českých řekách" with the time of the last collection, based on ČHMÚ's open data under CC BY 4.0
 
 ### Requirement: Questions and answers
 The home page SHALL include a "Časté otázky" section whose answers use the day's numbers, including how full the reservoirs are, which rated stations are lowest, and where the data comes from.
@@ -88,3 +96,18 @@ The site SHALL serve `robots.txt` allowing all crawlers and naming the sitemap, 
 #### Scenario: AI assistant reads the summary
 - **WHEN** an AI tool fetches https://stavvody.cz/stav.md
 - **THEN** it gets the day's headline, the measurement date, a row per station with status, fill and level, the sources and the note that the site is unofficial
+
+### Requirement: Changes reported to search engines
+After a deploy the site SHALL report the pages whose text changed since the previous deploy to a search engine that takes part in IndexNow: Seznam, or Bing when Seznam does not accept the report. A station page counts as changed when its title or description does. Pages that did not change MUST NOT be reported, and a failed report MUST NOT fail the deploy.
+
+#### Scenario: Morning collection
+- **WHEN** the site is deployed with new reservoir values and unchanged river values
+- **THEN** the home page and the stations whose values changed are reported, and /reky/ is not
+
+#### Scenario: Deploy without a change
+- **WHEN** the site is deployed again with the same data and texts
+- **THEN** nothing is reported
+
+#### Scenario: No engine answers
+- **WHEN** neither Seznam nor Bing accepts the report
+- **THEN** the site stays published and the run shows a warning

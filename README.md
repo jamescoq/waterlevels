@@ -17,7 +17,9 @@ pnpm typecheck
 pnpm test
 ```
 
-`pnpm dev:data && pnpm build` builds the site from the saved test pages: Vite builds the app, then `scripts/site/prerender.ts` writes the home page, a page per reservoir (`/nadrz/{name}/`), `404.html`, `sitemap.xml` and `stav.md` with the data already in the HTML. `pnpm preview` serves the result like GitHub Pages; `pnpm e2e` runs the browser tests against it. `pnpm og:build` renders the share image `public/og.png` again after the map or the stations change.
+`pnpm dev:data && pnpm build` builds the site from the saved test pages: Vite builds the app, then `scripts/site/prerender.ts` writes the home page, a page per reservoir (`/nadrz/{name}/`), `404.html`, `sitemap.xml` and `stav.md` with the data already in the HTML. `pnpm preview` serves the result like GitHub Pages; `pnpm e2e` runs the browser tests against it. `pnpm og:build` renders the share images `public/og.png` and `public/og-reky.png` again after the map, the stations or the gauges change.
+
+After each deploy, `deploy.yml` reports the pages whose text changed to Seznam (or Bing, when Seznam does not answer) through [IndexNow](https://www.indexnow.org); the engines pass the report on to each other. `src/site/indexnow.ts` explains how.
 
 The river page is its own entry (`src/web/reky/`), prerendered from `public/data/rivers.json`; `pnpm dev:data` writes that file from a saved collection (`test/fixtures/rivers-latest.json`), `pnpm derive` from the `data` branch.
 

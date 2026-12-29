@@ -35,3 +35,10 @@
 - [x] 6.1 Make each row of the station list a link to its station's page, a plain click still opening the card in place; verify unit tests for the addresses and for Ctrl/Cmd/Shift clicks, and a browser test that a row leads to the page without JavaScript
 - [x] 6.2 Make the station's name the only `h1` while its card is open, with the headline unchanged in looks; verify unit tests of both pages' headings and a browser test that the headline's style is the same
 - [x] 6.3 Use the searched words in the titles of the home, station and river pages; verify unit tests of the titles
+
+## 7. River page markup and reports to search engines
+
+- [x] 7.1 Describe the river data as a `Dataset` with ČHMÚ's open data as its source, and add the breadcrumbs; verify unit tests of the markup, also before the first collection
+- [x] 7.2 Render and commit the river page's share image with `pnpm og:build`; verify its size, that only the river page uses it, and look at it
+- [x] 7.3 Write the page versions and the key file in the build, and report changed pages after a deploy; verify unit tests for changed, new and removed pages, for the switch to Bing and for a failure, a browser test that both files are served, and that a build of the same data some hours later reports nothing while a changed level of one station reports that station only
+- [ ] 7.4 After the first deploy, verify that the run's `report` job shows an accepted answer (200 or 202) and that a second deploy without a change reports nothing

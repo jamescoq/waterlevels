@@ -1,8 +1,9 @@
 /**
- * Renders the 1200×630 share image public/og.png (search-visibility spec, "Metadata and link
- * previews"): the map's relief, rivers and border with every station as a plain circle, the
- * site name and its address. Circles are one colour on purpose: the image is not updated
- * daily, so it must not suggest a day's state. Run after changing the map or the stations:
+ * Renders the 1200×630 share images (search-visibility spec, "Metadata and link previews"):
+ * public/og.png with every reservoir and public/og-reky.png with the rivers and their gauges,
+ * each on the map's relief with its name and the site's address. Circles are one colour on
+ * purpose: the images are not updated daily, so they must not suggest a day's state. Run after
+ * changing the map, the stations or the gauges:
  *
  *   pnpm dev:data && pnpm og:build
  */
@@ -11,14 +12,19 @@ import { chromium } from "@playwright/test";
 import sharp from "sharp";
 import type { MapGeometry } from "../../src/shared/geometry.ts";
 import { LatestSchema } from "../../src/shared/latest.ts";
+import { RiversSchema } from "../../src/shared/rivers.ts";
+import { OG_IMAGE, OG_IMAGE_RIVERS, OG_SIZE } from "../../src/site/meta.ts";
 
 /** Inlined, because a page made with setContent may not load file: URLs. */
 const dataUrl = async (path: string, type: string) =>
   `data:${type};base64,${(await readFile(path)).toString("base64")}`;
 const geometry = JSON.parse(await readFile("public/map/geometry.json", "utf8")) as MapGeometry;
 const latest = LatestSchema.parse(JSON.parse(await readFile("public/data/latest.json", "utf8")));
+const rivers = RiversSchema.parse(JSON.parse(await readFile("public/data/rivers.json", "utf8")));
+const detail = JSON.parse(await readFile("public/map/rivers-detail.json", "utf8")) as {
+  rivers: { gauged: string };
+};
 const { width: W, height: H } = geometry;
-const circles = latest.stations.flatMap((s) => (s.desktop ? [s.desktop] : []));
 
 const font = async (family: string, weight: number, name: string) => `
   @font-face { font-family: "${family}"; font-weight: ${weight};
@@ -33,7 +39,40 @@ const fonts = (
 ).join("");
 const hillshade = await dataUrl("public/map/hillshade-1760.webp", "image/webp");
 
-const html = `<!doctype html><html lang="cs"><head><meta charset="utf-8"><style>
+const strokes = (feeder: number, tributary: number, main: number, opacity = 1) => `
+      <path d="${geometry.rivers.feeder}" stroke="#4FB3F0" stroke-opacity="${0.45 * opacity}" stroke-width="${feeder}"/>
+      <path d="${geometry.rivers.tributary}" stroke="#4FB3F0" stroke-opacity="${0.62 * opacity}" stroke-width="${tributary}"/>
+      <path d="${geometry.rivers.main}" stroke="#4FB3F0" stroke-opacity="${0.8 * opacity}" stroke-width="${main}"/>`;
+
+const IMAGES = [
+  {
+    file: OG_IMAGE.path,
+    title: "Stav nádrží",
+    text: "Jak plné jsou dnes české přehrady",
+    rivers: strokes(0.66, 0.96, 1.45),
+    circles: latest.stations
+      .flatMap((s) => (s.desktop ? [s.desktop] : []))
+      .map(
+        (c) =>
+          `<circle cx="${c.x}" cy="${c.y}" r="${c.r}" fill="#3DB9F2" fill-opacity="0.4" stroke="#BDEBFF" stroke-opacity="0.9" stroke-width="1"/>`,
+      ),
+  },
+  {
+    // The rivers carry this one; the gauges are small, as there are several hundred.
+    file: OG_IMAGE_RIVERS.path,
+    title: "Stav řek",
+    text: "Kolik vody teče v českých řekách",
+    rivers: `<path d="${detail.rivers.gauged}" stroke="#4FB3F0" stroke-opacity="0.5" stroke-width="0.8"/>${strokes(1, 1.6, 2.8, 1.25)}`,
+    circles: rivers.gauges.map(
+      (g) =>
+        `<circle cx="${g.x}" cy="${g.y}" r="2.6" fill="#0B1828" stroke="#BDEBFF" stroke-width="1.1"/>`,
+    ),
+  },
+];
+
+const html = (
+  image: (typeof IMAGES)[number],
+) => `<!doctype html><html lang="cs"><head><meta charset="utf-8"><style>
   ${fonts}
   html, body { margin: 0; width: 1200px; height: 630px; background: #050b16; overflow: hidden; }
   .map { position: absolute; right: 36px; bottom: 40px; width: 790px; }
@@ -48,13 +87,10 @@ const html = `<!doctype html><html lang="cs"><head><meta charset="utf-8"><style>
       <stop offset="0" stop-color="#0D1D30"/><stop offset="1" stop-color="#0A1727"/></linearGradient></defs>
     <path d="${geometry.border}" fill="url(#land)"/>
     <image href="${hillshade}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none"/>
-    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <path d="${geometry.rivers.feeder}" stroke="#4FB3F0" stroke-opacity="0.45" stroke-width="0.66"/>
-      <path d="${geometry.rivers.tributary}" stroke="#4FB3F0" stroke-opacity="0.62" stroke-width="0.96"/>
-      <path d="${geometry.rivers.main}" stroke="#4FB3F0" stroke-opacity="0.8" stroke-width="1.45"/>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">${image.rivers}
     </g>
     <path d="${geometry.border}" fill="none" stroke="#3A6A98" stroke-opacity="0.7" stroke-width="1"/>
-    ${circles.map((c) => `<circle cx="${c.x}" cy="${c.y}" r="${c.r}" fill="#3DB9F2" fill-opacity="0.4" stroke="#BDEBFF" stroke-opacity="0.9" stroke-width="1"/>`).join("")}
+    ${image.circles.join("")}
   </svg>
   <div class="text">
     <div class="brand">
@@ -63,20 +99,22 @@ const html = `<!doctype html><html lang="cs"><head><meta charset="utf-8"><style>
         <path d="M5 19 C9 16.5 13 16.5 17 19 S25 21.5 29 19 L29 22 C28 27 23 31 17 31 C11 31 6 27 5 22 Z" fill="#3DB9F2"/>
         <path d="M5 19 C9 16.5 13 16.5 17 19 S25 21.5 29 19" fill="none" stroke="#BDEBFF" stroke-width="1.2"/>
       </svg>
-      <h1>Stav nádrží</h1>
+      <h1>${image.title}</h1>
     </div>
-    <p>Jak plné jsou dnes české přehrady</p>
+    <p>${image.text}</p>
   </div>
   <div class="url">stavvody.cz</div>
 </body></html>`;
 
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
-await page.setContent(html, { waitUntil: "load" });
-await page.evaluate(() => document.fonts.ready);
-const png = await page.screenshot({ type: "png" });
+const page = await browser.newPage({ viewport: OG_SIZE });
+for (const image of IMAGES) {
+  await page.setContent(html(image), { waitUntil: "load" });
+  await page.evaluate(() => document.fonts.ready);
+  const png = await page.screenshot({ type: "png" });
+  // A 256-colour palette keeps the file small; the dark gradients stay smooth with dithering.
+  const out = await sharp(png).png({ palette: true, quality: 90, effort: 10 }).toBuffer();
+  await writeFile(`public${image.file}`, out);
+  console.log(`public${image.file}: ${out.length} bytes`);
+}
 await browser.close();
-// A 256-colour palette keeps the file small; the dark gradients stay smooth with dithering.
-const out = await sharp(png).png({ palette: true, quality: 90, effort: 10 }).toBuffer();
-await writeFile("public/og.png", out);
-console.log(`public/og.png: ${out.length} bytes`);

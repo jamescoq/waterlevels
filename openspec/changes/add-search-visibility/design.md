@@ -32,13 +32,14 @@ The slug is the station id without its source prefix (`pvl-orlik` → `orlik`); 
 
 ### 4. Head tags
 
-Every page gets `<link rel="canonical">`, a description, Open Graph (`og:type`, `og:site_name` "Stav nádrží", `og:locale` cs_CZ, title, description, url, image 1200×630) and `twitter:card` `summary_large_image`. The share image `public/og.png` is one static picture (relief map and the site name), rendered once by `pnpm og:build` with the site's fonts and committed. A daily image with the day's numbers would need fonts and a renderer in CI; not worth it for v1.
+Every page gets `<link rel="canonical">`, a description, Open Graph (`og:type`, `og:site_name` "Stav nádrží", `og:locale` cs_CZ, title, description, url, image 1200×630) and `twitter:card` `summary_large_image`. The share image `public/og.png` is one static picture (relief map and the site name), rendered once by `pnpm og:build` with the site's fonts and committed. The river page has its own, `public/og-reky.png`, from the same script: the rivers and the gauges in one colour. A daily image with the day's numbers would need fonts and a renderer in CI; not worth it for v1.
 
 ### 5. Structured data (JSON-LD)
 
 - Home: `WebSite`; `Dataset` (name, description, url, `spatialCoverage` Czechia, `temporalCoverage` from the first snapshot, `dateModified` = `builtAt`, `isAccessibleForFree`, `isBasedOn` the five Povodí portals, `distribution` = `latest.json` and `stav.md`, `creator` = the site); `FAQPage` for the visible FAQ.
 - Station page: `Reservoir` (name, url, `geo` from the registry, `containedInPlace` Czechia, `additionalProperty` for fill, level and measurement time when known) and `BreadcrumbList` (Stav nádrží › station; there are no Povodí pages to link in between).
-- No licence is claimed for the Povodí data; its terms are the Povodí enterprises'.
+- River page: `Dataset` (`dateModified` = the last river collection, `distribution` = `rivers.json`) and `BreadcrumbList`. `isBasedOn` names ČHMÚ's open data with its CC BY 4.0 licence. There is no `temporalCoverage`: only the latest reading is kept.
+- No licence is claimed for the Povodí data; its terms are the Povodí enterprises'. None is claimed for the site's own river summary either.
 
 ### 6. FAQ on the home page
 
@@ -54,6 +55,17 @@ Five questions under the map and list, answers built from the day's view model (
 ### 8. Layout stability of the prerendered page
 
 Prerendered text is painted before the web fonts arrive, so the swap to Inter and Outfit moved the page (CLS 0.13 in mobile Lighthouse). Fallback faces sized like the web fonts (`Inter Fallback`, `Outfit Fallback`: Arial with `size-adjust` and ascent/descent overrides, widths measured on Czech text) bring it to 0.02 or less. Until the map's shapes load, its placeholder shows the relief image at exactly the map's size, and the drawn map keeps the same image behind it, so the relief painted from the HTML stays the page's largest element instead of waiting for the script.
+
+### 9. Changes reported through IndexNow
+
+Seznam and Bing accept reports of changed pages through IndexNow; Google does not take part. The build writes `page-versions.json`, a hash of each page's text by path. `deploy.yml` compares it with the live one before the deploy and reports the difference after it, so a failed deploy is reported by the next one and a repeated deploy reports nothing. The live file is the only memory needed: no server, secret or commit.
+
+- One engine gets the report, because IndexNow passes it on to all that take part (also Yandex, Naver and others) and asks not to be told the same twice. Seznam first, Bing when it does not accept.
+- A station's version is its title and description, which carry its values; its page also lists every other station, so hashing the whole page would report all of them whenever one changes.
+- The key is a constant in the public repository and is served at `/{key}.txt`. It allows nothing but reporting this site's own addresses.
+- The reporting job runs the script with Node alone, without installing packages, and can only warn.
+
+Rejected: reporting the whole sitemap on every deploy (two or more a day; the engines ask for changed pages only).
 
 ## Risks
 
