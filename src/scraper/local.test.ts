@@ -50,6 +50,7 @@ const run = (over: Partial<LocalScrapeOptions> = {}) => {
       writeFileSync(join(dataDir, "snapshot.json"), `${Math.random()}\n`);
       return { ok: true, message: "data: local snapshot" };
     },
+    rivers: async () => ({ status: "already-collected" }),
     ...over,
   });
 };
@@ -126,5 +127,133 @@ describe("localScrape (water-data-collection spec, Run from the owner's computer
     writeFileSync(join(root, "data/mine.txt"), "keep\n");
     await expect(run()).rejects.toThrow(/uncommitted changes/);
     expect(existsSync(join(root, "data/mine.txt"))).toBe(true);
+  });
+});
+
+/** Writes the river file as `pnpm rivers` does. */
+const collectRivers = async (dataDir: string) => {
+  mkdirSync(join(dataDir, "rivers"), { recursive: true });
+  writeFileSync(join(dataDir, "rivers/latest.json"), `${Math.random()}\n`);
+  return { status: "collected" as const, message: "data: local rivers" };
+};
+
+describe("localScrape (river-data-collection spec, Collected with the reservoir run)", () => {
+  it("publishes the reservoirs first, then the rivers, with a deploy after each", async () => {
+    const steps: string[] = [];
+    const log = (line: string) => steps.push(line);
+    deploy.mockReset();
+    await localScrape({
+      root,
+      log,
+      scrape: async (dataDir) => {
+        writeFileSync(join(dataDir, "snapshot.json"), "1\n");
+        return { ok: true, message: "data: local snapshot" };
+      },
+      rivers: async (dataDir) => {
+        // The reservoirs are already public while the rivers are being collected.
+        steps.push(`rivers start: ${published()[0]}`);
+        return collectRivers(dataDir);
+      },
+      deploy: () => steps.push(`deploy: ${published()[0]}`),
+    });
+    expect(steps).toEqual([
+      "Pushed the snapshot to the data branch.",
+      "deploy: data: local snapshot",
+      "Started the deploy; the site updates in a minute or two.",
+      "rivers start: data: local snapshot",
+      "Pushed the river data.",
+      "deploy: data: local rivers",
+      "Started the deploy for the river data.",
+    ]);
+    expect(published()).toEqual(["data: local rivers", "data: local snapshot", "start"]);
+    expect(dataStatus()).toBe("");
+  });
+
+  it("keeps the reservoirs published when the river collection fails", async () => {
+    const rivers = async (dataDir: string) => {
+      mkdirSync(join(dataDir, "rivers"), { recursive: true });
+      writeFileSync(join(dataDir, "rivers/half.json"), "x\n");
+      return { status: "failed" as const, reason: "only 300 of 547 gauges gave a value" };
+    };
+    await expect(run({ rivers })).rejects.toThrow(
+      /The river collection failed: only 300 of 547 gauges gave a value/,
+    );
+    expect(published()).toEqual(["data: local snapshot", "start"]);
+    expect(deploy).toHaveBeenCalledOnce();
+    expect(dataStatus()).toBe("");
+    expect(existsSync(join(root, "data/rivers/half.json"))).toBe(false);
+  });
+
+  it("keeps the reservoirs published when the river collection throws", async () => {
+    const rivers = async () => {
+      throw new Error("registry/rivers.json is missing");
+    };
+    await expect(run({ rivers })).rejects.toThrow(/rivers\.json is missing/);
+    expect(published()).toEqual(["data: local snapshot", "start"]);
+    expect(dataStatus()).toBe("");
+  });
+
+  it("still publishes the rivers when the reservoir scrape stored no snapshot", async () => {
+    const scrape = async (dataDir: string) => {
+      writeFileSync(join(dataDir, "last-run.json"), "failed\n");
+      return { ok: false, message: "data: failed run" };
+    };
+    await expect(run({ scrape, rivers: collectRivers })).rejects.toThrow(/stored no snapshot/);
+    expect(published()).toEqual(["data: local rivers", "start"]);
+    expect(deploy).toHaveBeenCalledOnce();
+    expect(existsSync(join(root, "data/last-run.json"))).toBe(false);
+  });
+
+  it("still publishes the rivers when a GitHub run pushed during the reservoir scrape", async () => {
+    const scrape = async (dataDir: string) => {
+      writeFileSync(join(dataDir, "snapshot.json"), "local\n");
+      pushFromGitHub("snapshot.json");
+      return { ok: true, message: "data: local snapshot" };
+    };
+    await expect(run({ scrape, rivers: collectRivers })).rejects.toThrow(/could not be pushed/);
+    expect(published()).toEqual(["data: local rivers", "data: snapshot", "start"]);
+  });
+
+  it("names both halves when both fail", async () => {
+    const scrape = async () => ({ ok: false, message: "data: failed run" });
+    const rivers = async () => ({ status: "failed" as const, reason: "robots.txt unreachable" });
+    const error: Error = await run({ scrape, rivers }).then(
+      () => new Error("did not fail"),
+      (err: Error) => err,
+    );
+    expect(error.message).toMatch(/stored no snapshot/);
+    expect(error.message).toMatch(/The river collection failed: robots\.txt unreachable/);
+    expect(published()).toEqual(["start"]);
+  });
+
+  it("adds no commit and no second deploy when the rivers were already collected", async () => {
+    const lines: string[] = [];
+    await run({ log: (line) => lines.push(line) });
+    expect(published()).toEqual(["data: local snapshot", "start"]);
+    expect(deploy).toHaveBeenCalledOnce();
+    expect(lines).toContain("Rivers: already collected today.");
+  });
+
+  it("collects both halves and publishes nothing on a dry run", async () => {
+    const lines: string[] = [];
+    await run({ dryRun: true, rivers: collectRivers, log: (line) => lines.push(line) });
+    expect(published()).toEqual(["start"]);
+    expect(deploy).not.toHaveBeenCalled();
+    expect(dataStatus()).toBe("");
+    expect(lines.join("\n")).toMatch(/snapshot\.json/);
+    expect(lines.join("\n")).toMatch(/rivers\/latest\.json/);
+    expect(lines.at(-1)).toBe("Dry run: nothing was published.");
+  });
+
+  it("says how to start the deploy when the one for the rivers fails", async () => {
+    let calls = 0;
+    const flaky = () => {
+      calls += 1;
+      if (calls === 2) throw new Error("gh not found");
+    };
+    await expect(run({ rivers: collectRivers, deploy: flaky })).rejects.toThrow(
+      /river data is on the data branch.*gh workflow run deploy\.yml --ref main/s,
+    );
+    expect(published()[0]).toBe("data: local rivers");
   });
 });

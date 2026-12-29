@@ -5,12 +5,15 @@
  *
  * Checks out the data branch into data/ (git-ignored), runs the scrape, pushes the snapshot to
  * the data branch and starts the deploy workflow. The raw pages stay in raw-pages/<time>/.
- * With --dry-run it runs the scrape, shows what would change and discards it.
+ * Then it collects the river gauges from ČHMÚ (about 5 minutes), pushes them and starts the
+ * deploy again; a day's second run skips that half. Each half publishes on its own.
+ * With --dry-run it runs both, shows what would change and discards it.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { scrape } from "./scrape.ts";
+import { runRivers, type RunRiversResult } from "../rivers/run.ts";
 
 export interface LocalScrapeOptions {
   /** The repository checkout the command runs in. */
@@ -18,6 +21,8 @@ export interface LocalScrapeOptions {
   dryRun?: boolean;
   /** Runs the scrape and writes into `dataDir`. */
   scrape: (dataDir: string) => Promise<{ ok: boolean; message: string }>;
+  /** Collects the river gauges into `dataDir`; runs after the reservoirs are published. */
+  rivers: (dataDir: string) => Promise<RunRiversResult>;
   /** Starts the deploy workflow; throws when it cannot. */
   deploy: () => void;
   log?: (line: string) => void;
@@ -45,12 +50,37 @@ export async function localScrape(options: LocalScrapeOptions): Promise<void> {
   const { root, dryRun = false, log = console.log } = options;
   const dataDir = join(root, "data");
   prepareDataCheckout(root, dataDir);
+
+  // The halves are independent: each publishes on its own, and one failing does not stop the
+  // other. The reservoirs go first, so they are public while the rivers are still collected.
+  const failures: unknown[] = [];
+  for (const half of [reservoirHalf, riverHalf]) {
+    try {
+      await half(options, dataDir, log);
+    } catch (err) {
+      failures.push(err);
+    }
+  }
+  if (dryRun) log("Dry run: nothing was published.");
+
+  const unexpected = failures.find((err) => !(err instanceof LocalScrapeError));
+  if (unexpected !== undefined) throw unexpected;
+  if (failures.length > 0) {
+    throw new LocalScrapeError(failures.map((err) => (err as Error).message).join("\n"));
+  }
+}
+
+type Log = (line: string) => void;
+
+/** Puts the checkout back to `start`; it was clean there, so only this run's files go. */
+function discardTo(dataDir: string, start: string) {
+  git(dataDir, "reset", "--hard", start);
+  git(dataDir, "clean", "-fd");
+}
+
+async function reservoirHalf(options: LocalScrapeOptions, dataDir: string, log: Log) {
   const start = git(dataDir, "rev-parse", "HEAD");
-  // The checkout was clean at the start, so this removes only what this run wrote.
-  const discard = () => {
-    git(dataDir, "reset", "--hard", start);
-    git(dataDir, "clean", "-fd");
-  };
+  const discard = () => discardTo(dataDir, start);
 
   let result;
   try {
@@ -65,10 +95,9 @@ export async function localScrape(options: LocalScrapeOptions): Promise<void> {
   }
 
   git(dataDir, "add", "-A");
-  if (dryRun) {
+  if (options.dryRun) {
     log(git(dataDir, "diff", "--cached", "--stat"));
     discard();
-    log("Dry run: nothing was published.");
     return;
   }
   try {
@@ -91,6 +120,61 @@ export async function localScrape(options: LocalScrapeOptions): Promise<void> {
     );
   }
   log("Started the deploy; the site updates in a minute or two.");
+}
+
+/** The river gauges (river-data-collection spec, "Collected with the reservoir run"). */
+async function riverHalf(options: LocalScrapeOptions, dataDir: string, log: Log) {
+  // A GitHub run may have pushed while the reservoirs were scraped; start from its commit.
+  if (gitSucceeds(dataDir, "fetch", "origin", "data")) {
+    gitSucceeds(dataDir, "merge", "--ff-only", "origin/data");
+  }
+  const start = git(dataDir, "rev-parse", "HEAD");
+  const discard = () => discardTo(dataDir, start);
+
+  let result;
+  try {
+    result = await options.rivers(dataDir);
+  } catch (err) {
+    discard();
+    throw err;
+  }
+  if (result.status === "already-collected") {
+    log("Rivers: already collected today.");
+    return;
+  }
+  if (result.status === "failed") {
+    discard();
+    throw new LocalScrapeError(
+      `The river collection failed: ${result.reason}. The stored river data are unchanged.`,
+    );
+  }
+
+  git(dataDir, "add", "-A");
+  if (options.dryRun) {
+    log(git(dataDir, "diff", "--cached", "--stat"));
+    discard();
+    return;
+  }
+  try {
+    git(dataDir, "commit", "-m", result.message);
+    git(dataDir, "push", "origin", "HEAD:data");
+  } catch (err) {
+    discard();
+    const detail = (err as { stderr?: string }).stderr?.trim() || String(err);
+    throw new LocalScrapeError(
+      `The river data could not be pushed, so they were not published. GitHub's backup run collects them later today.\n${detail}`,
+    );
+  }
+  log("Pushed the river data.");
+
+  try {
+    options.deploy();
+  } catch (err) {
+    throw new LocalScrapeError(
+      `The river data is on the data branch, but the deploy did not start. Start it with: gh workflow run deploy.yml --ref main\n${String(err)}`,
+    );
+  }
+  log("Started the deploy for the river data.");
 }
 
 /** Makes data/ a clean checkout of the newest data branch, creating it on the first run. */
@@ -133,6 +217,7 @@ async function main() {
       root: process.cwd(),
       dryRun: process.argv.includes("--dry-run"),
       scrape: (dataDir) => scrape({ dataDir, rawDir: join("raw-pages", time), local: true }),
+      rivers: (dataDir) => runRivers({ dataDir, local: true }),
       deploy: () =>
         execFileSync("gh", ["workflow", "run", "deploy.yml", "--ref", "main"], {
           stdio: "inherit",
