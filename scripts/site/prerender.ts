@@ -1,6 +1,6 @@
 /**
  * Prerender step of `pnpm build` (search-visibility change): after `vite build`, writes the home
- * page and one page per station with the day's data already in the HTML, plus 404.html,
+ * page, one page per station and the river page with the day's data already in the HTML, plus 404.html,
  * sitemap.xml and stav.md, and adds the head tags to the methodology page.
  *
  *   tsx scripts/site/prerender.ts [dist]
@@ -11,16 +11,19 @@ import { dirname, join } from "node:path";
 import { LatestSchema } from "../../src/shared/latest.ts";
 import { assertUniqueSlugs, stationPath } from "../../src/shared/pages.ts";
 import { StationsFileSchema } from "../../src/shared/registry.ts";
+import { RiversSchema } from "../../src/shared/rivers.ts";
 import {
   pageHtml,
   pragueDate,
+  sitemapEntries,
   sitemapXml,
   staticPageHtml,
   stavMarkdown,
 } from "../../src/site/files.ts";
-import { homeMeta, SITE_NAME, stationMeta } from "../../src/site/meta.ts";
+import { homeMeta, riverMeta, SITE_NAME, stationMeta } from "../../src/site/meta.ts";
 import { buildView } from "../../src/web/model.ts";
-import { renderAppHtml, renderNotFoundHtml } from "../../src/web/ssr.tsx";
+import { buildRiverView } from "../../src/web/reky/view.ts";
+import { renderAppHtml, renderNotFoundHtml, renderRiverHtml } from "../../src/web/ssr.tsx";
 
 const dist = process.argv[2] ?? "dist";
 
@@ -44,6 +47,13 @@ const coordinates = new Map(
     s.lat !== null && s.lon !== null ? [[s.id, { lat: s.lat, lon: s.lon }] as const] : [],
   ),
 );
+const riversPath = join(dist, "data/rivers.json");
+if (!existsSync(riversPath)) {
+  throw new Error(
+    `${riversPath} is missing: the river page is prerendered from it. Run \`pnpm dev:data\` (fixture data) or \`pnpm derive\` (deploy) before \`pnpm build\`.`,
+  );
+}
+const rivers = RiversSchema.parse(JSON.parse(await readFile(riversPath, "utf8")));
 const template = await readFile(join(dist, "index.html"), "utf8");
 
 assertUniqueSlugs(latest.stations.map((s) => s.id));
@@ -72,6 +82,18 @@ for (const s of view.stations) {
   );
 }
 
+// The river page, from its own Vite entry (river-map spec): its script and data are not part
+// of the reservoir pages.
+const riverNow = new Date(rivers.builtAt);
+await write(
+  "reky/index.html",
+  pageHtml(await readFile(join(dist, "reky/index.html"), "utf8"), {
+    meta: riverMeta(buildRiverView(rivers, riverNow)),
+    appHtml: renderRiverHtml(rivers, riverNow),
+    latest: rivers,
+  }),
+);
+
 await write(
   "404.html",
   pageHtml(template, {
@@ -94,16 +116,9 @@ await writeFile(
 );
 
 const lastmod = pragueDate(latest.builtAt);
-await write(
-  "sitemap.xml",
-  sitemapXml([
-    { path: "/", lastmod },
-    { path: "/metodika/" },
-    ...view.stations.map((s) => ({ path: stationPath(s.id), lastmod })),
-  ]),
-);
+await write("sitemap.xml", sitemapXml(sitemapEntries(view.stations, lastmod)));
 await write("stav.md", stavMarkdown(view, latest.builtAt));
 
 console.log(
-  `Prerendered ${view.stations.length + 1} pages, 404.html, sitemap.xml and stav.md into ${dist}/`,
+  `Prerendered ${view.stations.length + 2} pages (with the river page), 404.html, sitemap.xml and stav.md into ${dist}/`,
 );

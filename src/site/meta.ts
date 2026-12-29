@@ -5,6 +5,8 @@
 import { faqItems } from "../web/faq.ts";
 import { formatDate, levelText, NBSP } from "../web/format.ts";
 import type { View, ViewStation } from "../web/model.ts";
+import type { RiverView } from "../web/reky/view.ts";
+import { RIVERS_PATH } from "../shared/rivers.ts";
 import { headlineText } from "../shared/headline.ts";
 import { SITE_ORIGIN, stationPath } from "../shared/pages.ts";
 import { SOURCES } from "../scraper/sources.ts";
@@ -230,5 +232,17 @@ export function stationMeta(s: ViewStation, coordinates: Coordinates): PageMeta 
         ],
       },
     ],
+  };
+}
+
+/** Title and description of the river page (search-visibility spec, "River page readable without JavaScript"). */
+export function riverMeta(view: RiverView): PageMeta {
+  return {
+    path: RIVERS_PATH,
+    title: "Stav řek – kolik vody teče v českých řekách",
+    description:
+      `${view.headline}. Mapa ${view.gauges.length} měřicích stanic na českých řekách: kde teče málo, běžně nebo hodně vody ` +
+      `oproti tomu, co je tam během roku obvyklé. Data se načítají jednou denně z otevřených dat ČHMÚ. Neříká, jestli je řeka sjízdná.`,
+    jsonLd: [],
   };
 }

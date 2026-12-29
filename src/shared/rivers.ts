@@ -13,6 +13,11 @@ export const RIVER_AREAS = ["vltavy", "labe", "ohre", "moravy", "odry"] as const
 export type RiverArea = (typeof RIVER_AREAS)[number];
 
 /** Shown where ČHMÚ gives a gauge no river. */
+/**
+ * The frame the gauges' x and y are in: `mapFrame(DESKTOP_MAP_WIDTH)` of the projection, the
+ * frame of public/map/geometry.json. Written out, so the browser needs no projection code.
+ */
+export const RIVER_FRAME = { width: 880, height: 505.4 } as const;
 export const NO_RIVER_NAME = "Tok neuveden";
 
 /** registry/paddling-rivers.json: decides only which gauges show first on the map. */

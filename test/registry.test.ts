@@ -5,7 +5,8 @@ import { containsName, plausibleForBasin, sameName } from "../scripts/registry/c
 import { SOURCES } from "../src/scraper/sources.ts";
 import { gaugesOf } from "../src/rivers/registry.ts";
 import { OverridesFileSchema, StationsFileSchema } from "../src/shared/registry.ts";
-import { PaddlingListSchema, RiverRegistrySchema } from "../src/shared/rivers.ts";
+import { DESKTOP_MAP_WIDTH, mapFrame } from "../src/shared/projection.ts";
+import { PaddlingListSchema, RIVER_FRAME, RiverRegistrySchema } from "../src/shared/rivers.ts";
 
 const read = (file: string) =>
   JSON.parse(readFileSync(join(import.meta.dirname, "../registry", file), "utf8"));
@@ -113,12 +114,14 @@ describe("registry/rivers.json", () => {
     }
   });
 
-  it("places every gauge inside the map frame", () => {
+  it("places every gauge inside the map frame, which is the projection's", () => {
+    const frame = mapFrame(DESKTOP_MAP_WIDTH);
+    expect(RIVER_FRAME).toEqual({ width: frame.width, height: frame.height });
     for (const g of registry.gauges) {
       expect(g.x, g.slug).toBeGreaterThan(0);
-      expect(g.x, g.slug).toBeLessThan(880);
+      expect(g.x, g.slug).toBeLessThan(RIVER_FRAME.width);
       expect(g.y, g.slug).toBeGreaterThan(0);
-      expect(g.y, g.slug).toBeLessThan(505.4);
+      expect(g.y, g.slug).toBeLessThan(RIVER_FRAME.height);
     }
   });
 

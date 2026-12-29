@@ -10,6 +10,7 @@ import { SITE_ORIGIN, stationPath } from "../shared/pages.ts";
 import { headTags, scriptJson, type PageMeta } from "./meta.ts";
 import { INITIAL_DATA_ID } from "../web/data.ts";
 import type { Latest } from "../shared/latest.ts";
+import { RIVERS_PATH, type Rivers } from "../shared/rivers.ts";
 
 /** The template's own <title> and description, which headTags() replaces. */
 const TEMPLATE_HEAD = /<title>[\s\S]*?<\/title>\s*<meta\s+name="description"[\s\S]*?\/>/;
@@ -19,8 +20,8 @@ export interface PageParts {
   meta: PageMeta;
   /** Rendered body of #app. */
   appHtml: string;
-  /** Data the page starts from; null for pages without the app (404). */
-  latest: Latest | null;
+  /** Data the page starts from (the river page: rivers.json); null for pages without the app (404). */
+  latest: Latest | Rivers | null;
 }
 
 /** A page from Vite's built HTML: its head tags, the rendered app and the embedded data. */
@@ -72,6 +73,19 @@ export const pragueDate = (iso: string) =>
 export interface SitemapEntry {
   path: string;
   lastmod?: string;
+}
+
+/** Every page of the site: the home page, the methodology, the river page and the stations. */
+export function sitemapEntries(
+  stations: readonly { id: string }[],
+  lastmod: string,
+): SitemapEntry[] {
+  return [
+    { path: "/", lastmod },
+    { path: "/metodika/" },
+    { path: RIVERS_PATH, lastmod },
+    ...stations.map((s) => ({ path: stationPath(s.id), lastmod })),
+  ];
 }
 
 export function sitemapXml(entries: SitemapEntry[]): string {
