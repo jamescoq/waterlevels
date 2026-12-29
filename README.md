@@ -51,6 +51,7 @@ The river gauges come from ČHMÚ's open data (https://opendata.chmi.cz/hydrolog
 - `pnpm rivers:registry` rebuilds `registry/rivers.json` (names, positions, usual flows, flood thresholds, order on the map) from ČHMÚ's lists: about 550 requests and five minutes the first time. The two gauge lists are fetched on every run; the flow curves are cached in `.cache/rivers/`, so a later run asks only for the curves of new gauges (`--refresh` fetches all again). Run it by hand when ČHMÚ adds or renames gauges; a gauge that the registry lacks is not published and is named in the run's log.
 - `registry/paddling-rivers.json` is a hand-made list of rivers people paddle. It only decides which gauges get a mark first when the map is zoomed out: one gauge per listed river, then the rest by mean flow. It holds no paddling limits, and the site never says whether a river can be paddled.
 - `pnpm map:build` also writes `public/map/rivers-detail.json`, the finer river lines the river map loads when zoomed in (see [`scripts/map/README.md`](scripts/map/README.md)).
+- `pnpm map:basins` writes `public/map/basins.json`, the outlines of the basins in the map's menu, from ČHMÚ's watersheds.
 
 One-time setup in the repository settings: Pages source "GitHub Actions"; optionally the repository variable `GOATCOUNTER_HOST` (e.g. `stavvody.goatcounter.com`) to turn on visit counting, and the secret `HEALTHCHECK_URL` for the health-check ping of `scrape.yml`.
 

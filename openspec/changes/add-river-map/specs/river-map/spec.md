@@ -40,11 +40,15 @@ Each gauge on the map SHALL be a circle of one size for all gauges, filled like 
 - **THEN** its mark has the ring, and the legend shows "Povodňový stupeň" with "podle ČHMÚ" and the count
 
 ### Requirement: Zoom and pan
-The map SHALL zoom from the whole country (1×) to 8× by mouse wheel, pinch, double click or double tap, the buttons "Přiblížit" and "Oddálit", the button "Celá ČR", and a menu "Povodí…" that moves to Vltavy, Labe, Ohře, Moravy or Odry. Panning MUST stop at the edge of the country's frame. On a phone at 1×, one finger SHALL scroll the page and two fingers zoom; once zoomed in, one finger pans the map. With reduced motion set, the map SHALL jump instead of animating. Marks and names SHALL keep their size on screen at every zoom.
+The map SHALL zoom from the whole country (1×) to 8× by mouse wheel, pinch, double click or double tap, the buttons "Přiblížit" and "Oddálit", the button "Celá ČR", and a menu that moves to "Povodí Vltavy", "Povodí Labe", "Povodí Ohře", "Povodí Moravy" or "Povodí Odry" and back to "Všechna povodí". A wheel that zooms the map MUST NOT scroll the page when the zoom reaches 1× or 8×, until the pointer leaves the map; at 1× a wheel turned down that did not follow a zoom scrolls the page. Panning MUST stop at the edge of the country's frame. On a phone at 1×, one finger SHALL scroll the page and two fingers zoom; once zoomed in, one finger pans the map. With reduced motion set, the map SHALL jump instead of animating. Marks and names SHALL keep their size on screen at every zoom.
 
 #### Scenario: Zoom to a basin
-- **WHEN** a visitor chooses "Odry" in the menu
+- **WHEN** a visitor chooses "Povodí Odry" in the menu
 - **THEN** the map moves so that all gauges of that area are in view
+
+#### Scenario: Wheel at the end of the zoom
+- **WHEN** a visitor keeps turning the wheel over the map after it has reached 8×, or 1× on the way back
+- **THEN** neither the map nor the page moves
 
 #### Scenario: Phone at 1×
 - **WHEN** a visitor drags one finger down over the map on a phone before zooming
@@ -53,6 +57,17 @@ The map SHALL zoom from the whole country (1×) to 8× by mouse wheel, pinch, do
 #### Scenario: Limit
 - **WHEN** the map is at 8×
 - **THEN** "Přiblížit" is disabled and further wheel or pinch input does not zoom
+
+### Requirement: Chosen basin
+The basin chosen in the menu SHALL be outlined and lightly filled on the map, the rest of the map SHALL step back, and the gauges outside it SHALL be drawn faintly and without a name, while they can still be selected. The menu SHALL keep showing the chosen basin in full. "Všechna povodí" and "Celá ČR" SHALL remove the highlight and show the whole country. Choosing a gauge of another basin in the list SHALL remove the highlight. The outlines come from ČHMÚ's watersheds (CC BY 4.0) joined by the rule that gives each gauge its area, and SHALL be loaded only once a basin is chosen.
+
+#### Scenario: Highlight
+- **WHEN** a visitor chooses "Povodí Ohře"
+- **THEN** the map moves there, the basin of the Ohře is outlined, the gauges outside it are faint, and the menu reads "Povodí Ohře"
+
+#### Scenario: Gauge elsewhere
+- **WHEN** "Povodí Vltavy" is chosen and the visitor picks a gauge on the Opava in the list
+- **THEN** the map moves to that gauge without a highlight, and the menu reads "Všechna povodí"
 
 ### Requirement: Which gauges are shown
 Marks MUST NOT overlap. When not all gauges fit, they SHALL be shown in this order: first one gauge of every paddling river, then the other gauges on paddling rivers, then all other gauges; within each step, the gauge with the larger mean yearly flow first and gauges without one last. A gauge once shown SHALL stay shown when the visitor zooms in or pans. The selected gauge SHALL be shown at every zoom. With a state filter on, only the matching gauges compete for space. The map SHALL say how many are shown: "Zobrazeno 26 z 547 stanic ve výřezu, přibližte pro další", at 8× "…, ostatní jsou v seznamu", "Stanic ve výřezu: 12" when all are shown, and "Ve výřezu žádná taková stanice není" when none matches.

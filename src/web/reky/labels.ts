@@ -12,6 +12,8 @@ export interface LabelMark {
   river: string;
   name: string;
   selected: boolean;
+  /** Drawn, but not named: a gauge outside the chosen basin. */
+  unnamed?: boolean;
 }
 
 export interface MapLabel {
@@ -105,7 +107,7 @@ export function placeLabels(input: PlaceLabelsInput): MapLabel[] {
 
   const named = new Set<string>(chosen ? [chosen.river] : []);
   for (const mark of marks) {
-    if (mark.selected) continue;
+    if (mark.selected || mark.unnamed) continue;
     const kind = zoom < GAUGE_NAMES_FROM_ZOOM ? "river" : "gauge";
     if (kind === "river" && (mark.river === NO_RIVER_NAME || named.has(mark.river))) continue;
     const text = kind === "river" ? mark.river : mark.name;

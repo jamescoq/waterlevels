@@ -45,6 +45,27 @@ const markBox = (m: LabelMark) => ({
 
 // river-map spec, "Detail on zoom"
 describe("placeLabels", () => {
+  it("gives no name to a mark outside the chosen basin, and still keeps names off it", () => {
+    const at = (x: number, name: string, unnamed: boolean): LabelMark => ({
+      x,
+      y: 100,
+      river: name,
+      name,
+      selected: false,
+      unnamed,
+    });
+    const labels = placeLabels({
+      width: 400,
+      height: 200,
+      zoom: 1,
+      marks: [at(100, "Odra", false), at(135, "Morava", true)],
+      cities: [],
+    });
+    expect(labels.map((l) => l.text)).toEqual(["Odra"]);
+    // To the left, because the unnamed mark stands on the right.
+    expect(labels[0]!.x).toBeLessThan(100);
+  });
+
   it.each([
     ["the whole country", scene(1)],
     ["the Šumava at 4×", scene(4, 200, 380)],

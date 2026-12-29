@@ -227,3 +227,9 @@ export function resolveGauge(slugs: readonly string[], loc: Pick<Location, "path
 
 - [ ] 6.1 After the next morning run, open https://stavvody.cz/reky/; verify the header shows that day's collection time, the headline's numbers add up with the legend, and https://stavvody.cz/sitemap.xml lists `/reky/`.
 - [ ] 6.2 A week later, check the scheduled task's run reports and the `data` branch: a river commit on every day the computer was on.
+
+## 7. After the first look at the live page (owner, 2026-12-29)
+
+- [x] 7.1 Basin menu: whole text ("Všechna povodí", "Povodí Vltavy", …), the page's own arrow, the chosen basin stays shown. Verify with `RiverApp.test.tsx` and `e2e/rivers.spec.ts` ("the basin menu shows its whole text beside the arrow").
+- [x] 7.2 The page stays put when wheel zooming reaches 8× or 1×. Verify with `e2e/rivers.spec.ts`, also that the page still scrolls at 1×.
+- [x] 7.3 `pnpm map:basins` builds `public/map/basins.json`; the chosen basin is outlined and the rest steps back. Verify with `test/map-assets.test.ts`, `RiverApp.test.tsx` and by looking at every basin at 1440 px and 375 px.
