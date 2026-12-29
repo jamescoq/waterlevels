@@ -113,6 +113,34 @@ button {
   font-weight: 600;
   letter-spacing: 0.01em;
 }
+/* Switch between the two maps: the brand on the left, the switch next to it, the time on the right. */
+.map-switch {
+  display: flex;
+  gap: 2px;
+  margin-right: auto;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid var(--border-panel);
+  background: var(--bg-panel);
+}
+.map-switch a {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 16px;
+  border-radius: 999px;
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.map-switch a:hover {
+  color: var(--text-strong);
+}
+.map-switch a[aria-current="page"] {
+  background: #17324e;
+  color: var(--text-strong);
+}
 .header-meta {
   display: flex;
   align-items: center;
@@ -1089,7 +1117,18 @@ button {
     font-size: 19px;
     gap: 10px;
   }
+  .site-header {
+    gap: 10px 12px;
+  }
+  .map-switch {
+    margin-right: 0;
+  }
+  .map-switch a {
+    min-height: 44px;
+    padding: 0 14px;
+  }
   .header-meta {
+    flex-basis: 100%;
     font-size: 12px;
   }
   .hero {

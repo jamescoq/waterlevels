@@ -4,7 +4,7 @@
  */
 import { z } from "zod";
 
-export const RIVERS_PATH = "/reky/";
+export { RIVERS_PATH } from "./pages.ts";
 /** Query parameter of a selected gauge. `stanice` belongs to the reservoirs (web/data.ts). */
 export const GAUGE_PARAM = "vodocet";
 
