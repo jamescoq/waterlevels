@@ -36,6 +36,24 @@ export const Logo = (): JSX.Element => (
   </svg>
 );
 
+export const DamIcon = () =>
+  stroke(26, 1.8, [
+    "M14 4h3l4 16h-9z",
+    "M2 10c1.7-1.4 3.3-1.4 5 0s3.3 1.4 5 0",
+    "M2 15c1.7-1.4 3.3-1.4 5 0s3 1.4 4.5.2",
+  ]);
+export const RiverIcon = () =>
+  stroke(26, 1.8, [
+    "M8 3c-4 5 6 7 1 12-1.8 2-3 3.5-3 6",
+    "M15 3c-3.5 5 6 7.5 1.5 12.5C15 17.2 14 19 14 21",
+  ]);
+export const SunIcon = () =>
+  stroke(18, 2, [
+    "M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8",
+    "M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5",
+  ]);
+export const MoonIcon = () =>
+  stroke(18, 2, ["M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"]);
 export const LevelIcon = () => stroke(18, 1.8, ["M12 3v18", "M8 7l4-4 4 4", "M8 17l4 4 4-4"]);
 export const InfoIcon = () =>
   stroke(16, 2, ["M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18", "M12 11v6", "M12 7.5v.5"]);

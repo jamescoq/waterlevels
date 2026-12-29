@@ -1,6 +1,6 @@
 import { formatDateTime } from "../format.ts";
-import { Logo } from "../icons.tsx";
-import { RIVERS_PATH } from "../../shared/pages.ts";
+import { DamIcon, Logo, MoonIcon, RiverIcon, SunIcon } from "../icons.tsx";
+import { MAP_COUNTS, RIVERS_PATH } from "../../shared/pages.ts";
 
 /** The site's two maps; each has its own wordmark. */
 export type SitePage = "nadrze" | "reky";
@@ -9,9 +9,21 @@ export type SitePage = "nadrze" | "reky";
 export const SITE_NAME = "Stav nádrží";
 export const WORDMARK: Record<SitePage, string> = { nadrze: SITE_NAME, reky: "Stav řek" };
 
-const SWITCH: { page: SitePage; href: string; label: string }[] = [
-  { page: "nadrze", href: "/", label: "Nádrže" },
-  { page: "reky", href: RIVERS_PATH, label: "Řeky" },
+const SWITCH = [
+  {
+    page: "nadrze",
+    href: "/",
+    label: "Nádrže",
+    about: `naplnění ${MAP_COUNTS.nadrze} přehrad`,
+    icon: <DamIcon />,
+  },
+  {
+    page: "reky",
+    href: RIVERS_PATH,
+    label: "Řeky",
+    about: `průtoky na ${MAP_COUNTS.reky} stanicích`,
+    icon: <RiverIcon />,
+  },
 ];
 
 export function Header({
@@ -19,14 +31,29 @@ export function Header({
   page = "nadrze",
 }: {
   lastSuccessfulFetch: string | null;
-  page?: SitePage;
+  /** The map being shown; null on a page that is neither. */
+  page?: SitePage | null;
 }) {
   return (
     <header class="site-header">
       <div class="brand">
         <Logo />
-        <span>{WORDMARK[page]}</span>
+        <span>{WORDMARK[page ?? "nadrze"]}</span>
       </div>
+      {lastSuccessfulFetch && (
+        <p class="header-meta">Aktualizováno {formatDateTime(lastSuccessfulFetch)}</p>
+      )}
+      {/* Works through theme.ts, which runs on every page; the stylesheet shows one of the names. */}
+      <button type="button" class="theme-toggle">
+        <span class="to-light">
+          <SunIcon />
+          <span class="name">Světlý režim</span>
+        </span>
+        <span class="to-dark">
+          <MoonIcon />
+          <span class="name">Tmavý režim</span>
+        </span>
+      </button>
       {/* Two plain links: each map is its own page (river-map spec, "Switch between the maps"). */}
       <nav class="map-switch" aria-label="Mapy">
         {SWITCH.map((link) => (
@@ -35,15 +62,14 @@ export function Header({
             href={link.href}
             aria-current={link.page === page ? "page" : undefined}
           >
-            {link.label}
+            {link.icon}
+            <span class="label">{link.label}</span> <span class="about">{link.about}</span>
+            <span class="go" aria-hidden="true">
+              Zobrazit →
+            </span>
           </a>
         ))}
       </nav>
-      {lastSuccessfulFetch && (
-        <p class="header-meta" style={{ margin: 0 }}>
-          Aktualizováno {formatDateTime(lastSuccessfulFetch)}
-        </p>
-      )}
     </header>
   );
 }

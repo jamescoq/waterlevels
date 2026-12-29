@@ -8,11 +8,34 @@
       name="description"
       content="Jak plné jsou dnes české přehrady: mapa všech nádrží, které sledují státní podniky Povodí, s denně aktualizovanými daty."
     />
-    <meta name="theme-color" content="#050B16" />
+    <!-- theme -->
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <!-- The map's relief is the largest image: fetch it with the stylesheet, not after it. -->
-    <link rel="preload" as="image" href="/map/hillshade-1760.webp" media="(min-width: 641px)" />
-    <link rel="preload" as="image" href="/map/hillshade-880.webp" media="(max-width: 640px)" />
+    <!-- The relief of the device's mode. A visitor who chose the other one loads both. -->
+    <link
+      rel="preload"
+      as="image"
+      href="/map/hillshade-1760.webp"
+      media="(min-width: 641px) and (prefers-color-scheme: dark)"
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="/map/hillshade-light-1760.webp"
+      media="(min-width: 641px) and (prefers-color-scheme: light)"
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="/map/hillshade-880.webp"
+      media="(max-width: 640px) and (prefers-color-scheme: dark)"
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="/map/hillshade-light-880.webp"
+      media="(max-width: 640px) and (prefers-color-scheme: light)"
+    />
     <!-- Without JavaScript the whole list is shown and the controls that need it are not. -->
     <noscript>
       <style>

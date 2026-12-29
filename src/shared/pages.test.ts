@@ -1,8 +1,16 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { assertUniqueSlugs, stationIdFromPath, stationPath, stationSlug } from "./pages.ts";
+import {
+  assertUniqueSlugs,
+  MAP_COUNTS,
+  stationIdFromPath,
+  stationPath,
+  stationSlug,
+} from "./pages.ts";
 import { StationsFileSchema } from "./registry.ts";
+import { RiverRegistrySchema } from "./rivers.ts";
+import rivers from "../../registry/rivers.json" with { type: "json" };
 import stations from "../../registry/stations.json" with { type: "json" };
 
 const ids = ["pvl-orlik", "pod-slezska-harta", "pla-bedrichov"];
@@ -30,6 +38,21 @@ describe("station pages", () => {
   it("gives every station in the registry its own page", () => {
     const registry = StationsFileSchema.parse(stations);
     expect(() => assertUniqueSlugs(registry.stations.map((s) => s.id))).not.toThrow();
+  });
+});
+
+describe("switch between the maps", () => {
+  it("says how many places each map shows", () => {
+    expect(MAP_COUNTS).toEqual({
+      nadrze: StationsFileSchema.parse(stations).stations.length,
+      reky: RiverRegistrySchema.parse(rivers).gauges.length,
+    });
+    const methodology = readFileSync(
+      join(import.meta.dirname, "../web/metodika/index.html"),
+      "utf8",
+    );
+    expect(methodology).toContain(`naplnění ${MAP_COUNTS.nadrze} přehrad`);
+    expect(methodology).toContain(`průtoky na ${MAP_COUNTS.reky} stanicích`);
   });
 });
 

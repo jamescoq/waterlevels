@@ -4,27 +4,10 @@ import { computeHeadline, visibleStatus, type Headline } from "../shared/headlin
 import type { Latest, LatestStation } from "../shared/latest.ts";
 import { STATUS_LABELS, type Status } from "../shared/status.ts";
 
-export interface StatusStyle {
-  color: string;
-  /** "183, 156, 255" for rgba() */
-  rgb: string;
-}
-
-/** Status colours (station-map spec; design brief §1). */
-export const STATUS_STYLE: Record<Status, StatusStyle> = {
-  "above-storage": { color: "#B79CFF", rgb: "183, 156, 255" },
-  high: { color: "#3DB9F2", rgb: "61, 185, 242" },
-  medium: { color: "#F4B740", rgb: "244, 183, 64" },
-  low: { color: "#FF6E6E", rgb: "255, 110, 110" },
-  planned: { color: "#B4C3D6", rgb: "180, 195, 214" },
-  "no-data": { color: "#7A8BA0", rgb: "122, 139, 160" },
-  "level-only": { color: "#A9BCD2", rgb: "169, 188, 210" },
-};
-
-/** CSS custom properties for a status colour. */
+/** CSS custom properties for a status colour: of its mark and of its text (styles.css). */
 export const statusVars = (status: Status) => ({
-  "--c": STATUS_STYLE[status].color,
-  "--rgb": STATUS_STYLE[status].rgb,
+  "--c": `var(--status-${status})`,
+  "--c-text": `var(--status-${status}-text)`,
 });
 
 export const statusLabel = (status: Status) => STATUS_LABELS[status];

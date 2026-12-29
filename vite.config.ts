@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import preact from "@preact/preset-vite";
 import { defineConfig, type Plugin } from "vite";
+import { themeHead } from "./src/web/theme.ts";
 
 const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
@@ -37,10 +38,25 @@ function githubPagesPreview(dist: string): Plugin {
   };
 }
 
+/** Writes the light and dark mode's script into every page's head, so no page paints without it. */
+function theme(): Plugin {
+  const mark = "<!-- theme -->";
+  return {
+    name: "theme-head",
+    transformIndexHtml: {
+      order: "pre",
+      handler(html, { path }) {
+        if (!html.includes(mark)) throw new Error(`${path} has no ${mark} in its head`);
+        return html.replace(mark, themeHead);
+      },
+    },
+  };
+}
+
 export default defineConfig({
   root: here("src/web"),
   publicDir: here("public"),
-  plugins: [preact(), githubPagesPreview(here("dist"))],
+  plugins: [preact(), theme(), githubPagesPreview(here("dist"))],
   define: {
     __BUILD_ID__: JSON.stringify(buildId),
   },
@@ -48,6 +64,8 @@ export default defineConfig({
     outDir: here("dist"),
     emptyOutDir: true,
     target: "es2022",
+    // Browsers without light-dark() (before 2024) get the same colours through variables.
+    cssTarget: ["chrome94", "edge94", "firefox93", "safari15.4"],
     assetsInlineLimit: 0,
     rollupOptions: {
       input: {

@@ -4,7 +4,6 @@
  */
 import { useEffect, useRef } from "preact/hooks";
 import {
-  STATUS_STYLE,
   matchesStatus,
   shownFill,
   stationAria,
@@ -284,32 +283,20 @@ function Disc({
   hovered: boolean;
   selected: boolean;
 }) {
-  const { rgb, color } = STATUS_STYLE[status];
   const over = status === "above-storage";
-  const noData = status === "no-data";
   // The three statuses outside the rating differ by shape, not only by shade of grey:
   // dashed and empty (Bez dat), hatched (Plánované snížení), waterline (Jen hladina).
-  const mark = noData ? " dashed" : status === "planned" ? " hatched" : "";
-  // Built up as in the design (brief §3): glow, double outline, selection ring, hover glow.
-  const shadows = [`0 0 14px rgba(${rgb}, ${noData ? 0 : 0.45})`];
-  let edge = 0;
-  if (over) {
-    shadows.push(`0 0 0 2.5px #050B16`, `0 0 0 4.5px ${color}`);
-    edge = 4.5;
-  }
-  if (selected) shadows.push(`0 0 0 ${edge + 3}px #050B16`, `0 0 0 ${edge + 5}px #E8F1FB`);
-  if (hovered) shadows.push(`0 0 24px 8px rgba(${rgb}, 0.7)`);
+  const mark = status === "no-data" ? " dashed" : status === "planned" ? " hatched" : "";
+  const marks = `${over ? " over" : ""}${selected ? " selected" : ""}${hovered ? " hovered" : ""}`;
   return (
     <>
       {over && <span class="pulse" style={{ ...statusVars(status), width: size, height: size }} />}
       <span
-        class={`disc${mark}`}
+        class={`disc${mark}${marks}`}
         style={{
           ...statusVars(status),
           width: size,
           height: size,
-          boxShadow: shadows.join(", "),
-          transform: hovered ? "scale(1.25)" : undefined,
         }}
       >
         {fill !== null && (

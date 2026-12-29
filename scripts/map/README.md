@@ -3,7 +3,7 @@
 Builds the map's static layers in the same projection and frame as the station circles (`src/shared/projection.ts`; design.md Decision 5).
 
 ```bash
-pnpm map:build     # writes public/map/geometry.json, rivers-detail.json, hillshade-880.webp, hillshade-1760.webp
+pnpm map:build     # writes public/map/geometry.json, rivers-detail.json, hillshade-880.webp, hillshade-1760.webp and hillshade-light-*.webp for the light mode
 pnpm map:basins    # writes public/map/basins.json, from the committed geometry.json
 pnpm map:preview   # writes .cache/map-preview.png: everything composed, for a visual check
 ```

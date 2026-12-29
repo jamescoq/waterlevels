@@ -6,13 +6,14 @@
  *   public/map/geometry.json      border, rivers in three weights, cities (880 px frame)
  *   public/map/rivers-detail.json finer rivers and the gauges' smaller rivers, for the zoomed river map
  *   public/map/hillshade-880.webp  and  hillshade-1760.webp (for high-DPI screens)
+ *   public/map/hillshade-light-880.webp  and  hillshade-light-1760.webp (light mode)
  *
  * Downloads are cached in .cache/map-sources/, so a rerun uses no network and reproduces the
  * committed files. See scripts/map/README.md for sources, licences and credits.
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { gzipSync } from "node:zlib";
-import { renderHillshade } from "./hillshade.ts";
+import { PALETTES, renderHillshade } from "./hillshade.ts";
 import { demMosaic, naturalEarth, osmRivers, osmWaterwaysNamed } from "./sources.ts";
 import { buildGeometry, gaugeRiverNames, riverName } from "./vectors.ts";
 import { DESKTOP_MAP_WIDTH, mapFrame } from "../../src/shared/projection.ts";
@@ -67,10 +68,22 @@ await writeFile(`${OUT}/rivers-detail.json`, detailJson);
 
 const dem = await demMosaic();
 const sizes: string[] = [];
-for (const width of [880, 1760]) {
-  const webp = await renderHillshade(dem, mapFrame(width), geometry.border, geometry.height);
-  await writeFile(`${OUT}/hillshade-${width}.webp`, webp);
-  sizes.push(`hillshade-${width}.webp ${Math.round(webp.length / 1024)} KB`);
+for (const [prefix, palette] of [
+  ["hillshade", PALETTES.dark],
+  ["hillshade-light", PALETTES.light],
+] as const) {
+  for (const width of [880, 1760]) {
+    const name = `${prefix}-${width}.webp`;
+    const webp = await renderHillshade(
+      dem,
+      mapFrame(width),
+      geometry.border,
+      geometry.height,
+      palette,
+    );
+    await writeFile(`${OUT}/${name}`, webp);
+    sizes.push(`${name} ${Math.round(webp.length / 1024)} KB`);
+  }
 }
 
 const kb = (n: number) => `${Math.round(n / 1024)} KB`;

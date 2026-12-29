@@ -3,6 +3,7 @@
  * rivers and the basins' outlines are loaded only once they are needed.
  */
 import type { ComponentChildren } from "preact";
+import { useTheme } from "../useTheme.ts";
 import { useEffect, useState } from "preact/hooks";
 import type { MapZoom } from "./useMapZoom.ts";
 import { MAP_FRAME, type Area } from "../../shared/areas.ts";
@@ -74,8 +75,8 @@ export function ZoomMap({
       style={{
         "--frame": `${MAP_FRAME.width} / ${frames.wide}`,
         "--frame-phone": `${MAP_FRAME.width} / ${frames.phone}`,
-        "--relief": `${(100 * MAP_FRAME.height) / frames.wide}%`,
-        "--relief-phone": `${(100 * MAP_FRAME.height) / frames.phone}%`,
+        "--relief-height": `${(100 * MAP_FRAME.height) / frames.wide}%`,
+        "--relief-height-phone": `${(100 * MAP_FRAME.height) / frames.phone}%`,
       }}
     >
       {width > 0 && <Layers zoom={zoom} shapes={shapes} phone={phone} glow={glow} />}
@@ -96,6 +97,7 @@ function Layers({
   glow: boolean;
 }) {
   const { width, height, unit, offsetY, view, k } = zoom;
+  const relief = useTheme() === "light" ? "/map/hillshade-light" : "/map/hillshade";
   // Lines keep a steady weight: they grow much less than the map does.
   const line = (base: number) => base / k ** 0.7;
   const rivers = detail?.rivers ?? geometry?.rivers;
@@ -105,8 +107,8 @@ function Layers({
     <svg class="layers" viewBox={`0 0 ${width} ${height}`} aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id="landfill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#0D1D30" />
-          <stop offset="1" stop-color="#0A1727" />
+          <stop offset="0" class="land-top" />
+          <stop offset="1" class="land-bottom" />
         </linearGradient>
         <filter id="glow" x="-10%" y="-10%" width="120%" height="120%">
           <feGaussianBlur stdDeviation="2" />
@@ -117,7 +119,7 @@ function Layers({
           <path
             d={blurred.border}
             fill="none"
-            stroke="#1E4A73"
+            class="land-glow"
             stroke-width="9"
             opacity="0.18"
             filter="url(#glow)"
@@ -125,7 +127,9 @@ function Layers({
         )}
         {geometry && <path d={geometry.border} fill="url(#landfill)" />}
         <image
-          href={phone && k < 2 ? "/map/hillshade-880.webp" : "/map/hillshade-1760.webp"}
+          // A new picture for the other mode: the old one would stay on until it has loaded.
+          key={relief}
+          href={`${relief}-${phone && k < 2 ? 880 : 1760}.webp`}
           x="0"
           y="0"
           width={MAP_FRAME.width}
@@ -135,7 +139,7 @@ function Layers({
           opacity={k < DETAIL_FROM_ZOOM ? 1 : Math.max(0.3, 1 - (k - DETAIL_FROM_ZOOM) / 6)}
         />
         {blurred && (
-          <g fill="none" stroke="#2F8FD6" stroke-linecap="round" stroke-linejoin="round">
+          <g fill="none" class="rivers-glow" stroke-linecap="round" stroke-linejoin="round">
             <path
               d={blurred.rivers.tributary}
               stroke-opacity="0.25"
@@ -151,7 +155,7 @@ function Layers({
           </g>
         )}
         {rivers && (
-          <g fill="none" stroke="#4FB3F0" stroke-linecap="round" stroke-linejoin="round">
+          <g fill="none" class="rivers" stroke-linecap="round" stroke-linejoin="round">
             {detail && (
               <path d={detail.rivers.gauged} stroke-opacity="0.45" stroke-width={line(0.6)} />
             )}
@@ -164,7 +168,7 @@ function Layers({
           <path
             d={geometry.border}
             fill="none"
-            stroke="#3A6A98"
+            class="land-edge"
             stroke-opacity="0.7"
             stroke-width={line(1)}
           />
@@ -181,7 +185,7 @@ function Layers({
           </>
         )}
         {geometry?.cities.map((c) => (
-          <circle key={c.name} cx={c.x} cy={c.y} r={2.3 / k ** 0.7} fill="#C9D8EA" opacity="0.55" />
+          <circle key={c.name} cx={c.x} cy={c.y} r={2.3 / k ** 0.7} class="city" opacity="0.55" />
         ))}
       </g>
     </svg>

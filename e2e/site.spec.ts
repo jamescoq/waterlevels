@@ -549,6 +549,7 @@ test.describe("methodology page (data-transparency spec, tasks 9.3)", () => {
       "Mapa",
       "Řeky",
       "Počítání návštěv",
+      "Světlý a tmavý vzhled",
       "Mapové podklady a licence",
     ]);
     await expect(page.locator("#reky")).toBeVisible();
