@@ -3,7 +3,9 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { containsName, plausibleForBasin, sameName } from "../scripts/registry/coordinates.ts";
 import { SOURCES } from "../src/scraper/sources.ts";
+import { gaugesOf } from "../src/rivers/registry.ts";
 import { OverridesFileSchema, StationsFileSchema } from "../src/shared/registry.ts";
+import { PaddlingListSchema, RiverRegistrySchema } from "../src/shared/rivers.ts";
 
 const read = (file: string) =>
   JSON.parse(readFileSync(join(import.meta.dirname, "../registry", file), "utf8"));
@@ -92,5 +94,46 @@ describe("coordinate matching helpers", () => {
     expect(plausibleForBasin({ source: "pod" }, 49.91, 17.51)).toBe(true);
     expect(plausibleForBasin({ source: "pod" }, 49.91, 14.5)).toBe(false);
     expect(plausibleForBasin({ source: "pvl" }, 52.5, 14.5)).toBe(false);
+  });
+});
+
+// The committed river registry (add-river-map, tasks 1.3–1.4).
+describe("registry/rivers.json", () => {
+  const registry = RiverRegistrySchema.parse(read("rivers.json"));
+  const paddling = PaddlingListSchema.parse(read("paddling-rivers.json"));
+
+  it("validates against its schema and ranks the gauges 0…n−1 in file order", () => {
+    expect(registry.gauges.length).toBeGreaterThan(500);
+    expect(registry.gauges.map((g) => g.rank)).toEqual(registry.gauges.map((_, i) => i));
+  });
+
+  it("gives every gauge its own address, station number and file", () => {
+    for (const key of ["slug", "id", "objId"] as const) {
+      expect(new Set(registry.gauges.map((g) => g[key])).size, key).toBe(registry.gauges.length);
+    }
+  });
+
+  it("places every gauge inside the map frame", () => {
+    for (const g of registry.gauges) {
+      expect(g.x, g.slug).toBeGreaterThan(0);
+      expect(g.x, g.slug).toBeLessThan(880);
+      expect(g.y, g.slug).toBeGreaterThan(0);
+      expect(g.y, g.slug).toBeLessThan(505.4);
+    }
+  });
+
+  it("starts with one gauge of every paddling river, the Vltava at Vyšší Brod", () => {
+    const first = registry.gauges.slice(0, paddling.rivers.length);
+    expect(new Set(first.map((g) => g.river)).size).toBe(paddling.rivers.length);
+    expect(first.find((g) => g.river === "Vltava")?.name).toBe("Vyšší Brod");
+    for (const entry of paddling.rivers) {
+      expect(gaugesOf(entry, registry.gauges).length, entry.river).toBeGreaterThan(0);
+    }
+  });
+
+  it("links only to ČHMÚ's pages", () => {
+    for (const g of registry.gauges) {
+      if (g.url !== null) expect(g.url, g.slug).toMatch(/^https:\/\/hydro\.chmi\.cz\//);
+    }
   });
 });
