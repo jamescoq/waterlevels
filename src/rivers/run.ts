@@ -5,9 +5,9 @@
  *
  * Reads registry/rivers.json and, in the data-branch checkout, rivers/latest.json; collects the
  * gauges from ČHMÚ and replaces that file. Makes no request when the stored collection is from
- * the same Prague day, so the run from the owner's computer (pnpm scrape:local) and GitHub's
- * backup never collect twice. Exits with 1 when the collection failed; the file is then
- * untouched and the workflow run fails, so the owner is emailed.
+ * the same Prague day, so a second run of the day never collects twice. The daily run is
+ * pnpm scrape:local, which calls runRivers. Exits with 1 when the collection failed; the file
+ * is then untouched.
  */
 import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";

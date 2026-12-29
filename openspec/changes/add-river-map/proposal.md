@@ -19,7 +19,7 @@ On 2026-12-29 the owner decided that collecting once a day is enough for now. Th
 - A list with search by river or gauge name and a filter by state; a card per gauge with flow, level, the change over 3 hours, the usual range, the time of measurement and a link to ČHMÚ.
 - A visible note: "Mapa ukazuje množství vody proti běžnému stavu. Neříká, jestli je řeka sjízdná."
 - A second note: "Stav se načítá jednou denně. Řeky se mění rychle, aktuální hodnotu najdete u ČHMÚ."
-- River data collected once a day, the way the reservoirs are: every morning by the scheduled task on the owner's computer, with GitHub's daily workflow as the backup.
+- River data collected once a day, the way the reservoirs are: every morning by the scheduled task on the owner's computer. GitHub's scheduled collection is switched off, for the reservoirs too (the owner's decision of 2026-12-29).
 
 Out of scope: hourly or live values, paddling limits or any claim that a river is runnable, river guides (kilometres, weirs, campsites), forecasts, alerts, history charts, a page per gauge for search engines, street-level zoom.
 
@@ -40,7 +40,7 @@ Out of scope: hourly or live values, paddling limits or any claim that a river i
 ## Impact
 
 - New data file `/data/rivers.json`; `latest.json` and the reservoir pages keep their format.
-- `pnpm scrape:local` also reads about 550 small files from ČHMÚ's open-data server, one at a time and half a second apart (about 6 minutes), and stores `rivers/latest.json` on the `data` branch. A new job in `scrape.yml` does the same on days when the morning run was missing.
+- `pnpm scrape:local` also reads about 550 small files from ČHMÚ's open-data server, one at a time and half a second apart (about 6 minutes), and stores `rivers/latest.json` on the `data` branch. `scrape.yml` loses its schedule and stays for a run by hand.
 - Two new files in `registry/`: the gauges with their usual flows, and the list of paddling rivers.
 - New map asset with finer rivers, loaded only on zoom.
 - One new front-end dependency for zooming (`d3-zoom`).

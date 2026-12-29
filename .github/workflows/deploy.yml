@@ -3,8 +3,8 @@ name: Deploy
 # Builds latest.json from the data branch and the site from main, and publishes it to GitHub
 # Pages (design.md Decision 1 and 9; tasks 9.1).
 #
-# Runs after every daily scrape (called by scrape.yml), on pushes to main, and on demand, which is
-# how pnpm scrape:local starts it. A push to data starts nothing: GitHub reads the workflow from
+# Runs on pushes to main, on demand, which is how the daily pnpm scrape:local starts it, and after
+# a scrape started by hand on GitHub (called by scrape.yml). A push to data starts nothing: GitHub reads the workflow from
 # the pushed branch, and data holds no workflow files.
 
 on:

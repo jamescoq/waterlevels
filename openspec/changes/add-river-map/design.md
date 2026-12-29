@@ -6,7 +6,7 @@ The site is static, on GitHub Pages, and prerendered on each deploy. The map is 
 
 The owner decided on 2026-12-29: data are collected once a day, and paddling rivers come first on the map.
 
-How the reservoirs are collected today (checked on 2026-12-29 against the `data` branch and the run lists): the collection that counts is a scheduled task on the owner's computer, which runs `pnpm scrape:local` every day at 09:30 and publishes all five Povodí within two minutes. GitHub's own schedule still runs every afternoon as the backup, without Povodí Moravy and Ohře. Since 17 December the morning run was missing on 3 days of 13, when the computer was off.
+How the reservoirs are collected today (checked on 2026-12-29 against the `data` branch and the run lists): the collection that counts is a scheduled task on the owner's computer, which runs `pnpm scrape:local` every day at 09:30 and publishes all five Povodí within two minutes. GitHub's own schedule still ran every afternoon as the backup, without Povodí Moravy and Ohře, until the owner had it switched off that day. Since 17 December the morning run was missing on 3 days of 13, when the computer was off.
 
 ČHMÚ open data, checked on 2026-12-26 and reviewed on 2026-12-29:
 
@@ -106,20 +106,20 @@ The owner spoke of the result, not the technique, so A is the author's pick. It 
 
 ### 5. Daily data, collected with the reservoirs
 
-River data take the reservoirs' path: the owner's computer collects in the morning, GitHub's daily workflow is the backup, the `data` branch stores, the deploy builds.
+River data take the reservoirs' path: the owner's computer collects in the morning, the `data` branch stores, the deploy builds.
 
 | Step | What | Where |
 |---|---|---|
 | By hand, about once a year | `pnpm rivers:registry` reads ČHMÚ's two gauge lists (`meta1.json`, `meta3.json`), the usual flows and the paddling list, and writes `registry/rivers.json`: per gauge ČHMÚ's number and file name, names, slug, position, flood stages, flow-duration curve, mean flow, paddling order | committed on `main` |
-| Daily | `pnpm rivers --data-dir data` reads robots.txt, the gauge list and one file per registered gauge, and writes `rivers/latest.json`: per gauge the newest flow and level with their time, the 3-hour change and the `affected` flag | first `pnpm scrape:local`, right after it has published the reservoirs; as the backup a new job `rivers` in `scrape.yml`. Both commit to the `data` branch |
+| Daily | `pnpm rivers --data-dir data` reads robots.txt, the gauge list and one file per registered gauge, and writes `rivers/latest.json`: per gauge the newest flow and level with their time, the 3-hour change and the `affected` flag | `pnpm scrape:local`, right after it has published the reservoirs; it commits to the `data` branch |
 | Every deploy | `pnpm derive` joins the registry and `rivers/latest.json` into `public/data/rivers.json` with the state of every gauge | `deploy.yml`, unchanged |
 
-- **Once a day.** A run that finds a collection from the same Prague day makes no request. So the morning run collects, and GitHub's afternoon job only works on days when the computer was off.
+- **Once a day.** A run that finds a collection from the same Prague day makes no request. So a repeated run costs ČHMÚ nothing.
 - **Pace.** The existing client, one request at a time, the bot's User-Agent, robots.txt obeyed, but half a second apart instead of the Povodí portals' two: 550 requests in about 6 minutes. At two seconds the run takes 20 minutes, twice the 10 minutes the scheduled task gives its command. The two-second rule was written for web pages that people read; these are small files on a server meant for downloading, and two requests a second at most, once a day, is far less than one visitor's browser asks of a web page.
 - **Reservoirs first.** `pnpm scrape:local` publishes the reservoirs and starts their deploy as it does today, in about a minute, and only then collects the rivers, pushes them and starts a second deploy. A slow or failing ČHMÚ can never hold back the reservoirs, and each half runs even when the other failed.
 - **One file, overwritten.** `rivers/latest.json` replaces itself every day; the branch's history keeps the older days if a chart is ever wanted.
 - **Gaps.** A gauge whose file is missing, empty or unreadable keeps its entry from the previous `rivers/latest.json`, with its old time, so the 36-hour rule greys it by itself. If fewer than 70 % of the registered gauges give a value, or 10 files in a row fail, the run stops, writes nothing and fails.
-- **Who learns of a failure.** In the morning the command says so and ends with an error, which the scheduled task reports. On GitHub the `rivers` job fails and GitHub emails the owner; that can only happen on a day when the backup had to work. A river failure never holds back the reservoir data: GitHub's deploy runs when either job succeeded.
+- **Who learns of a failure.** The command says so and ends with an error, which the scheduled task reports. A river failure never holds back the reservoir data.
 - **New gauges.** Gauges in ČHMÚ's list that the registry lacks are named in the job's log and in `rivers/latest.json`, and not published until the registry is rebuilt.
 - **Builds without the network.** `pnpm dev:data` writes a river fixture, so CI and local builds never contact ČHMÚ. With no `rivers/latest.json` at all, every gauge is "Bez aktuálních dat" and the build still passes.
 
@@ -128,8 +128,7 @@ Rejected: collecting only on GitHub (the first draft of this decision: rivers wo
 ## Risks / Trade-offs
 
 - [ČHMÚ states CC BY 4.0 for its open data. An older terms document, quoted by another project as forbidding use for warnings and excessive automated download, is no longer at its address, and it is unclear whether it ever covered this feed] → Credit ČHMÚ with the licence on the page and in the methodology. The flood-stage ring only repeats ČHMÚ's own stage and names it; it can be dropped without touching the rest.
-- [GitHub's runners may be blocked, as at Povodí Ohře] → One manual run of the backup after it is merged. If ČHMÚ refuses the runners, the `rivers` job is removed and the owner is told: rivers then come from the owner's computer alone.
-- [The owner's computer is off for two days and the backup does not work] → Nothing is collected, and the 36-hour rule greys the whole map, with the headline "Aktuální data o řekách nejsou k dispozici".
+- [The owner's computer is off and nothing else collects] → The last values stay with their times; from 36 hours on the rule greys both maps, with the headline "Aktuální data o řekách nejsou k dispozici" on the river page. The morning run was missing on 3 days of 13 in December 2026. The owner accepted this by switching GitHub's collection off; `scrape.yml` can still collect the reservoirs by hand.
 - [A value is up to a day and a half old, and rivers change within hours] → The measurement time on every card, the collection time in the header, the sentence above the map, the link to ČHMÚ's current value, and grey after 36 hours.
 - [Visitors take "hodně vody" for "runnable"] → The note under the legend and on every card, no green, and a sentence in the methodology.
 - [Values are unvalidated] → "Data ČHMÚ bez záruky, neověřená" on the card and the page.
@@ -147,15 +146,16 @@ Rejected: collecting only on GitHub (the first draft of this decision: rivers wo
 | 2026-12-29 | Paddling rivers come first when not all gauges fit |
 | 2026-12-29 | Collection once a day is enough for now |
 | 2026-12-29 | Rivers are collected the way the reservoirs really are: by the scheduled task on the owner's computer, with GitHub as the backup (the owner's correction of the draft) |
+| 2026-12-29 | No collection on GitHub: the scheduled task on the owner's computer is the only one, for reservoirs and rivers |
 
 ## Rollout
 
-1. Registry and collection: one morning run from the owner's computer, one manual run of GitHub's backup, and new instructions for the scheduled task.
+1. Registry and collection: one morning run from the owner's computer and new instructions for the scheduled task.
 2. The list on `/reky/`, without a link from the header.
 3. Map and zoom.
 4. Header switch, methodology text, sitemap. This is the launch.
 
-Rollback: remove the header link, the river half of `pnpm scrape:local` and the `rivers` job, and give the scheduled task its old instructions; the reservoir page does not depend on any of them.
+Rollback: remove the header link, the river half of `pnpm scrape:local`, and give the scheduled task its old instructions; the reservoir page does not depend on any of them.
 
 ## Appendix: paddling rivers
 
