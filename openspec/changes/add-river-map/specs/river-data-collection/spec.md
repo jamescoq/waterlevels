@@ -7,19 +7,19 @@ Collects the level and flow of ČHMÚ's river gauges once a day from ČHMÚ's op
 ## ADDED Requirements
 
 ### Requirement: Daily river collection
-The system SHALL collect the river gauges once per Prague calendar day and store the result as `rivers/latest.json` on the `data` branch: for every registered gauge the newest level and the newest flow of the day's file with their time, the change of each over the 3 hours before it, and ČHMÚ's affected flag. The command that collects the reservoirs from the owner's computer SHALL collect the rivers too, after it has published the reservoirs, and publish them. The daily workflow on GitHub SHALL collect them as the backup. A run that finds a collection from the same Prague day MUST make no request to ČHMÚ. Forks of the repository MUST NOT contact ČHMÚ.
+The system SHALL collect the river gauges once per Prague calendar day and store the result as `rivers/latest.json` on the `data` branch: for every registered gauge the newest level and the newest flow of the day's file with their time, the change of each over the 3 hours before it, and ČHMÚ's affected flag. The command that collects the reservoirs from the owner's computer SHALL collect the rivers too, after it has published the reservoirs, and publish them. No workflow on GitHub SHALL collect them. A run that finds a collection from the same Prague day MUST make no request to ČHMÚ. Forks of the repository MUST NOT contact ČHMÚ.
 
 #### Scenario: Morning run from the owner's computer
 - **WHEN** the owner's scheduled task runs the local collection and ČHMÚ answers
 - **THEN** the reservoir data are published first, then `rivers/latest.json` holds, for every gauge whose file had a value, the newest one, and the site is deployed with it
 
-#### Scenario: GitHub after the morning run
-- **WHEN** GitHub's daily workflow runs on a day when the rivers were already collected
+#### Scenario: Second run of the day
+- **WHEN** the local collection runs again on a day when the rivers were already collected
 - **THEN** it sends no request to ČHMÚ and succeeds
 
 #### Scenario: Computer off
-- **WHEN** no local run happened that day and GitHub's daily workflow runs
-- **THEN** the workflow collects the rivers and the site is deployed with them
+- **WHEN** no local run happened that day
+- **THEN** the site keeps the last collected values with their times, and a gauge whose value is older than 36 hours is "Bez aktuálních dat"
 
 #### Scenario: Newest value
 - **WHEN** a gauge's file ends with a level of 103 cm and a flow of 2,65995 m³/s at 09:30 UTC
@@ -73,12 +73,8 @@ The gauges, their names, positions, flood thresholds, usual flows and order on t
 - **THEN** rebuilding the registry fails and names the entry
 
 ### Requirement: River failure is contained
-A failed river collection MUST NOT stop the reservoir data from being stored and deployed, and a failed reservoir collection MUST NOT stop the rivers. A failure SHALL be reported: by the local command's error, and on GitHub by a failed job so the owner is emailed. The site SHALL build when `rivers/latest.json` does not exist, with every gauge "Bez aktuálních dat".
+A failed river collection MUST NOT stop the reservoir data from being stored and deployed, and a failed reservoir collection MUST NOT stop the rivers. A failure SHALL be reported by the local command's error. The site SHALL build when `rivers/latest.json` does not exist, with every gauge "Bez aktuálních dat".
 
 #### Scenario: ČHMÚ unreachable in the morning
 - **WHEN** the local run publishes the reservoirs and the river collection then fails
 - **THEN** the site shows the day's reservoir data and the previous river data, and the command ends with an error that names the river collection
-
-#### Scenario: ČHMÚ unreachable for the backup
-- **WHEN** GitHub's river job fails and its reservoir job succeeds
-- **THEN** the site is deployed with the reservoir data, and the owner gets GitHub's email about the failed job
