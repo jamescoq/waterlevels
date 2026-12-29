@@ -3,7 +3,7 @@
  * gauge, then cities, then rivers at wide views or gauges from 3×. A name is left out when its
  * box would touch a mark, another name or the map's edge. Pure: positions are screen pixels.
  */
-import { NO_RIVER_NAME } from "../../shared/rivers.ts";
+import { NO_RIVER_NAME } from "../../shared/pages.ts";
 
 export interface LabelMark {
   /** Centre of the mark on screen. */

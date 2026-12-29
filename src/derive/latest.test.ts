@@ -259,6 +259,19 @@ describe("buildLatest", () => {
     expect(latest.map.desktop.width).toBe(880);
   });
 
+  it("gives each placed station its true place, within 16 px of its circle", () => {
+    const latest = buildLatest({ registry, overrides, snapshots: [today], now });
+    for (const s of latest.stations) {
+      expect(s.place === null, s.id).toBe(s.desktop === null);
+      if (!s.place || !s.desktop || !s.phone) continue;
+      expect(Math.hypot(s.desktop.x - s.place.x, s.desktop.y - s.place.y)).toBeLessThan(16.2);
+      const phone = 358 / 880;
+      expect(Math.hypot(s.phone.x - s.place.x * phone, s.phone.y - s.place.y * phone)).toBeLessThan(
+        16.2,
+      );
+    }
+  });
+
   it("stays under 50 KB gzipped", () => {
     const latest = buildLatest({ registry, overrides, snapshots: [dayBefore(today), today], now });
     expect(gzipSync(JSON.stringify(latest)).length).toBeLessThan(50 * 1024);

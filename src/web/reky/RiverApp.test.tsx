@@ -51,7 +51,7 @@ const resizeTo = (width: number, phone: boolean, first: "layout" | "size") => {
   for (const step of first === "layout" ? [layout, size] : [size, layout]) step();
 };
 const zoomOf = (container: Element) =>
-  Number(container.querySelector<HTMLElement>(".rmap")!.dataset.zoom);
+  Number(container.querySelector<HTMLElement>(".zoom-map")!.dataset.zoom);
 const placeOf = (mark: HTMLElement) => [parseFloat(mark.style.left), parseFloat(mark.style.top)];
 
 beforeEach(() => {
@@ -81,7 +81,7 @@ beforeEach(() => {
   Object.defineProperty(HTMLElement.prototype, "clientWidth", {
     configurable: true,
     get(this: HTMLElement) {
-      return this.classList.contains("rmap") ? mapWidth : 0;
+      return this.classList.contains("zoom-map") ? mapWidth : 0;
     },
   });
 });
@@ -106,6 +106,17 @@ const openFromList = (container: Element, slug: string) => {
 };
 const countLine = (container: Element) => plain(container.querySelector(".map-count")?.textContent);
 
+describe("way back to the list (map-controls spec)", () => {
+  it("keeps the rows added by Zobrazit další", () => {
+    const { container } = show();
+    fireEvent.click(screen.getByRole("button", { name: "Zobrazit další" }));
+    expect(visibleRows(container)).toHaveLength(160);
+    fireEvent.click(visibleRows(container)[100]!.querySelector("button")!);
+    fireEvent.click(screen.getByRole("button", { name: "← Zpět na seznam" }));
+    expect(visibleRows(container)).toHaveLength(160);
+  });
+});
+
 describe("river page (river-map spec, Headline and notes; data-transparency spec)", () => {
   it("offers the switch back to the reservoirs and marks the rivers as current", () => {
     show();
@@ -118,32 +129,70 @@ describe("river page (river-map spec, Headline and notes; data-transparency spec
     expect(links.map((a) => a.getAttribute("aria-current"))).toEqual([null, "page"]);
   });
 
-  it("shows the wordmark, the collection time, the headline and both notes", () => {
+  it("shows the wordmark, the collection time, the headline and the note", () => {
     show();
     expect(screen.getByRole("banner").textContent).toContain("Stav řek");
     expect(plain(screen.getByRole("banner").textContent)).toContain(
       "Aktualizováno 29. 12. 2026, 11:33",
     );
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(view.headline);
-    expect(view.headline).toMatch(/^Hodně vody teče na \d+ z \d+ porovnaných stanic$/);
-    screen.getByText(
-      "Mapa porovnává průtok s tím, co stanicí běžně teče během roku. Neříká, jestli je řeka sjízdná.",
+    expect(view.headline).toMatch(/^Na \d+ z \d+ stanic je vysoký průtok$/);
+    expect(document.querySelector("#headline .accent")!.textContent).toBe(
+      `${view.counts.high} z ${view.counts.low + view.counts.usual + view.counts.high}`,
     );
     screen.getByText(
-      "Stav se načítá jednou denně. Řeky se mění rychle, aktuální hodnotu najdete u ČHMÚ.",
+      "Průtok porovnáváme s tím, co je na stanici během roku běžné. Neříká, jestli je řeka sjízdná. " +
+        "Stav se načítá jednou denně, aktuální hodnotu najdete u ČHMÚ.",
     );
   });
 
-  it("explains each state in the legend, with its count", () => {
+  it("counts each state above the map and explains it in the legend under it", () => {
     show();
-    const legend = screen.getByRole("list", { name: "Legenda: stavy stanic a jejich počty" });
-    const text = plain(legend.textContent);
-    expect(text).toContain(`Málo vody ${view.counts.low}, jako v nejsušší čtvrtině roku`);
-    expect(text).toContain(`Běžně vody ${view.counts.usual}, prostřední polovina roku`);
-    expect(text).toContain(`Hodně vody ${view.counts.high}, jako v nejvodnější čtvrtině roku`);
-    expect(text).toContain("chybí průtok nebo běžné hodnoty");
-    expect(text).toContain("měření je starší než 36 hodin");
-    expect(text).toContain(`Povodňový stupeň ${view.counts.flood}, podle ČHMÚ`);
+    const counts = screen.getByRole("list", { name: "Počty stanic podle stavu" });
+    expect(
+      within(counts)
+        .getAllByRole("listitem")
+        .map((li) => plain(li.textContent)),
+    ).toEqual([
+      `${view.counts.high} vysoký průtok`,
+      `${view.counts.usual} běžný průtok`,
+      `${view.counts.low} nízký průtok`,
+      `${view.counts["no-comparison"]} bez srovnání`,
+    ]);
+    const legend = screen.getByRole("list", { name: "Legenda" });
+    expect(
+      within(legend)
+        .getAllByRole("listitem")
+        .map((li) => plain(li.textContent)),
+    ).toEqual([
+      "Vysoký průtokjako v nejvodnější čtvrtině roku",
+      "Běžný průtokprostřední polovina roku",
+      "Nízký průtokjako v nejsušší čtvrtině roku",
+      "Bez srovnáníchybí průtok nebo běžné hodnoty",
+      "Bez aktuálních datměření je starší než 36 hodin",
+      "Povodňový stupeňpodle ČHMÚ",
+    ]);
+    expect(within(legend).queryByRole("button")).toBeNull();
+  });
+
+  it("counts flood stages and old data above the map only when there are some", () => {
+    show(
+      withGauge("sazava-kacov", (g) => {
+        g.floodStage = 1;
+      }),
+    );
+    expect(
+      plain(screen.getByRole("list", { name: "Počty stanic podle stavu" }).textContent),
+    ).toMatch(/bez srovnání1 povodňový stupeň$/);
+    cleanup();
+    show(
+      withGauge("sazava-kacov", (g) => {
+        g.reading = null;
+      }),
+    );
+    expect(
+      plain(screen.getByRole("list", { name: "Počty stanic podle stavu" }).textContent),
+    ).toMatch(/bez srovnání1 bez aktuálních dat$/);
   });
 
   it("credits ČHMÚ with the licence and the map's sources", () => {
@@ -209,7 +258,7 @@ describe("list, search and filter (river-map spec)", () => {
     const { container } = show();
     search("Kácov");
     expect(plain(visibleRows(container)[0]!.textContent)).toMatch(
-      /^SázavaKácovBěžně vody5,20 m³\/s$/,
+      /^SázavaKácovBěžný průtok5,20 m³\/s$/,
     );
     search("Humenice");
     expect(plain(visibleRows(container)[0]!.textContent)).toMatch(
@@ -241,9 +290,9 @@ describe("list, search and filter (river-map spec)", () => {
     expect(screen.queryByRole("button", { name: "Zobrazit další" })).toBeNull();
   });
 
-  it("filters map and list by a legend entry, and clears on a second activation", () => {
+  it("filters map and list by a count above the map, and clears on a second activation", () => {
     const { container } = show();
-    const high = screen.getByRole("button", { name: /^Hodně vody/ });
+    const high = screen.getByRole("button", { name: /vysoký průtok$/ });
     expect(high.getAttribute("aria-pressed")).toBe("false");
     expect(countLine(container)).toMatch(
       /^Zobrazeno \d+ z 548 stanic ve výřezu, přibližte pro další$/,
@@ -252,12 +301,12 @@ describe("list, search and filter (river-map spec)", () => {
     fireEvent.click(high);
     expect(high.getAttribute("aria-pressed")).toBe("true");
     expect(rows(container)).toHaveLength(view.counts.high);
-    expect(rows(container).every((li) => li.textContent!.includes("Hodně vody"))).toBe(true);
+    expect(rows(container).every((li) => li.textContent!.includes("Vysoký průtok"))).toBe(true);
     expect(countLine(container)).toMatch(
       new RegExp(`^Zobrazeno \\d+ z ${view.counts.high} stanic ve výřezu`),
     );
     for (const mark of container.querySelectorAll(".gauge-mark")) {
-      expect(mark.getAttribute("aria-label")).toContain("Hodně vody");
+      expect(mark.getAttribute("aria-label")).toContain("Vysoký průtok");
     }
 
     fireEvent.click(high);
@@ -266,22 +315,34 @@ describe("list, search and filter (river-map spec)", () => {
   });
 
   it("says when no gauge of the filter is in view", () => {
-    const { container } = show();
-    expect(view.counts.flood).toBe(0);
-    fireEvent.click(screen.getByRole("button", { name: /^Povodňový stupeň/ }));
+    const { container } = show(
+      withGauge("sazava-kacov", (g) => {
+        g.floodStage = 1;
+      }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: /^1 povodňový stupeň$/ }));
+    expect(rows(container)).toHaveLength(1);
+    fireEvent.change(screen.getByRole("combobox", { name: "Povodí" }), {
+      target: { value: "odry" },
+    });
     expect(countLine(container)).toBe("Ve výřezu žádná taková stanice není");
     screen.getByText("Nic neodpovídá. Zkuste jiný název nebo zrušte filtr.");
   });
 
-  it("narrows the list to the gauges in the map's view", () => {
+  it("narrows the list to the chosen basin and to the map's view", () => {
     const { container } = show();
     fireEvent.change(screen.getByRole("combobox", { name: "Povodí" }), {
       target: { value: "odry" },
     });
+    // The chosen basin alone, although the map around it shows gauges of others.
+    const odry = rivers.gauges.filter((g) => g.area === "odry").length;
+    expect(rows(container)).toHaveLength(odry);
+    for (let i = 0; i < 3; i++) fireEvent.click(screen.getByRole("button", { name: "Přiblížit" }));
+    expect(rows(container)).toHaveLength(odry);
     fireEvent.click(screen.getByRole("checkbox", { name: "Jen stanice ve výřezu mapy" }));
-    const listed = rows(container).length;
-    expect(listed).toBeGreaterThanOrEqual(rivers.gauges.filter((g) => g.area === "odry").length);
-    expect(listed).toBeLessThan(rivers.gauges.length / 2);
+    expect(rows(container).length).toBeLessThan(odry);
+    expect(rows(container).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Jen stanice ve výřezu mapy" }));
     expect(rows(container).some((li) => li.textContent!.includes("Opava"))).toBe(true);
     expect(rows(container).some((li) => li.textContent!.includes("Berounka"))).toBe(false);
   });
@@ -294,7 +355,7 @@ describe("gauge card (river-map and river-status specs)", () => {
     const card = within(screen.getByRole("article"));
     expect(card.getByRole("heading", { level: 2 }).textContent).toBe("Sázava");
     card.getByText("Kácov · povodí Vltavy");
-    card.getByText("Běžně vody");
+    card.getByText("Běžný průtok");
     card.getByText(/^Aspoň tolik vody tu teče asi \d+ dní v roce\.$/);
     const text = plain(screen.getByRole("article").textContent);
     expect(text).toContain("Průtok5,20 m³/s");
@@ -316,10 +377,10 @@ describe("gauge card (river-map and river-status specs)", () => {
       expect(scale).toContain(String(flow).replace(".", ","));
     }
     // The list is replaced by the card, and the mark is on the map.
-    expect(container.querySelector(".gauge-list")).toBeNull();
+    expect(container.querySelector(".gauge-list")!.closest("[hidden]")).not.toBeNull();
     expect(
       container.querySelector('.gauge-mark[aria-pressed="true"]')!.getAttribute("aria-label"),
-    ).toBe("Sázava – Kácov: Běžně vody");
+    ).toBe("Sázava – Kácov: Běžný průtok");
   });
 
   it("tells screen readers only the river, the gauge and the state", () => {
@@ -327,7 +388,7 @@ describe("gauge card (river-map and river-status specs)", () => {
     const live = container.querySelector('[aria-live="polite"]')!;
     expect(live.textContent).toBe("");
     openFromList(container, "sazava-kacov");
-    expect(live.textContent).toBe("Sázava – Kácov: Běžně vody");
+    expect(live.textContent).toBe("Sázava – Kácov: Běžný průtok");
   });
 
   it("says why a gauge has no comparison", () => {
@@ -383,11 +444,10 @@ describe("gauge card (river-map and river-status specs)", () => {
     screen.getByText("2. povodňový stupeň podle ČHMÚ v čase měření");
     screen.getByText("Měření může být ovlivněné (led, práce v korytě)");
     const mark = container.querySelector('.gauge-mark[aria-pressed="true"]')!;
-    expect(mark.getAttribute("aria-label")).toBe("Sázava – Kácov: Běžně vody, 2. povodňový stupeň");
-    expect(mark.classList.contains("flood")).toBe(true);
-    expect(plain(screen.getByRole("button", { name: /^Povodňový stupeň/ }).textContent)).toContain(
-      "1",
+    expect(mark.getAttribute("aria-label")).toBe(
+      "Sázava – Kácov: Běžný průtok, 2. povodňový stupeň",
     );
+    expect(mark.classList.contains("flood")).toBe(true);
   });
 
   it("words an unknown change", () => {
@@ -406,7 +466,7 @@ describe("gauge card (river-map and river-status specs)", () => {
     openFromList(container, "sazava-kacov");
     fireEvent.click(screen.getByRole("button", { name: "← Zpět na seznam" }));
     expect(screen.queryByRole("article")).toBeNull();
-    expect(container.querySelector(".gauge-list")).not.toBeNull();
+    expect(container.querySelector(".gauge-list")!.closest("[hidden]")).toBeNull();
     expect(location.search).toBe("");
 
     openFromList(container, "sazava-kacov");
@@ -586,16 +646,13 @@ describe("map (river-map spec, Zoom and pan; Which gauges are shown)", () => {
     expect(zoomOf(container)).toBe(1);
   });
 
-  it("drops the highlight when a gauge of another basin is chosen in the list", async () => {
+  it("keeps the basin when one of its gauges is chosen in the list", async () => {
     const { container } = show();
     choose("vltavy");
     await waitFor(() => expect(highlight(container)).not.toBeNull());
     openFromList(container, "sazava-kacov");
     expect(basinMenu().value).toBe("vltavy");
-    fireEvent.click(screen.getByRole("button", { name: /Zpět na seznam|Zavřít/ }));
-    openFromList(container, "opava-karlovice");
-    expect(basinMenu().value).toBe("");
-    expect(highlight(container)).toBeNull();
+    expect(highlight(container)).not.toBeNull();
   });
 
   it("moves to a gauge chosen in the list, also one that never fits among its neighbours", () => {
@@ -672,7 +729,9 @@ describe("map (river-map spec, Zoom and pan; Which gauges are shown)", () => {
     phoneLayout = false;
     act(() => layoutListeners.forEach((listener) => listener()));
     const height = (358 * 505.4) / 880;
-    const transform = container.querySelector(".rmap svg.layers > g")!.getAttribute("transform")!;
+    const transform = container
+      .querySelector(".zoom-map svg.layers > g")!
+      .getAttribute("transform")!;
     const [, ty] = /translate\(([-\d.]+) ([-\d.]+)\) scale\(([\d.]+)\)/.exec(transform)!.slice(1);
     const scale = Number(/scale\(([\d.]+)\)/.exec(transform)![1]);
     // The frame's lower edge is not above the map's lower edge.
@@ -704,7 +763,7 @@ describe("map (river-map spec, Zoom and pan; Which gauges are shown)", () => {
 
   it("jumps on a double click when reduced motion is set", () => {
     const { container } = show();
-    fireEvent.dblClick(container.querySelector(".rmap")!, { clientX: 500, clientY: 280 });
+    fireEvent.dblClick(container.querySelector(".zoom-map")!, { clientX: 500, clientY: 280 });
     expect(zoomOf(container)).toBe(2);
   });
 

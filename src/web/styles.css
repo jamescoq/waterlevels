@@ -201,16 +201,29 @@ button {
   padding: 0;
   list-style: none;
 }
+/* A button of the map: it narrows the map and the list to what it counts. */
 .chip {
+  --chip: var(--bg-panel);
+  --chip-edge: var(--border-soft);
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 8px 14px;
   border-radius: 999px;
-  background: var(--bg-panel);
-  border: 1px solid var(--border-soft);
+  background: var(--chip);
+  border: 1px solid var(--chip-edge);
   font-size: 14px;
   color: var(--text-2);
+}
+button.chip {
+  cursor: pointer;
+}
+button.chip:hover {
+  --chip-edge: #2e4a68;
+}
+.chip[aria-pressed="true"] {
+  --chip: #17324e;
+  --chip-edge: #5b95cc;
 }
 .chip strong {
   color: var(--text-strong);
@@ -257,28 +270,126 @@ button {
   box-shadow: var(--shadow-panel);
 }
 
-/* Map */
-.map {
+.side-panel:focus {
+  outline: none;
+}
+
+/* Map (map-controls spec), the same on both pages */
+.map-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.zoom-buttons {
+  display: flex;
+  gap: 6px;
+}
+.map-tools button,
+.map-tools select {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-panel);
+  background: var(--bg-panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.map-tools button:hover:not(:disabled),
+.map-tools select:hover {
+  border-color: #2e4a68;
+}
+.map-tools button:hover:not(:disabled) {
+  background: #102338;
+}
+.map-tools button:disabled {
+  color: #6f8299;
+  cursor: default;
+}
+/* The arrow is drawn here: browsers leave different room for their own beside the text. */
+.map-tools select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23a9bcd2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+.map-tools select:hover {
+  background-color: #102338;
+}
+.zoom-map {
   position: relative;
   width: 100%;
-  container-type: inline-size;
+  aspect-ratio: var(--frame);
+  /* Not "hidden": the browser would scroll the map to a focused mark at its edge. */
+  overflow: hidden;
+  overflow: clip;
+  border-radius: 14px;
+  /* The circles' order stays inside the map: a phone's card is a sheet over them. */
+  isolation: isolate;
+  /* One finger scrolls the page until the map is zoomed in; then it pans the map. */
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
 }
-/* Until the map's shapes load, the relief alone: in the prerendered HTML, so the largest image
-   of the page does not wait for the script. Same files as the map draws (MapPanel). */
-.map-placeholder {
-  background: url("/map/hillshade-1760.webp") 0 0 / 100% 100% no-repeat;
+.zoom-map.zoomed {
+  touch-action: none;
 }
-@media (max-width: 640px) {
-  .map-placeholder {
-    background-image: url("/map/hillshade-880.webp");
-  }
+.zoom-map:active {
+  cursor: grabbing;
 }
-.map svg.layers {
+.zoom-map svg.layers {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  overflow: visible;
+}
+/* Until the map is drawn, the relief alone: in the prerendered HTML, so the largest image of
+   the page does not wait for the script. Same files as the map draws (map/MapLayers.tsx). The
+   height is given, not "auto": rounded down, the map's own relief would count as a larger image
+   and the page as slower than it is. */
+.map-placeholder {
+  background: url("/map/hillshade-1760.webp") center / 100% var(--relief) no-repeat;
+}
+@media (max-width: 640px) {
+  .zoom-map {
+    aspect-ratio: var(--frame-phone);
+  }
+  .map-placeholder {
+    background-image: url("/map/hillshade-880.webp");
+    background-size: 100% var(--relief-phone);
+  }
+}
+/* The basin chosen in the menu: outlined, with the rest of the map stepped back. */
+.around-basin {
+  fill: #07111f;
+  fill-opacity: 0.62;
+}
+.basin {
+  fill: #4fb3f0;
+  fill-opacity: 0.1;
+  stroke: #9fdcff;
+  stroke-linejoin: round;
+}
+.map-name {
+  position: absolute;
+  z-index: 1;
+  font-size: 11px;
+  line-height: 14px;
+  white-space: nowrap;
+  color: var(--text-3);
+  text-shadow:
+    0 0 3px #0a1727,
+    0 0 3px #0a1727,
+    0 0 2px #0a1727;
+  pointer-events: none;
 }
 .resbtn {
   position: absolute;
@@ -295,6 +406,14 @@ button {
   outline: 2px solid var(--text);
   outline-offset: 4px;
   border-radius: 50%;
+}
+/* Not of the Povodí chosen in the menu. */
+.resbtn.outside {
+  opacity: 0.35;
+}
+.resbtn.outside:hover,
+.resbtn.outside:focus-visible {
+  opacity: 1;
 }
 .disc {
   position: relative;
@@ -458,45 +577,82 @@ button {
   color: var(--text-muted);
 }
 
-/* Tabs */
-.tabs {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px;
-  padding: 4px;
-  border-radius: 14px;
-  background: var(--bg-inset);
-  border: 1px solid var(--border-soft);
-}
-.tabs button {
-  min-height: 44px;
-  border: 0;
-  border-radius: 10px;
-  font-size: 13.5px;
-  font-weight: 600;
-  white-space: nowrap;
-  background: transparent;
-  color: var(--text-3);
-  cursor: pointer;
-}
-.tabs button[aria-pressed="true"] {
-  background: #1b3553;
-  color: var(--text-strong);
-  box-shadow: inset 0 0 0 1px #3a6a98;
-}
-
 /* List */
 .list {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
-.hint {
+.list-search {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-panel);
+  background: var(--bg-inset);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+}
+.list-search::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+.list-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.in-view {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  font-size: 13px;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.in-view input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #3db9f2;
+}
+.list-count,
+.empty-list {
   margin: 0;
   font-size: 13px;
-  line-height: 1.45;
   color: var(--text-muted);
 }
+.empty-list {
+  padding: 12px 4px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.more,
+.to-list {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-panel);
+  background: var(--bg-inset);
+  color: var(--link);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.more:hover,
+.to-list:hover {
+  color: var(--link-hover);
+  border-color: #2e4a68;
+}
+
 .list-scroll {
   /* Positioned so the rows' visually hidden text is laid out and clipped inside the
      scroll box instead of stretching the page below the footer. */
@@ -550,10 +706,6 @@ button {
 .row.hovered {
   background: #15304b;
   border-color: var(--c);
-}
-.row.selected {
-  background: #102338;
-  border-color: #2e4a68;
 }
 .row .name {
   display: block;
@@ -762,12 +914,6 @@ button {
 }
 .link-btn:hover {
   color: var(--link-hover);
-}
-.empty-card {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--text-muted);
 }
 
 /* Fill history */
@@ -1035,12 +1181,6 @@ button {
   margin: 0;
 }
 
-.loading,
-.load-error {
-  font-size: 15px;
-  color: var(--text-muted);
-}
-
 @keyframes drift {
   from {
     transform: translateX(0);
@@ -1156,12 +1296,28 @@ button {
     font-size: 14px;
   }
   .chips {
-    gap: 6px;
+    gap: 0 6px;
+    margin: 0;
   }
+  /* 44 px to touch, drawn as a pill of 32. */
   .chip {
-    padding: 5px 10px;
+    position: relative;
+    z-index: 0;
+    min-height: 44px;
+    padding: 0 10px;
+    border: 0;
+    background: none;
     font-size: 12.5px;
     gap: 6px;
+  }
+  .chip::before {
+    content: "";
+    position: absolute;
+    inset: 6px 0;
+    z-index: -1;
+    border-radius: 999px;
+    background: var(--chip);
+    border: 1px solid var(--chip-edge);
   }
   .main {
     flex-direction: column;
@@ -1206,6 +1362,38 @@ button {
   }
   .list-scroll {
     max-height: 60vh;
+  }
+  .map-tools button,
+  .map-tools select {
+    min-width: 44px;
+    height: 44px;
+  }
+  .in-view,
+  .more,
+  .to-list,
+  .link-btn {
+    min-height: 44px;
+  }
+  /* Safari zooms the page when a field with smaller text gets the focus. */
+  .list-search {
+    font-size: 16px;
+  }
+  /* The card is a sheet over at most the lower half of the screen; the map stays above it. */
+  .side-panel.has-card {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    width: auto;
+    max-height: 50vh;
+    max-height: 50dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 24px 24px 0 0;
+  }
+  .page.with-sheet {
+    padding-bottom: 52vh;
   }
   .card {
     gap: 12px;

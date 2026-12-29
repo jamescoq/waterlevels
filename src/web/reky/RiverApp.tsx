@@ -1,5 +1,5 @@
-/** The river page (river-map spec): headline, zoomable map, legend as filter, list and card. */
-import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
+/** The river page (river-map spec): headline, counts as filter, zoomable map, list and card. */
+import { useEffect, useMemo, useState } from "preact/hooks";
 import { loadRivers } from "./data.ts";
 import { GaugeCard } from "./GaugeCard.tsx";
 import { gaugeUrl, resolveGauge } from "./location.ts";
@@ -9,18 +9,24 @@ import { RiverMap, type MapFocus } from "./RiverMap.tsx";
 import {
   LEAD,
   LEGEND,
-  ONCE_A_DAY,
   buildRiverView,
+  countedStates,
   gaugeAria,
   matchesFilter,
+  stationsText,
   type RiverFilter,
   type ViewGauge,
 } from "./view.ts";
 import { Footer } from "../components/Footer.tsx";
 import { Header } from "../components/Header.tsx";
 import { pageNow } from "../data.ts";
-import { PHONE_QUERY, usePhone } from "../usePhone.ts";
-import { gaugeSlug, type Rivers } from "../../shared/rivers.ts";
+import { FilterChips } from "../map/FilterChips.tsx";
+import { KeptList } from "../map/KeptList.tsx";
+import { ListTools } from "../map/ListTools.tsx";
+import { useCard } from "../map/useCard.ts";
+import { useListFilter } from "../map/useListFilter.ts";
+import { usePhone } from "../usePhone.ts";
+import type { Rivers } from "../../shared/rivers.ts";
 
 const czech = new Intl.Collator("cs");
 /** By river in Czech order, then the gauge with the larger mean flow first. */
@@ -28,8 +34,11 @@ const listOrder = (a: ViewGauge, b: ViewGauge) =>
   czech.compare(a.river, b.river) ||
   (b.meanFlow ?? -1) - (a.meanFlow ?? -1) ||
   czech.compare(a.name, b.name);
-/** "Sázava" matches "sazava": no case, no diacritics. */
-const folded = (text: string) => gaugeSlug("", text);
+
+/** The mark beside a count and in the legend; the flood ring needs a mark to stand around. */
+const LegendMark = ({ of }: { of: RiverFilter }) => (
+  <Mark state={of === "flood" ? "usual" : of} flood={of === "flood"} />
+);
 
 export function RiverApp({
   load = loadRivers,
@@ -50,14 +59,8 @@ export function RiverApp({
   const [focus, setFocus] = useState<MapFocus | null>(
     initialSelected ? { slug: initialSelected, seq: 1, animate: false } : null,
   );
-  const [filter, setFilter] = useState<RiverFilter | null>(null);
-  const [query, setQuery] = useState("");
-  const [onlyInView, setOnlyInView] = useState(false);
-  const [inView, setInView] = useState<ReadonlySet<string> | null>(null);
-  // The map reports its view on every move; the list needs it only while the checkbox is on.
-  const latestInView = useRef<ReadonlySet<string> | null>(null);
-  const wantsInView = useRef(false);
-  const panel = useRef<HTMLElement>(null);
+  const list = useListFilter<RiverFilter>();
+  const { filter } = list;
   const phone = usePhone();
 
   useEffect(() => {
@@ -81,114 +84,80 @@ export function RiverApp({
 
   const view = useMemo(() => (rivers ? buildRiverView(rivers, now()) : null), [rivers, now]);
   const sorted = useMemo(() => (view ? [...view.gauges].sort(listOrder) : []), [view]);
-  const listed = useMemo(() => {
-    const words = folded(query);
-    return sorted.filter(
-      (g) =>
-        matchesFilter(g, filter) &&
-        (!onlyInView || inView === null || inView.has(g.slug)) &&
-        (words === "" || folded(`${g.river} ${g.name}`).includes(words)),
-    );
-  }, [sorted, filter, query, onlyInView, inView]);
+  const listed = useMemo(
+    () =>
+      sorted.filter(
+        (g) => matchesFilter(g, filter) && list.lists(g.slug, g.area, `${g.river} ${g.name}`),
+      ),
+    [sorted, filter, list.query, list.area, list.inView],
+  );
   const chosen = selected ? (view?.gauges.find((g) => g.slug === selected) ?? null) : null;
 
-  const onInView = useCallback((slugs: ReadonlySet<string>) => {
-    latestInView.current = slugs;
-    if (wantsInView.current) setInView(slugs);
-  }, []);
-  const toggleInView = (on: boolean) => {
-    wantsInView.current = on;
-    setOnlyInView(on);
-    setInView(on ? latestInView.current : null);
-  };
-
-  /** On a phone the card is a sheet over the lower half: bring the map above it. */
-  const mapAboveSheet = () => {
-    if (typeof matchMedia === "function" && matchMedia(PHONE_QUERY).matches) {
-      document.querySelector(".rmap")?.scrollIntoView({ block: "start" });
-    }
-  };
-  // A shared link opens with its card: the gauge's mark must not start under the sheet.
-  // Only for the card the page opened with; later ones are scrolled by select().
-  const opened = useRef(false);
-  useEffect(() => {
-    if (opened.current || !chosen) return;
-    opened.current = true;
-    requestAnimationFrame(mapAboveSheet);
+  const card = useCard(chosen !== null, () => {
+    setSelected(null);
+    history.replaceState(null, "", gaugeUrl(null, location));
   });
-
   const select = (slug: string, from: "map" | "list") => {
-    opened.current = true;
     setSelected(slug);
     if (from === "list") {
       setFocus((last) => ({ slug, seq: (last?.seq ?? 0) + 1, animate: true }));
     }
     // Replace, not push: the back button leaves the page instead of stepping through gauges.
     history.replaceState(null, "", gaugeUrl(slug, location));
-    requestAnimationFrame(() => {
-      // The row is gone once the card replaces the list; keep keyboard users in the card.
-      if (from === "list") document.getElementById("card-title")?.focus({ preventScroll: true });
-      mapAboveSheet();
-    });
+    card.shown(from);
   };
-  const close = useCallback(() => {
-    setSelected(null);
-    history.replaceState(null, "", gaugeUrl(null, location));
-    requestAnimationFrame(() => panel.current?.focus({ preventScroll: true }));
-  }, []);
-
-  useEffect(() => {
-    if (selected === null) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") close();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [selected, close]);
 
   return (
-    <div class={`page reky${chosen && phone ? " with-sheet" : ""}`}>
+    <div class={`page reky${chosen ? " with-sheet" : ""}`}>
       <Header page="reky" lastSuccessfulFetch={view?.collectedAt ?? null} />
       {error && <p class="notice">Data se nepodařilo načíst. Zkuste stránku obnovit.</p>}
       {view && (
         <>
-          <section class="hero river-hero" aria-labelledby="headline">
-            <p class="eyebrow">Kolik vody teče v řekách ČR</p>
+          <section class="hero" aria-labelledby="headline">
+            <p class="eyebrow">Průtoky na řekách ČR</p>
             <h1 id="headline" class="headline">
-              {view.headline}
+              {view.headlineCount === null ? (
+                view.headline
+              ) : (
+                <>
+                  Na <span class="accent">{view.headlineCount}</span>
+                  {view.headline.slice(`Na ${view.headlineCount}`.length)}
+                </>
+              )}
             </h1>
             <p>{LEAD}</p>
-            <p>{ONCE_A_DAY}</p>
+            <FilterChips
+              label="Počty stanic podle stavu"
+              chips={countedStates(view.counts).map(({ key, label }) => ({
+                key,
+                count: view.counts[key],
+                label: label.toLowerCase(),
+                mark: <LegendMark of={key} />,
+              }))}
+              filter={filter}
+              onFilter={list.setFilter}
+            />
           </section>
           <div class="main">
             <RiverMap
               phone={phone}
               gauges={view.gauges}
               filter={filter}
+              area={list.area}
+              onArea={list.setArea}
               selected={selected}
               focus={focus}
               onSelect={(slug) => select(slug, "map")}
-              onInView={onInView}
+              onInView={list.onInView}
             >
-              <ul class="river-legend" aria-label="Legenda: stavy stanic a jejich počty">
+              <ul class="legend" aria-label="Legenda">
                 {LEGEND.map((entry) => (
                   <li key={entry.key}>
-                    <button
-                      type="button"
-                      aria-pressed={filter === entry.key}
-                      onClick={() => setFilter(filter === entry.key ? null : entry.key)}
-                    >
-                      <Mark
-                        state={entry.key === "flood" ? "usual" : entry.key}
-                        flood={entry.key === "flood"}
-                      />
-                      <span class="text">
-                        <span class="title">{entry.label}</span>{" "}
-                        <span class="count num">{view.counts[entry.key]}</span>
-                        <span class="visually-hidden">, </span>
-                        <span class="sub">{entry.hint}</span>
-                      </span>
-                    </button>
+                    <LegendMark of={entry.key} />
+                    <span>
+                      <span class="title">{entry.label}</span>
+                      <span class="sub">{entry.hint}</span>
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -201,8 +170,8 @@ export function RiverApp({
               </p>
             </RiverMap>
             <aside
-              ref={panel}
-              class={`side-panel river-panel${chosen ? " has-card" : ""}`}
+              ref={card.panel}
+              class={`side-panel${chosen ? " has-card" : ""}`}
               aria-label="Seznam stanic a detail"
               tabIndex={-1}
             >
@@ -210,18 +179,25 @@ export function RiverApp({
               <p class="visually-hidden" aria-live="polite">
                 {chosen ? gaugeAria(chosen) : ""}
               </p>
-              {chosen ? (
-                <GaugeCard key={chosen.slug} gauge={chosen} onClose={close} />
-              ) : (
+              {chosen && <GaugeCard key={chosen.slug} gauge={chosen} onClose={card.close} />}
+              <KeptList hidden={chosen !== null}>
                 <RiverList
                   gauges={listed}
-                  query={query}
-                  onQuery={setQuery}
-                  onlyInView={onlyInView}
-                  onOnlyInView={toggleInView}
+                  query={list.query}
+                  tools={
+                    <ListTools
+                      searchLabel="Hledat řeku nebo stanici"
+                      query={list.query}
+                      onQuery={list.setQuery}
+                      inViewLabel="Jen stanice ve výřezu mapy"
+                      onlyInView={list.onlyInView}
+                      onOnlyInView={list.setOnlyInView}
+                      count={stationsText(listed.length)}
+                    />
+                  }
                   onSelect={(slug) => select(slug, "list")}
                 />
-              )}
+              </KeptList>
             </aside>
           </div>
         </>

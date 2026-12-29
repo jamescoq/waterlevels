@@ -1,6 +1,6 @@
-import { historyPath, type History } from "../shared/history.ts";
+import type { History } from "../shared/history.ts";
 import type { Latest } from "../shared/latest.ts";
-import { stationIdFromPath, stationPath } from "../shared/pages.ts";
+import { HOME_TITLE, historyPath, stationIdFromPath, stationPath } from "../shared/pages.ts";
 
 /** Query parameter of the older shared station links (station-detail spec, "Old shared link"). */
 export const STATION_PARAM = "stanice";
@@ -45,6 +45,24 @@ export function selectionUrl(id: string, loc: Pick<Location, "search" | "hash">)
   params.delete(STATION_PARAM);
   const rest = params.toString();
   return `${stationPath(id)}${rest ? `?${rest}` : ""}${loc.hash}`;
+}
+
+/** The map's own address, once a station's card is closed; other query parameters stay. */
+export function homeUrl(loc: Pick<Location, "search" | "hash">): string {
+  const params = new URLSearchParams(loc.search);
+  params.delete(STATION_PARAM);
+  const rest = params.toString();
+  return `/${rest ? `?${rest}` : ""}${loc.hash}`;
+}
+
+/**
+ * A station's own page turns into the map when its card is closed: a bookmark or the browser's
+ * share button must not carry the station's name and address any more.
+ */
+export function becomeHome(doc: Document = document): void {
+  doc.title = HOME_TITLE;
+  const canonical = doc.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (canonical) canonical.href = new URL("/", canonical.href).href;
 }
 
 /**

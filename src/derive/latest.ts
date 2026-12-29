@@ -10,7 +10,12 @@ import {
 } from "./circles.ts";
 import { SOURCES, type SourceCode } from "../scraper/sources.ts";
 import { LatestSchema, type Latest, type LatestStation } from "../shared/latest.ts";
-import { DESKTOP_MAP_WIDTH, PHONE_MAP_WIDTH, mapFrame } from "../shared/projection.ts";
+import {
+  DESKTOP_MAP_WIDTH,
+  PHONE_MAP_WIDTH,
+  mapFrame,
+  type MapFrame,
+} from "../shared/projection.ts";
 import {
   isOverrideActive,
   type OverridesFile,
@@ -82,6 +87,7 @@ export function buildLatest({ registry, overrides, snapshots, now }: BuildLatest
       sourceName: SOURCES.find((s) => s.code === station.source)!.name,
       sourceStatus,
       sourceUrl: station.sourceUrl,
+      place: truePlace(desktopFrame, station),
       desktop: desktop.get(station.id) ?? null,
       phone: phone.get(station.id) ?? null,
       buildStatus: status,
@@ -129,6 +135,13 @@ export function buildLatest({ registry, overrides, snapshots, now }: BuildLatest
       (a, b) => (b.desktop?.r ?? 0) - (a.desktop?.r ?? 0) || a.id.localeCompare(b.id),
     ),
   });
+}
+
+/** Where the dam stands on the map, before its circle is moved away from its neighbours. */
+function truePlace(frame: MapFrame, station: Station): { x: number; y: number } | null {
+  if (station.lat === null || station.lon === null) return null;
+  const { x, y } = frame.project(station.lon, station.lat);
+  return { x: round(x, 1), y: round(y, 1) };
 }
 
 /**

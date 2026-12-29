@@ -3,7 +3,6 @@ import { useState } from "preact/hooks";
 import { gaugeUrl } from "./location.ts";
 import { Mark } from "./Mark.tsx";
 import {
-  AREA_LABEL,
   STATE_LABEL,
   changeText,
   daysSentence,
@@ -14,6 +13,7 @@ import {
 } from "./view.ts";
 import { formatDateTime } from "../format.ts";
 import { ExternalIcon, InfoIcon, LinkIcon } from "../icons.tsx";
+import { AREA_LABEL } from "../../shared/areas.ts";
 import { HIGH_FLOW_DAYS, LOW_FLOW_DAYS } from "../../shared/river-status.ts";
 
 export function GaugeCard({ gauge: g, onClose }: { gauge: ViewGauge; onClose: () => void }) {
@@ -44,7 +44,7 @@ export function GaugeCard({ gauge: g, onClose }: { gauge: ViewGauge; onClose: ()
 
   return (
     <article class="card gauge-card" aria-labelledby="card-title">
-      <button type="button" class="back" onClick={onClose}>
+      <button type="button" class="to-list" onClick={onClose}>
         ← Zpět na seznam
       </button>
       <div class="card-title">
@@ -155,7 +155,7 @@ function FlowScale({ flow, curve }: { flow: number; curve: [number, number][] })
     <div
       class="flow-scale"
       role="img"
-      aria-label={`Průtok ${flowText(flow)} na stupnici: málo vody je pod ${flowText(low)}, hodně vody nad ${flowText(high)}.`}
+      aria-label={`Průtok ${flowText(flow)} na stupnici: nízký je pod ${flowText(low)}, vysoký nad ${flowText(high)}.`}
     >
       <div class="bar">
         <span class="zone low" style={{ width: `${lowAt}%` }} />
@@ -168,9 +168,9 @@ function FlowScale({ flow, curve }: { flow: number; curve: [number, number][] })
         <span style={{ left: `${highAt}%` }}>{flowText(high)}</span>
       </div>
       <div class="zones">
-        <span>málo</span>
-        <span>běžně</span>
-        <span>hodně</span>
+        <span>nízký</span>
+        <span>běžný</span>
+        <span>vysoký</span>
       </div>
     </div>
   );

@@ -34,6 +34,8 @@ export const LatestStationSchema = z
     sourceStatus: z.enum(SOURCE_STATUSES),
     /** The station's page on its Povodí portal. */
     sourceUrl: z.url(),
+    /** True place in the 880 px map frame; null when it is not known. */
+    place: z.object({ x: z.number(), y: z.number() }).strict().nullable(),
     /** Positions on the 880 px desktop map and the 358 px phone map; null until placed. */
     desktop: circle.nullable(),
     phone: circle.nullable(),

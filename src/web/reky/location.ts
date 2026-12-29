@@ -2,7 +2,7 @@
  * The selected gauge in the address: /reky/?vodocet={slug} (river-map spec, "Link to a gauge").
  * The reservoirs' parameter `stanice` is not touched here.
  */
-import { GAUGE_PARAM, RIVERS_PATH, gaugeSlug } from "../../shared/rivers.ts";
+import { GAUGE_PARAM, RIVERS_PATH, gaugeSlug } from "../../shared/pages.ts";
 
 /**
  * The gauge the address points to, or null. A value written with capitals or diacritics is

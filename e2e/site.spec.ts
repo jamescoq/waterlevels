@@ -11,9 +11,10 @@ test.beforeEach(async ({ page }) => {
 
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1000) < 640;
 
+/** Back from a card to the list, when one is open. */
 const openList = async (page: Page) => {
-  const listTab = page.getByRole("button", { name: /^(Všechny nádrže|Seznam)$/ });
-  if ((await listTab.getAttribute("aria-pressed")) !== "true") await listTab.click();
+  const back = page.getByRole("link", { name: "← Zpět na seznam" });
+  if (await back.count()) await back.click();
 };
 
 const selectFromList = async (page: Page, name: RegExp) => {
@@ -80,7 +81,7 @@ test.describe("station pages and shared links (search-visibility spec, station-d
 });
 
 test.describe("keyboard use (site-accessibility spec, tasks 8.9)", () => {
-  test("select a station, switch tabs and reach the links with the keyboard alone", async ({
+  test("select a station, reach the links and close the card with the keyboard alone", async ({
     page,
   }) => {
     await page.goto("/");
@@ -101,6 +102,9 @@ test.describe("keyboard use (site-accessibility spec, tasks 8.9)", () => {
       if (/Živá data na webu Povodí|Odkaz na tuto nádrž/.test(label)) reached.add(label);
     }
     expect([...reached].sort()).toEqual(["Odkaz na tuto nádrž", "Živá data na webu Povodí"]);
+    await page.keyboard.press("Escape");
+    await expect(cardTitle(page)).toHaveCount(0);
+    await expect(page.locator(".side-panel")).toBeFocused();
   });
 });
 
@@ -175,7 +179,6 @@ test.describe("layout (site-availability spec)", () => {
 
   test("the page ends at the footer, with no empty space to scroll into", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: /^(Všechny nádrže|Seznam)$/ }).click();
     await expect(page.locator(".list .row").first()).toBeVisible();
     const { footerBottom, pageHeight } = await page.evaluate(() => ({
       footerBottom:
@@ -186,23 +189,110 @@ test.describe("layout (site-availability spec)", () => {
     expect(pageHeight).toBeLessThanOrEqual(Math.ceil(footerBottom) + 80);
   });
 
-  test("phones show the map above the sheet, which opens on the list", async ({ page }) => {
+  test("phones show the list under the map and a card over the lower half", async ({ page }) => {
     test.skip(!isPhone(page), "phone layout only");
     await page.goto("/");
-    await expect(page.getByRole("button", { name: "Seznam", exact: true })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
     const map = await page.getByRole("region", { name: "Mapa nádrží" }).boundingBox();
-    const sheet = await page
-      .getByRole("complementary", { name: "Detail a seznam nádrží" })
-      .boundingBox();
-    expect(map!.y + map!.height).toBeLessThanOrEqual(sheet!.y);
-    await page.locator(".resbtn").first().click();
-    await expect(page.getByRole("button", { name: "Detail" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
+    const panel = page.getByRole("complementary", { name: "Seznam nádrží a detail" });
+    expect(map!.y + map!.height).toBeLessThanOrEqual((await panel.boundingBox())!.y);
+    await selectFromList(page, /VD Orlík/);
+    await expect(cardTitle(page)).toBeVisible();
+    const screen = page.viewportSize()!;
+    const sheet = (await panel.boundingBox())!;
+    expect(sheet.height).toBeLessThanOrEqual(screen.height / 2 + 1);
+    expect(Math.round(sheet.y + sheet.height)).toBe(screen.height);
+    const circle = (await page.locator('.resbtn[aria-pressed="true"]').boundingBox())!;
+    expect(circle.y).toBeGreaterThanOrEqual(0);
+    expect(circle.y + circle.height).toBeLessThanOrEqual(sheet.y);
+    // The circles stay under the sheet, whatever their order on the map.
+    await page.evaluate(() =>
+      document.querySelector(".zoom-map")!.scrollIntoView({ block: "end" }),
     );
+    const top = await page.evaluate(
+      ([x, y]) => !!document.elementFromPoint(x!, y!)?.closest(".side-panel"),
+      [screen.width / 2, screen.height - 40],
+    );
+    expect(top).toBe(true);
+  });
+
+  test("controls are at least 44 px on a phone", async ({ page }) => {
+    test.skip(!isPhone(page), "phone layout only");
+    await page.goto("/");
+    const controls = [
+      page.getByRole("button", { name: "Přiblížit" }),
+      page.getByRole("button", { name: "Celá ČR" }),
+      page.getByRole("combobox", { name: "Povodí" }),
+      page.getByRole("searchbox", { name: "Hledat nádrž nebo řeku" }),
+      page.locator(".in-view"),
+      page.locator(".chip").first(),
+    ];
+    for (const control of controls)
+      expect((await control.boundingBox())!.height, String(control)).toBeGreaterThanOrEqual(44);
+    await page.goto("/nadrz/orlik/");
+    const back = page.getByRole("link", { name: "← Zpět na seznam" });
+    expect((await back.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    for (const link of await page.locator(".card .link-btn").all())
+      expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  });
+
+  test("a card opened from far down the page starts at its top, and closing returns there", async ({
+    page,
+  }) => {
+    test.skip(isPhone(page), "on a phone the card is a sheet");
+    await page.setViewportSize({ width: 1280, height: 720 });
+    for (const [url, row] of [
+      ["/", ".row"],
+      ["/reky/", ".gauge-row"],
+    ] as const) {
+      await page.goto(url);
+      const list = page.locator(".list-scroll, .gauge-list");
+      await expect(page.locator(".zoom-map button").first()).toBeVisible();
+      await list.evaluate((el) => (el.scrollTop = 700));
+      await page.evaluate(() => scrollTo(0, 560));
+      const place = () => list.evaluate((el) => [Math.round(scrollY), el.scrollTop]);
+      const before = await place();
+      expect(before[0]).toBeGreaterThan(400);
+      const box = (await list.boundingBox())!;
+      await page.mouse.click(box.x + 80, box.y + box.height - 30);
+      await expect(cardTitle(page)).toBeInViewport();
+      await expect(page.getByText("← Zpět na seznam")).toBeInViewport();
+      await page.getByText("← Zpět na seznam").click();
+      await expect(page.locator(row).first()).toBeAttached();
+      await expect.poll(place).toEqual(before);
+    }
+  });
+
+  test("on a small phone held sideways the selected station stays above the card", async ({
+    page,
+  }) => {
+    test.skip(!isPhone(page), "phone layout only");
+    await page.setViewportSize({ width: 640, height: 360 });
+    for (const url of ["/nadrz/lipno-1/", "/reky/?vodocet=vltava-vyssi-brod"]) {
+      await page.goto(url);
+      await expect
+        .poll(async () => {
+          const sheet = (await page.locator(".side-panel").boundingBox())!;
+          const mark = await page.locator('.zoom-map [aria-pressed="true"]').boundingBox();
+          return !!mark && mark.y + mark.height / 2 > 0 && mark.y + mark.height / 2 < sheet.y;
+        }, url)
+        .toBe(true);
+    }
+  });
+
+  test("the names on the map are whole at every width", async ({ page }) => {
+    test.skip(isPhone(page), "phones name only the selected reservoir");
+    for (const width of [1024, 1100, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/");
+      await expect(page.locator(".map-label", { hasText: "VD Lipno 1" })).toBeVisible();
+      const over = await page.evaluate(() => {
+        const map = document.querySelector(".zoom-map")!.getBoundingClientRect();
+        return [...document.querySelectorAll(".map-label")]
+          .filter((el) => el.getBoundingClientRect().bottom > map.bottom + 0.5)
+          .map((el) => el.textContent);
+      });
+      expect(over, String(width)).toEqual([]);
+    }
   });
 
   test("list rows are at least 44 px tall", async ({ page }) => {
@@ -224,6 +314,49 @@ test.describe("layout (site-availability spec)", () => {
     await selectFromList(page, /Slezská Harta/);
     await page.waitForTimeout(1500);
     expect(foreign).toEqual([]);
+  });
+});
+
+test.describe("zoom and basins on the reservoir map (map-controls spec)", () => {
+  const zoom = async (page: Page) =>
+    Number(await page.locator(".zoom-map").getAttribute("data-zoom"));
+
+  test("the wheel zooms the map to 8× and the page stays put", async ({ page }) => {
+    test.skip(isPhone(page), "no mouse wheel on a phone");
+    await page.goto("/");
+    await expect(page.locator(".resbtn").first()).toBeVisible();
+    const box = (await page.locator(".zoom-map").boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    for (let i = 0; i < 25; i++) await page.mouse.wheel(0, -300);
+    await expect.poll(() => zoom(page)).toBe(8);
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+  });
+
+  test("choosing Povodí Ohře shows all its reservoirs, outlined, and lists only them", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.getByRole("combobox", { name: "Povodí" }).selectOption({ label: "Povodí Ohře" });
+    await expect.poll(() => zoom(page)).toBeGreaterThan(1.1);
+    await expect(page.locator(".zoom-map .basin")).toBeVisible();
+    await expect(page.locator(".group h2")).toHaveText([/^Povodí Ohře24$/]);
+    await page.waitForTimeout(600);
+    // One of the 24 has no known place.
+    const bright = page.locator(".resbtn:not(.outside)");
+    await expect(bright).toHaveCount(23);
+    const map = (await page.locator(".zoom-map").boundingBox())!;
+    for (const box of await bright.evaluateAll((all) =>
+      all.map((b) => b.getBoundingClientRect().toJSON()),
+    )) {
+      expect(box.left).toBeGreaterThanOrEqual(map.x - 1);
+      expect(box.right).toBeLessThanOrEqual(map.x + map.width + 1);
+      expect(box.top).toBeGreaterThanOrEqual(map.y - 1);
+      expect(box.bottom).toBeLessThanOrEqual(map.y + map.height + 1);
+    }
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+      .analyze();
+    expect(violations.map((v) => `${v.id}: ${v.nodes.length}× ${v.help}`)).toEqual([]);
   });
 });
 
@@ -301,6 +434,27 @@ test.describe("prerendered pages (search-visibility spec, Readable without JavaS
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("VD Orlík");
     await expect(page.locator("#headline")).toContainText("nádrží");
     await expect(page.getByRole("heading", { name: "Časté otázky" })).toBeVisible();
+    await context.close();
+  });
+
+  test("without JavaScript a card leads back to the list and no dead controls show", async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto("/nadrz/orlik/");
+    await page.getByRole("link", { name: "← Zpět na seznam" }).click();
+    await expect(page).toHaveURL(/:4173\/$/);
+    await expect(page.locator(".row")).toHaveCount(117);
+    await expect(page.getByRole("searchbox")).toBeHidden();
+    await expect(page.getByRole("checkbox")).toBeHidden();
+    await expect(page.getByRole("button")).toHaveCount(0);
+    await page.goto("/reky/");
+    await expect(page.getByRole("list", { name: "Počty stanic podle stavu" })).toContainText(
+      "vysoký průtok",
+    );
+    // The rows of the list are the only buttons left on the river page.
+    await expect(page.locator("button:visible:not(.gauge-row, .gauge-mark)")).toHaveCount(0);
     await context.close();
   });
 

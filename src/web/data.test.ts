@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from "vitest";
-import { readEmbeddedLatest, resolveLocation, selectionUrl } from "./data.ts";
+import { homeUrl, readEmbeddedLatest, resolveLocation, selectionUrl } from "./data.ts";
 
 const ids = ["pvl-orlik", "pod-slezska-harta"];
 const at = (url: string) => {
@@ -46,6 +46,13 @@ describe("selectionUrl", () => {
     expect(selectionUrl("pvl-orlik", at("/?ted=x&stanice=pod-slezska-harta"))).toBe(
       "/nadrz/orlik/?ted=x",
     );
+  });
+});
+
+describe("homeUrl", () => {
+  it("is the map's address again once a card is closed, keeping other parameters", () => {
+    expect(homeUrl(at("/nadrz/orlik/"))).toBe("/");
+    expect(homeUrl(at("/nadrz/orlik/?ted=x&stanice=pvl-orlik"))).toBe("/?ted=x");
   });
 });
 

@@ -1,5 +1,5 @@
 /** View model: what the page shows, derived from latest.json and the page's clock. */
-import { formatDate } from "./format.ts";
+import { NBSP, formatDate } from "./format.ts";
 import { computeHeadline, visibleStatus, type Headline } from "../shared/headline.ts";
 import type { Latest, LatestStation } from "../shared/latest.ts";
 import { STATUS_LABELS, type Status } from "../shared/status.ts";
@@ -80,6 +80,22 @@ export function buildView(latest: Latest, now: Date): View {
     stale,
   };
 }
+
+/** A count above the map that filters the map and the list. */
+export type StatusFilter = "above-storage" | "high" | "medium" | "low" | "outside";
+
+/** The statuses without a fill rating, counted together as "mimo hodnocení". */
+export const isOutsideRating = (status: Status) =>
+  status === "planned" || status === "no-data" || status === "level-only";
+
+/** Whether a station passes the filter. */
+export const matchesStatus = (station: ViewStation, filter: StatusFilter | null) =>
+  filter === null ||
+  (filter === "outside" ? isOutsideRating(station.status) : station.status === filter);
+
+/** "1 nádrž", "3 nádrže", "117 nádrží" */
+export const reservoirsText = (count: number) =>
+  `${count}${NBSP}${count === 1 ? "nádrž" : count >= 2 && count <= 4 ? "nádrže" : "nádrží"}`;
 
 /** Fill as the list and map show it: a percentage only for rated statuses. */
 export function shownFill(station: ViewStation): number | null {
