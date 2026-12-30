@@ -4,7 +4,7 @@
  * are shown at which zoom comes from placement.ts, so marks never overlap.
  */
 import type { ComponentChildren } from "preact";
-import { useEffect, useMemo, useRef } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { GAUGE_NAMES_FROM_ZOOM, placeLabels } from "./labels.ts";
 import { Mark } from "./Mark.tsx";
 import { minimumZooms } from "./placement.ts";
@@ -22,6 +22,8 @@ const SELECT_ZOOM = 4;
 const MARK_GAP = 28;
 const NARROW_MARK_GAP = 26;
 const NARROW_MAP = 600;
+/** The map stands once it has not moved for this long, ms; names then look for new places. */
+const STANDS_AFTER_MS = 150;
 /** On phones the frame is taller than the country, so a zoomed map has room to pan. */
 const FRAMES = { wide: MAP_FRAME.height, phone: 690 };
 
@@ -167,6 +169,12 @@ export function RiverMap({
     [shapes.basin],
   );
   const nameRivers = useMemo(riverNamer, [lines]);
+  const viewKey = `${zoom.view.k} ${zoom.view.x} ${zoom.view.y} ${width} ${height}`;
+  const [standing, setStanding] = useState(viewKey);
+  useEffect(() => {
+    const timer = setTimeout(() => setStanding(viewKey), STANDS_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [viewKey]);
   const { labels, rivers } =
     width > 0 && shapes.geometry
       ? placeLabels({
@@ -194,6 +202,7 @@ export function RiverMap({
                     corner: onScreen({ x: 0, y: 0 }),
                     free,
                     within,
+                    moving: standing !== viewKey,
                   }),
         })
       : { labels: [], rivers: [] };
@@ -209,22 +218,24 @@ export function RiverMap({
             aria-hidden="true"
             focusable="false"
           >
-            {rivers.map(({ text, weight, path, boxes }, i) =>
-              path === null ? (
-                <text key={i} class={weight} x={boxes[0]!.x + 2} y={boxes[0]!.y + 11}>
-                  {text}
-                </text>
-              ) : (
-                <g key={i}>
-                  <path id={`river-name-${i}`} d={path} />
-                  <text class={weight}>
-                    <textPath href={`#river-name-${i}`} startOffset="50%" text-anchor="middle">
-                      {text}
-                    </textPath>
+            {rivers.map(({ id, text, weight, at, path, boxes }) => (
+              <g key={id} transform={`translate(${at.x} ${at.y})`}>
+                {path === null ? (
+                  <text class={weight} x={boxes[0]!.x - at.x + 2} y={boxes[0]!.y - at.y + 11}>
+                    {text}
                   </text>
-                </g>
-              ),
-            )}
+                ) : (
+                  <>
+                    <path id={`river-name-${id}`} d={path} />
+                    <text class={weight}>
+                      <textPath href={`#river-name-${id}`} startOffset="50%" text-anchor="middle">
+                        {text}
+                      </textPath>
+                    </text>
+                  </>
+                )}
+              </g>
+            ))}
           </svg>
         )}
         {labels.map((label) => (

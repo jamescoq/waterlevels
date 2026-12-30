@@ -174,6 +174,22 @@ test.describe("zooming (river-map spec, Zoom and pan)", () => {
     await expect(page.getByRole("button", { name: "Oddálit" })).toBeDisabled();
   });
 
+  test("a press while a slow map still moves is a whole step", async ({ page }) => {
+    // Frames 200 ms apart: the 250 ms movement is still going when its time is up.
+    await page.addInitScript(() => {
+      window.requestAnimationFrame = (draw) =>
+        window.setTimeout(() => draw(performance.now()), 200);
+    });
+    await openRivers(page);
+    await page.getByRole("button", { name: "Přiblížit" }).evaluate(async (button) => {
+      for (let i = 0; i < 3; i++) {
+        (button as HTMLButtonElement).click();
+        await new Promise((resolve) => setTimeout(resolve, 260));
+      }
+    });
+    await expect.poll(() => zoom(page)).toBe(5.83);
+  });
+
   test("the wheel zooms to 8× and no further", async ({ page }) => {
     test.skip(isPhone(page), "no mouse wheel on a phone");
     await openRivers(page);
@@ -301,6 +317,45 @@ test.describe("zooming (river-map spec, Zoom and pan)", () => {
     });
     expect(cut).toEqual([]);
     expect(over).toEqual([]);
+  });
+
+  test("river names do not jump about while the map zooms", async ({ page }) => {
+    await openRivers(page);
+    await openFromList(page, "Němčice");
+    await expect(page.locator(".river-names text").first()).toBeAttached();
+    await page.waitForTimeout(800);
+    // In every frame of the movement: where each name stands on the drawing under it.
+    const jumps = await page.evaluate(async () => {
+      const closer = [...document.querySelectorAll("button")].find(
+        (b) => (b.getAttribute("aria-label") ?? b.textContent) === "Přiblížit",
+      )!;
+      const numbers = (el: Element) =>
+        el
+          .getAttribute("transform")!
+          .match(/-?[\d.]+(?:e-?\d+)?/g)!
+          .map(Number);
+      const places = new Map<Element, [number, number]>();
+      const jumps: string[] = [];
+      let frames = 0;
+      closer.click();
+      const start = performance.now();
+      while (performance.now() - start < 240) {
+        await new Promise(requestAnimationFrame);
+        frames += 1;
+        const [x, y, scale] = numbers(document.querySelector(".zoom-map .layers > g")!);
+        for (const g of document.querySelectorAll(".river-names g")) {
+          const [gx, gy] = numbers(g);
+          const at: [number, number] = [(gx! - x!) / scale!, (gy! - y!) / scale!];
+          const was = places.get(g);
+          if (was && Math.hypot(at[0] - was[0], at[1] - was[1]) * scale! > 0.5) {
+            jumps.push(g.textContent!);
+          }
+          places.set(g, at);
+        }
+      }
+      return { jumps, moved: frames > 1 && places.size > 0 };
+    });
+    expect(jumps).toEqual({ jumps: [], moved: true });
   });
 
   test("on a phone one finger scrolls the page at 1× and pans the map once zoomed", async ({
