@@ -285,3 +285,19 @@
     max-height: none;
   }
 }
+
+/* The estimate's two sentences, one under the other. */
+.main-line.estimate {
+  display: block;
+}
+.main-line.estimate span {
+  display: block;
+}
+.main-line.estimate span + span {
+  margin-top: 4px;
+  font-weight: 400;
+}
+/* A flow and a level measured at different times. */
+.values .time {
+  display: block;
+}

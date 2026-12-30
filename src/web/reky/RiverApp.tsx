@@ -163,7 +163,7 @@ export function RiverApp({
               </ul>
               <p class="map-credit">
                 Data o řekách: Český hydrometeorologický ústav, otevřená data, licence CC BY 4.0,
-                neověřená, bez záruky · řeky ©{" "}
+                neověřená, bez záruky; u části stanic státní podniky Povodí, bez záruky · řeky ©{" "}
                 <a href="https://www.openstreetmap.org/copyright">přispěvatelé OpenStreetMap</a> ·
                 reliéf: Copernicus WorldDEM-90 © DLR e.V., Airbus · hranice: Natural Earth ·{" "}
                 <a href="/metodika/#licence">mapové podklady</a>

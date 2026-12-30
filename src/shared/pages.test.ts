@@ -8,8 +8,11 @@ import {
   stationPath,
   stationSlug,
 } from "./pages.ts";
+import { gaugePage } from "../rivers/povodi.ts";
+import { PovodiRegistrySchema } from "./povodi.ts";
 import { StationsFileSchema } from "./registry.ts";
 import { RiverRegistrySchema } from "./rivers.ts";
+import povodi from "../../registry/povodi-gauges.json" with { type: "json" };
 import rivers from "../../registry/rivers.json" with { type: "json" };
 import stations from "../../registry/stations.json" with { type: "json" };
 
@@ -45,7 +48,10 @@ describe("switch between the maps", () => {
   it("says how many places each map shows", () => {
     expect(MAP_COUNTS).toEqual({
       nadrze: StationsFileSchema.parse(stations).stations.length,
-      reky: RiverRegistrySchema.parse(rivers).gauges.length,
+      // Without the gauges of a Povodí that was taken out of POVODI_PORTALS.
+      reky:
+        RiverRegistrySchema.parse(rivers).gauges.length +
+        PovodiRegistrySchema.parse(povodi).gauges.filter((g) => gaugePage(g) !== null).length,
     });
     const methodology = readFileSync(
       join(import.meta.dirname, "../web/metodika/index.html"),

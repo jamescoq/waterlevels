@@ -231,11 +231,14 @@ describe("river page (search-visibility spec, River page readable without JavaSc
       url: "https://stavvody.cz/reky/",
       isAccessibleForFree: true,
       dateModified: rivers.collectedAt,
-      isBasedOn: {
-        "@type": "CreativeWork",
-        url: "https://opendata.chmi.cz/hydrology/",
-        license: "https://creativecommons.org/licenses/by/4.0/",
-      },
+      isBasedOn: [
+        {
+          "@type": "CreativeWork",
+          url: "https://opendata.chmi.cz/hydrology/",
+          license: "https://creativecommons.org/licenses/by/4.0/",
+        },
+        { "@type": "CreativeWork", name: "Stavy a průtoky státních podniků Povodí" },
+      ],
       distribution: [
         {
           encodingFormat: "application/json",
@@ -250,6 +253,10 @@ describe("river page (search-visibility spec, River page readable without JavaSc
     expect(description).toContain("jednou denně");
     expect(description).toContain("Neoficiální");
     expect(description).toContain("Neříká, jestli je řeka sjízdná.");
+    // ČHMÚ's licence is not claimed for the Povodí's data.
+    const [, povodi] = (dataset as { isBasedOn: object[] }).isBasedOn;
+    expect(povodi).not.toHaveProperty("license");
+    expect(description).toContain("ČHMÚ a státních podniků Povodí");
     expect(breadcrumbs).toMatchObject({
       "@type": "BreadcrumbList",
       itemListElement: [
@@ -324,8 +331,34 @@ describe("methodology of the river map (data-transparency spec, River methodolog
     ["that the list holds no limits", "neobsahuje žádné limity sjízdnosti"],
     ["that it does not say whether a river can be paddled", "Mapa neříká, jestli je řeka sjízdná"],
     ["that it is not ČHMÚ's service", "není službou ČHMÚ"],
+    ["which gauges come from the Povodí", "stanice, které ČHMÚ ve svých datech nemá"],
+    ["that ČHMÚ has priority", "Přednost má vždy ČHMÚ"],
+    ["how the estimate is made", "z průměrného průtoku a z průtoku překročeného 355 dní v roce"],
+    ["how good the estimate is", "asi na 93 % dní"],
+    ["why the Vltava cascade is missing", "pouštějí vodu jen část dne"],
+    // ČHMÚ's own data do have some of these, and the map shows them.
+    [
+      "what is not taken from the Povodí",
+      "Od Povodí nepřebíráme ani umělé kanály, rakouské stanice",
+    ],
   ])("explains %s", (_what, sentence) => {
     expect(text).toContain(sentence);
+  });
+});
+
+describe("licence section of the methodology (data-transparency spec, Source of each flow)", () => {
+  const html = readFileSync(join(ROOT, "src/web/metodika/index.html"), "utf8");
+  const section = /<section[^>]*id="licence"[\s\S]*?<\/section>|<h2 id="licence"[\s\S]*?<\/section>/
+    .exec(html)![0]
+    .replace(/<[^>]+>/g, "")
+    .replace(/\s+/g, " ");
+
+  it("states CC BY for ČHMÚ's river data only and names the Povodí for the rest", () => {
+    expect(section).toContain("Data ČHMÚ o řekách a hranice povodí");
+    expect(section).not.toMatch(/ Data o řekách/);
+    expect(section).toMatch(
+      /Data o nádržích a u části stanic i o řekách patří státním podnikům Povodí/,
+    );
   });
 });
 
@@ -353,6 +386,7 @@ describe("crawler and AI files (search-visibility spec)", () => {
     expect(llms).toContain("https://stavvody.cz/reky/");
     expect(llms).toContain("https://stavvody.cz/data/rivers.json");
     expect(llms).toMatch(/jednou denně[^\n]*ČHMÚ/);
+    expect(llms).toMatch(/u části stanic[^\n]*Povodí/);
     expect(llms).toContain("neříká, jestli je řeka sjízdná");
   });
 

@@ -3,17 +3,22 @@ import { useState } from "preact/hooks";
 import { gaugeUrl } from "./location.ts";
 import { Mark } from "./Mark.tsx";
 import {
+  ESTIMATE_NOTE,
   STATE_LABEL,
   changeText,
   daysSentence,
+  estimateText,
   floodText,
   flowText,
   levelText,
+  sourceText,
+  sourcesOf,
   type ViewGauge,
 } from "./view.ts";
 import { formatDateTime } from "../format.ts";
 import { ExternalIcon, InfoIcon, LinkIcon } from "../icons.tsx";
 import { AREA_LABEL } from "../../shared/areas.ts";
+import { RIVER_SOURCE_NAME } from "../../shared/river-sources.ts";
 import { HIGH_FLOW_DAYS, LOW_FLOW_DAYS } from "../../shared/river-status.ts";
 
 export function GaugeCard({ gauge: g, onClose }: { gauge: ViewGauge; onClose: () => void }) {
@@ -32,15 +37,31 @@ export function GaugeCard({ gauge: g, onClose }: { gauge: ViewGauge; onClose: ()
     }
   };
 
+  const from = sourcesOf(g);
+  // Only ČHMÚ gives earlier values to tell the change from.
   const changes =
     reading === null || (reading.flowChange3h === null && reading.levelChange3h === null)
       ? "neznámá"
       : [
-          reading.flow !== null ? `průtok ${changeText(reading.flowChange3h, "flow")}` : null,
+          reading.flow !== null && from.flow === "chmi"
+            ? `průtok ${changeText(reading.flowChange3h, "flow")}`
+            : null,
           reading.level !== null ? `hladina ${changeText(reading.levelChange3h, "level")}` : null,
         ]
           .filter((part) => part !== null)
           .join(" · ");
+  const measured =
+    reading === null
+      ? ["–"]
+      : g.flowFrom && g.flowFrom.measuredAt !== reading.measuredAt
+        ? [
+            `průtok ${formatDateTime(g.flowFrom.measuredAt)}`,
+            `hladina ${formatDateTime(reading.measuredAt)}`,
+          ]
+        : [formatDateTime(reading.measuredAt)];
+  const links = [...(g.flowFrom ? [g.flowFrom] : []), { source: g.source, url: g.url }].filter(
+    (link) => link.url !== null,
+  );
 
   return (
     <article class="card gauge-card" aria-labelledby="card-title">
@@ -73,17 +94,25 @@ export function GaugeCard({ gauge: g, onClose }: { gauge: ViewGauge; onClose: ()
           <FlowScale flow={reading.flow} curve={g.curve} />
         </>
       )}
+      {rated && g.estimate && (
+        <p class="main-line estimate">
+          <span>{ESTIMATE_NOTE}</span> <span>{estimateText(g.estimate)}</span>
+        </p>
+      )}
       {g.shown === "no-comparison" && (
         <p class="main-line">
           {reading?.flow == null
-            ? "Stanice měří jen výšku hladiny, průtok ne."
-            : "ČHMÚ pro tuto stanici nezveřejňuje běžné průtoky."}
+            ? // Every gauge taken over from a Povodí does measure the flow.
+              g.source === "chmi"
+              ? "Stanice měří jen výšku hladiny, průtok ne."
+              : `${RIVER_SOURCE_NAME[g.source]} teď pro tuto stanici průtok neuvádí.`
+            : `${RIVER_SOURCE_NAME[g.source]} pro tuto stanici nezveřejňuje běžné průtoky.`}
         </p>
       )}
       {g.floodStage !== null && (
         <p class="note flood-note">
           <Mark state={g.shown} flood />
-          <span>{floodText(g.floodStage)}</span>
+          <span>{floodText(g.floodStage, g.source)}</span>
         </p>
       )}
       {reading?.affected && (
@@ -102,26 +131,34 @@ export function GaugeCard({ gauge: g, onClose }: { gauge: ViewGauge; onClose: ()
           <dt>Výška hladiny</dt>
           <dd class="num">{reading?.level != null ? levelText(reading.level) : "–"}</dd>
         </div>
-        <div class="wide">
-          <dt>Změna za 3 hodiny před měřením</dt>
-          <dd class="num">{changes}</dd>
-        </div>
+        {from.level === "chmi" && (
+          <div class="wide">
+            <dt>Změna za 3 hodiny před měřením</dt>
+            <dd class="num">{changes}</dd>
+          </div>
+        )}
         <div class="wide">
           <dt>Měřeno</dt>
-          <dd class="num">{reading ? formatDateTime(reading.measuredAt) : "–"}</dd>
+          <dd class="num">
+            {measured.map((time) => (
+              <span key={time} class="time">
+                {time}
+              </span>
+            ))}
+          </dd>
         </div>
       </dl>
 
       <div class="source">
-        <p>Zdroj: ČHMÚ, data bez záruky, neověřená</p>
+        <p>{sourceText(g)}</p>
         <p>Neříká, jestli je řeka sjízdná.</p>
         <div class="links">
-          {g.url && (
-            <a class="link-btn" href={g.url} target="_blank" rel="noopener noreferrer">
+          {links.map(({ source, url }) => (
+            <a key={source} class="link-btn" href={url!} target="_blank" rel="noopener noreferrer">
               <ExternalIcon />
-              Aktuální stav na webu ČHMÚ
+              Aktuální stav na webu {RIVER_SOURCE_NAME[source]}
             </a>
-          )}
+          ))}
           <button type="button" class="link-btn" onClick={copyLink}>
             <LinkIcon />
             {copied ? "Odkaz zkopírován" : "Odkaz na tuto stanici"}

@@ -5,6 +5,7 @@
  */
 import { NBSP, czNumber } from "../format.ts";
 import { daysAtLeast } from "../../shared/river-status.ts";
+import { RIVER_SOURCE_NAME, type RiverSource } from "../../shared/river-sources.ts";
 import type { BuiltState, Rivers } from "../../shared/rivers.ts";
 import { isStale } from "../../shared/status.ts";
 
@@ -44,7 +45,7 @@ export const LEGEND: { key: RiverFilter; label: string; hint: string }[] = [
     hint: "chybí průtok nebo běžné hodnoty",
   },
   { key: "stale", label: STATE_LABEL.stale, hint: "měření je starší než 36 hodin" },
-  { key: "flood", label: FLOOD_LABEL, hint: "podle ČHMÚ" },
+  { key: "flood", label: FLOOD_LABEL, hint: "podle ČHMÚ nebo Povodí" },
 ];
 
 /** Counted above the map only when there are some; the legend explains them always. */
@@ -54,11 +55,20 @@ export const countedStates = (counts: RiverView["counts"]) =>
 
 export const LEAD =
   "Průtok porovnáváme s tím, co je na stanici během roku běžné. Neříká, jestli je řeka sjízdná. " +
-  "Stav se načítá jednou denně, aktuální hodnotu najdete u ČHMÚ.";
+  "Stav se načítá jednou denně, aktuální hodnotu najdete u ČHMÚ nebo Povodí.";
 export const NO_DATA_HEADLINE = "Aktuální data o řekách nejsou k dispozici";
 
 /** Which state the headline names on a tie: high, usual, low. */
 const HEADLINE_ORDER = ["high", "usual", "low"] as const;
+
+/** The older of the two times when the level and the flow come from different sources. */
+function oldestTime({ reading, flowFrom }: Rivers["gauges"][number]): string | null {
+  if (reading === null) return null;
+  if (!flowFrom || Date.parse(flowFrom.measuredAt) > Date.parse(reading.measuredAt)) {
+    return reading.measuredAt;
+  }
+  return flowFrom.measuredAt;
+}
 
 export function buildRiverView(rivers: Rivers, now: Date): RiverView {
   const counts: RiverView["counts"] = {
@@ -70,7 +80,7 @@ export function buildRiverView(rivers: Rivers, now: Date): RiverView {
     flood: 0,
   };
   const gauges = rivers.gauges.map((gauge): ViewGauge => {
-    const stale = isStale(gauge.reading?.measuredAt ?? null, now);
+    const stale = isStale(oldestTime(gauge), now);
     const shown: ShownState = stale ? "stale" : gauge.state;
     // A gauge without current data carries no flood stage (river-status spec).
     const floodStage = stale ? null : gauge.floodStage;
@@ -150,6 +160,29 @@ export function daysSentence(flow: number, curve: [number, number][]): string {
   return `Aspoň tolik vody tu teče asi ${days.days} dní v roce.`;
 }
 
-/** "2. povodňový stupeň podle ČHMÚ v čase měření" */
-export const floodText = (stage: 1 | 2 | 3) =>
-  `${stage}. povodňový stupeň podle ČHMÚ v čase měření`;
+/** "2. povodňový stupeň podle ČHMÚ v čase měření"; the limits are the gauge's own source's. */
+export const floodText = (stage: 1 | 2 | 3, source: RiverSource) =>
+  `${stage}. povodňový stupeň podle ${RIVER_SOURCE_NAME[source]} v čase měření`;
+
+/** Who gave the flow and who the level; the same one twice unless the flow was filled in. */
+export function sourcesOf(gauge: ViewGauge): { flow: RiverSource; level: RiverSource } {
+  const { flowFrom, source } = gauge;
+  if (!flowFrom) return { flow: source, level: source };
+  return { flow: flowFrom.source, level: flowFrom.level ? flowFrom.source : source };
+}
+
+/** "Zdroj: ČHMÚ, data bez záruky, neověřená" */
+export function sourceText(gauge: ViewGauge): string {
+  const { flow, level } = sourcesOf(gauge);
+  const names =
+    flow === level
+      ? RIVER_SOURCE_NAME[flow]
+      : `průtok ${RIVER_SOURCE_NAME[flow]}, hladina ${RIVER_SOURCE_NAME[level]}`;
+  return `Zdroj: ${names}, data bez záruky, neověřená`;
+}
+
+export const ESTIMATE_NOTE = "Srovnání je odhad z průměrného průtoku a hranice sucha.";
+/** "Podle čísel Povodí Vltavy je tu běžný průtok asi 10,3 až 26,4 m³/s." */
+export const estimateText = ({ low, high, source }: NonNullable<ViewGauge["estimate"]>) =>
+  `Podle čísel ${RIVER_SOURCE_NAME[source]} je tu běžný průtok asi ` +
+  `${flowText(low).replace(/\u00a0m³\/s$/, "")} až ${flowText(high)}.`;

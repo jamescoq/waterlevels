@@ -2,7 +2,7 @@
  * Development data: builds public/data/latest.json from the saved portal pages in
  * test/fixtures, as if collected on 2026-11-22, with a synthetic previous day so the change
  * since yesterday shows, and 35 synthetic days of fill history. Also builds public/data/rivers.json
- * from one saved river collection. For local development only; the deploy builds latest.json from the
+ * from the saved river collections. For local development only; the deploy builds latest.json from the
  * data branch and overwrites this file.
  *
  *   pnpm dev:data
@@ -22,6 +22,7 @@ import { loadRegistry } from "../src/scraper/output.ts";
 import { SOURCES } from "../src/scraper/sources.ts";
 import { RiverReadingsSchema } from "../src/shared/rivers.ts";
 import type { Snapshot } from "../src/shared/snapshot.ts";
+import { fixturePovodi } from "../test/povodi-fixture.ts";
 
 const now = new Date("2026-11-22T11:00:00+01:00");
 
@@ -122,8 +123,8 @@ console.log(
   `public/data/latest.json: ${latest.stations.length} stations (development data from fixtures)`,
 );
 
-// The river page's data: one real collection (test/fixtures/rivers-latest.json), with all times
-// moved so that its newest measurement is from the fixture day's morning.
+// The river page's data: one real collection from ČHMÚ (test/fixtures/rivers-latest.json) and one
+// from the Povodí, with all times moved so that the newest measurement is from the fixture day's morning.
 const NEWEST_RIVER_MEASUREMENT = "2026-11-22T09:30:00Z";
 const collected = RiverReadingsSchema.parse(
   JSON.parse(await readFile("test/fixtures/rivers-latest.json", "utf8")),
@@ -143,9 +144,10 @@ const rivers = buildRivers({
       ]),
     ),
   },
+  povodi: fixturePovodi(NEWEST_RIVER_MEASUREMENT),
   now,
 });
 await writeFile("public/data/rivers.json", JSON.stringify(rivers));
 console.log(
-  `public/data/rivers.json: ${rivers.gauges.length} gauges (one real collection moved to the fixture day)`,
+  `public/data/rivers.json: ${rivers.gauges.length} gauges (real collections moved to the fixture day)`,
 );

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { daysAtLeast, floodStage, ratedState } from "./river-status.ts";
+import { daysAtLeast, estimatedLimits, floodStage, ratedState } from "./river-status.ts";
 import { gaugeSlug, type RiverGauge, type RiverReading } from "./rivers.ts";
 
 /** ČHMÚ's flow-duration curve of Labe – Špindlerův Mlýn (1991–2020). */
@@ -101,5 +101,23 @@ describe("gaugeSlug", () => {
     ["Polečnice (Kájovský potok)", "Novosedly", "polecnice-kajovsky-potok-novosedly"],
   ])("%s + %s → %s", (river, name, slug) => {
     expect(gaugeSlug(river, name)).toBe(slug);
+  });
+});
+
+describe("estimatedLimits (river-status spec, Estimated comparison)", () => {
+  it("gives the limits of the usual flow from the mean flow and Q355", () => {
+    const { low, high } = estimatedLimits(10, 1)!;
+    expect(low).toBe(3.03);
+    expect(high).toBe(11.02);
+  });
+
+  it("gives them on four figures: an estimate, and it travels to every visitor", () => {
+    expect(estimatedLimits(0.178, 0.034)).toEqual({ low: 0.07046, high: 0.199 });
+  });
+
+  it("needs both numbers, the drought limit under the mean flow", () => {
+    expect(estimatedLimits(10, null)).toBeNull();
+    expect(estimatedLimits(null, 1)).toBeNull();
+    expect(estimatedLimits(1, 1)).toBeNull();
   });
 });

@@ -45,17 +45,20 @@ export interface RecordedResponse {
   body: string;
 }
 
-export interface CollectOptions {
+export interface LoadingRetryOptions {
+  /** Wait before fetching a page again after a "načítám data" placeholder. */
+  loadingRetryDelayMs?: number;
+  loadingRetries?: number;
+  sleep?: (ms: number) => Promise<void>;
+}
+
+export interface CollectOptions extends LoadingRetryOptions {
   fetcher: PageFetcher;
   registry: StationsFile;
   overrides: OverridesFile;
   /** Start of the run; becomes fetchedAt and decides the snapshot date. */
   now: Date;
   sources?: readonly Source[];
-  /** Wait before fetching a page again after a "načítám data" placeholder. */
-  loadingRetryDelayMs?: number;
-  loadingRetries?: number;
-  sleep?: (ms: number) => Promise<void>;
 }
 
 export type CollectResult =
@@ -231,10 +234,10 @@ async function collectSource(
 }
 
 /** Fetches a page, retrying while the portal shows its "načítám data" placeholder. */
-async function fetchPage(
+export async function fetchPage(
   url: string,
   fetch: (url: string) => Promise<FetchResult>,
-  options: CollectOptions,
+  options: LoadingRetryOptions,
 ): Promise<string | { reason: string }> {
   const retries = options.loadingRetries ?? 2;
   const delay = options.loadingRetryDelayMs ?? 30_000;

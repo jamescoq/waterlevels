@@ -12,3 +12,4 @@ dist/
 test-results/
 playwright-report/
 registry/rivers.json
+registry/povodi-gauges.json

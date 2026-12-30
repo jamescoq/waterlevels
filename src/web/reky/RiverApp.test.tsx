@@ -5,25 +5,13 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RiverApp } from "./RiverApp.tsx";
 import { buildRiverView, stationsText } from "./view.ts";
-import { buildRivers } from "../../derive/rivers.ts";
-import {
-  RiverReadingsSchema,
-  RiverRegistrySchema,
-  gaugeSlug,
-  type Rivers,
-} from "../../shared/rivers.ts";
+import { gaugeSlug, type Rivers } from "../../shared/rivers.ts";
+import { RIVERS_NOW as now, fixtureRivers } from "../../../test/fixture-rivers.ts";
 
 const root = join(import.meta.dirname, "../../..");
-const json = (path: string) => JSON.parse(readFileSync(join(root, path), "utf8"));
 const geometry = readFileSync(join(root, "public/map/geometry.json"), "utf8");
 const basins = readFileSync(join(root, "public/map/basins.json"), "utf8");
-/** Half an hour after the saved collection. */
-const now = new Date("2026-12-29T11:00:00Z");
-const rivers: Rivers = buildRivers({
-  registry: RiverRegistrySchema.parse(json("registry/rivers.json")),
-  readings: RiverReadingsSchema.parse(json("test/fixtures/rivers-latest.json")),
-  now,
-});
+const rivers = fixtureRivers();
 const view = buildRiverView(rivers, now);
 const plain = (text: string | null | undefined) => (text ?? "").replace(/\u00a0/g, " ");
 
@@ -144,7 +132,7 @@ describe("river page (river-map spec, Headline and notes; data-transparency spec
     );
     screen.getByText(
       "Průtok porovnáváme s tím, co je na stanici během roku běžné. Neříká, jestli je řeka sjízdná. " +
-        "Stav se načítá jednou denně, aktuální hodnotu najdete u ČHMÚ.",
+        "Stav se načítá jednou denně, aktuální hodnotu najdete u ČHMÚ nebo Povodí.",
     );
   });
 
@@ -172,7 +160,7 @@ describe("river page (river-map spec, Headline and notes; data-transparency spec
       "Nízký průtokjako v nejsušší čtvrtině roku",
       "Bez srovnáníchybí průtok nebo běžné hodnoty",
       "Bez aktuálních datměření je starší než 36 hodin",
-      "Povodňový stupeňpodle ČHMÚ",
+      "Povodňový stupeňpodle ČHMÚ nebo Povodí",
     ]);
     expect(within(legend).queryByRole("button")).toBeNull();
   });
@@ -262,9 +250,10 @@ describe("list, search and filter (river-map spec)", () => {
     expect(plain(visibleRows(container)[0]!.textContent)).toMatch(
       /^SázavaKácovBěžný průtok5,20 m³\/s$/,
     );
-    search("Humenice");
+    // ČHMÚ gives a level only, and no Povodí has a flow for it.
+    search("Litoměřice");
     expect(plain(visibleRows(container)[0]!.textContent)).toMatch(
-      /^StropniceHumeniceBez srovnání\d+(,\d)? cm$/,
+      /^LabeLitoměřiceBez srovnání\d+(,\d)? cm$/,
     );
   });
 
@@ -297,7 +286,7 @@ describe("list, search and filter (river-map spec)", () => {
     const high = screen.getByRole("button", { name: /vysoký průtok$/ });
     expect(high.getAttribute("aria-pressed")).toBe("false");
     expect(countLine(container)).toMatch(
-      /^Zobrazeno \d+ z 548 stanic ve výřezu, přibližte pro další$/,
+      /^Zobrazeno \d+ z 658 stanic ve výřezu, přibližte pro další$/,
     );
 
     fireEvent.click(high);
@@ -395,15 +384,122 @@ describe("gauge card (river-map and river-status specs)", () => {
 
   it("says why a gauge has no comparison", () => {
     const { container } = show();
-    openFromList(container, "stropnice-humenice");
+    openFromList(container, "labe-litomerice");
     screen.getByText("Stanice měří jen výšku hladiny, průtok ne.");
     expect(plain(screen.getByRole("article").textContent)).toContain("Průtok–");
     expect(screen.queryByRole("img")).toBeNull();
     cleanup();
 
-    const noCurve = rivers.gauges.find((g) => g.curve === null && g.reading?.flow != null)!;
-    show(rivers, noCurve.slug);
+    const without = (source: (code: string) => boolean) =>
+      rivers.gauges.find(
+        (g) => source(g.source) && !g.curve && !g.estimate && g.reading?.flow != null,
+      )!;
+    show(rivers, without((code) => code === "chmi").slug);
     screen.getByText("ČHMÚ pro tuto stanici nezveřejňuje běžné průtoky.");
+    cleanup();
+
+    show(rivers, without((code) => code === "pvl").slug);
+    screen.getByText("Povodí Vltavy pro tuto stanici nezveřejňuje běžné průtoky.");
+  });
+
+  it("names the Povodí that measures the gauge and says the comparison is an estimate", () => {
+    const { container } = show();
+    openFromList(container, "otava-topelec");
+    const card = within(screen.getByRole("article"));
+    card.getByText("Topělec · povodí Vltavy");
+    card.getByText("Srovnání je odhad z průměrného průtoku a hranice sucha.");
+    const text = plain(screen.getByRole("article").textContent);
+    // Qa 23,5 and Q355 5,49 m³/s.
+    expect(text).toContain("Podle čísel Povodí Vltavy je tu běžný průtok asi 10,3 až 26,4 m³/s.");
+    expect(text).toContain("Zdroj: Povodí Vltavy, data bez záruky, neověřená");
+    expect(text).toContain("Neříká, jestli je řeka sjízdná.");
+    expect(text).not.toContain("ČHMÚ");
+    // Neither the days of the year nor the change can be told from what the Povodí gives.
+    expect(text).not.toContain("dní v roce");
+    expect(text).not.toContain("Změna za 3 hodiny");
+    expect(
+      card.getByRole("link", { name: "Aktuální stav na webu Povodí Vltavy" }).getAttribute("href"),
+    ).toBe("https://www.pvl.cz/portal/SaP/cz/pc/Mereni.aspx?id=OTTO&oid=1");
+  });
+
+  it("names both sources and both times when the flow is filled in", () => {
+    const { container } = show();
+    openFromList(container, "labe-nymburk");
+    const card = within(screen.getByRole("article"));
+    const text = plain(screen.getByRole("article").textContent);
+    expect(text).toContain("Průtok85,2 m³/s");
+    expect(text).toContain("Zdroj: průtok Povodí Labe, hladina ČHMÚ, data bez záruky, neověřená");
+    expect(text).toMatch(/Změna za 3 hodiny před měřenímhladina (↗|↘|beze změny)/);
+    expect(text).toMatch(/Měřenoprůtok 29\. 12\. 2026, 11:05hladina 29\. 12\. 2026, 11:10/);
+    card.getByText(/^Aspoň tolik vody tu teče/);
+    card.getByRole("link", { name: "Aktuální stav na webu Povodí Labe" });
+    card.getByRole("link", { name: "Aktuální stav na webu ČHMÚ" });
+  });
+
+  it("names only the Povodí when the whole reading is theirs", () => {
+    const whole = withGauge("labe-nymburk", (g) => {
+      g.reading!.measuredAt = g.flowFrom!.measuredAt;
+      g.reading!.levelChange3h = null;
+      g.flowFrom!.level = true;
+    });
+    show(whole, "labe-nymburk");
+    const text = plain(screen.getByRole("article").textContent);
+    expect(text).toContain("Zdroj: Povodí Labe, data bez záruky, neověřená");
+    expect(text).toMatch(/Měřeno29\. 12\. 2026, 11:05/);
+    expect(text).not.toContain("Změna za 3 hodiny");
+  });
+
+  it("credits ČHMÚ's level also when both sources measured at the same time", () => {
+    const sameTime = withGauge("labe-nymburk", (g) => {
+      g.reading!.measuredAt = g.flowFrom!.measuredAt;
+    });
+    show(sameTime, "labe-nymburk");
+    const text = plain(screen.getByRole("article").textContent);
+    expect(text).toContain("Zdroj: průtok Povodí Labe, hladina ČHMÚ,");
+    expect(text).toContain("Změna za 3 hodiny");
+    // One time is enough for both.
+    expect(text).toMatch(/Měřeno29\. 12\. 2026, 11:05/);
+  });
+
+  it("does not say that a Povodí gauge measures no flow when today's is missing", () => {
+    show(
+      withGauge("otava-topelec", (g) => {
+        g.reading!.flow = null;
+        g.reading!.level = 80;
+        g.state = "no-comparison";
+      }),
+      "otava-topelec",
+    );
+    screen.getByText("Povodí Vltavy teď pro tuto stanici průtok neuvádí.");
+    expect(screen.queryByText(/měří jen výšku hladiny/)).toBeNull();
+  });
+
+  it("treats a filled-in flow as old by the older of its two times", () => {
+    const old = withGauge("labe-nymburk", (g) => {
+      g.flowFrom!.measuredAt = new Date(now.getTime() - 37 * 3600_000).toISOString();
+    });
+    show(old, "labe-nymburk");
+    within(screen.getByRole("article")).getByText("Bez aktuálních dat");
+  });
+
+  it("says whose flood stage it is", () => {
+    show(
+      withGauge("otava-topelec", (g) => {
+        g.floodStage = 1;
+      }),
+      "otava-topelec",
+    );
+    screen.getByText("1. povodňový stupeň podle Povodí Vltavy v čase měření");
+  });
+
+  it("credits ČHMÚ with its licence and the Povodí without one", () => {
+    const { container } = show();
+    const credit = plain(container.querySelector(".map-credit")!.textContent);
+    expect(credit).toMatch(/Český hydrometeorologický ústav, otevřená data, licence CC BY 4\.0/);
+    expect(credit).toMatch(/u části stanic státní podniky Povodí, bez záruky/);
+    expect(plain(container.querySelector(".site-footer")!.textContent)).toContain(
+      "u části stanic státní podniky Povodí",
+    );
   });
 
   it("keeps the last value of a gauge without current data and says how old it is", () => {
@@ -549,7 +645,7 @@ describe("map (river-map spec, Zoom and pan; Which gauges are shown)", () => {
     }
     expect(closest).toBeGreaterThanOrEqual(28 - 0.01);
     expect(countLine(container)).toBe(
-      `Zobrazeno ${marks.length} z 548 stanic ve výřezu, přibližte pro další`,
+      `Zobrazeno ${marks.length} z 658 stanic ve výřezu, přibližte pro další`,
     );
   });
 
@@ -562,7 +658,7 @@ describe("map (river-map spec, Zoom and pan; Which gauges are shown)", () => {
     expect(whole.disabled).toBe(true);
     const inView = () => Number(/(?:z |výřezu: )(\d+)/.exec(countLine(container))![1]);
     fireEvent.click(zoomIn);
-    expect(inView()).toBeLessThan(548);
+    expect(inView()).toBeLessThan(658);
     expect(zoomOut.disabled).toBe(false);
     for (let i = 0; i < 6; i++) fireEvent.click(zoomIn);
     expect(zoomIn.disabled).toBe(true);
@@ -571,7 +667,7 @@ describe("map (river-map spec, Zoom and pan; Which gauges are shown)", () => {
       /^(Stanic ve výřezu: \d+|Zobrazeno \d+ z \d+ stanic ve výřezu, ostatní jsou v seznamu)$/,
     );
     fireEvent.click(whole);
-    expect(inView()).toBe(548);
+    expect(inView()).toBe(658);
     expect(zoomIn.disabled).toBe(false);
   });
 
@@ -660,7 +756,7 @@ describe("map (river-map spec, Zoom and pan; Which gauges are shown)", () => {
   it("moves to a gauge chosen in the list, also one that never fits among its neighbours", () => {
     const { container } = show();
     openFromList(container, "sazava-kacov");
-    expect(countLine(container)).not.toMatch(/z 548/);
+    expect(countLine(container)).not.toMatch(/z 658/);
     expect(container.querySelector('.gauge-mark[aria-pressed="true"]')).not.toBeNull();
     expect((screen.getByRole("button", { name: "Oddálit" }) as HTMLButtonElement).disabled).toBe(
       false,
@@ -679,7 +775,7 @@ describe("map (river-map spec, Zoom and pan; Which gauges are shown)", () => {
     expect(narrow).toBeLessThan(40);
     expect(narrow).toBeGreaterThan(15);
     expect(countLine(container)).toBe(
-      `Zobrazeno ${narrow} z 548 stanic ve výřezu, přibližte pro další`,
+      `Zobrazeno ${narrow} z 658 stanic ve výřezu, přibližte pro další`,
     );
     expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("Sázava");
     const selected = container.querySelector<HTMLElement>('.gauge-mark[aria-pressed="true"]')!;
@@ -696,7 +792,7 @@ describe("map (river-map spec, Zoom and pan; Which gauges are shown)", () => {
     (_order, first) => {
       phoneLayout = true;
       mapWidth = 358;
-      const { container } = show(rivers, "sazava-kacov");
+      const { container } = show(rivers, "sazava-nespeky");
       const pressed = () =>
         container.querySelector<HTMLElement>('.gauge-mark[aria-pressed="true"]');
       expect(zoomOf(container)).toBe(4);

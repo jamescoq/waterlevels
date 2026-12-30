@@ -49,9 +49,9 @@ test.describe("river page (river-map spec)", () => {
     );
     await expect(page.getByText("Neříká, jestli je řeka sjízdná.")).toBeVisible();
     await expect(page.getByText("Stav se načítá jednou denně,")).toBeVisible();
-    await expect(page.locator(".gauge-row")).toHaveCount(548);
+    await expect(page.locator(".gauge-row")).toHaveCount(658);
     // Every row can be read, and the controls that need the script are not offered.
-    await expect(page.locator(".gauge-row:visible")).toHaveCount(548);
+    await expect(page.locator(".gauge-row:visible")).toHaveCount(658);
     await expect(page.getByRole("button", { name: "Zobrazit další" })).toBeHidden();
     await expect(page.getByRole("searchbox")).toBeHidden();
     await expect(page.getByRole("button", { name: "Přiblížit" })).toBeHidden();
@@ -85,7 +85,7 @@ test.describe("river page (river-map spec)", () => {
     test.skip(isPhone(page), "the spec asks for a desktop screen");
     await openRivers(page);
     await expect(
-      page.getByText("Stav se načítá jednou denně, aktuální hodnotu najdete u ČHMÚ."),
+      page.getByText("Stav se načítá jednou denně, aktuální hodnotu najdete u ČHMÚ nebo Povodí."),
     ).toBeInViewport();
   });
 
@@ -119,6 +119,38 @@ test.describe("river page (river-map spec)", () => {
         .all())
         expect((await link.boundingBox())!.height, address).toBeGreaterThanOrEqual(44);
     }
+  });
+});
+
+test.describe("gauges of the Povodí (river-map and data-transparency specs)", () => {
+  test("Otava – Topělec: the Povodí as the source, the estimate as one text", async ({ page }) => {
+    await openRivers(page);
+    await openFromList(page, "Topělec");
+    await expect(cardTitle(page)).toHaveText("Otava");
+    const card = page.getByRole("article");
+    await expect(card).toContainText("Zdroj: Povodí Vltavy, data bez záruky, neověřená");
+    await expect(card).not.toContainText("ČHMÚ");
+    const box = card.locator(".main-line");
+    await expect(box).toContainText("Srovnání je odhad");
+    // One sentence under the other across the box, not two narrow columns.
+    const [note, limits] = await box.evaluate((el) =>
+      [...el.children].map((child) => {
+        const { top, bottom, left } = child.getBoundingClientRect();
+        return { top, bottom, left };
+      }),
+    );
+    expect(limits!.left).toBe(note!.left);
+    expect(limits!.top).toBeGreaterThanOrEqual(note!.bottom);
+    const { violations } = await new AxeBuilder({ page }).include("article").analyze();
+    expect(violations).toEqual([]);
+  });
+
+  test("a filled-in flow has both times, each on its own line", async ({ page }) => {
+    await openRivers(page, "/reky/?vodocet=labe-nymburk");
+    const times = page.getByRole("article").locator(".time");
+    await expect(times).toHaveCount(2);
+    for (const time of await times.all())
+      expect(await time.evaluate((el) => el.getClientRects().length)).toBe(1);
   });
 });
 
