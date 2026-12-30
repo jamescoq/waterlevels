@@ -31,4 +31,4 @@ On 2026-12-26 the owner chose open data only for the rivers. The Povodí publish
 
 ## Impact
 
-New `registry/povodi-gauges.json`, `rivers/povodi.json` on the `data` branch, a parser for the overview page, `src/derive/rivers.ts`, the gauge card, the credits and the methodology, the page's description for search engines, `llms.txt`, and the number of gauges in the switch at the top. Addresses of today's gauges do not change.
+New `registry/povodi-gauges.json`, `rivers/povodi.json` on the `data` branch, a parser for the overview page, `src/derive/rivers.ts`, the gauge card, the credits and the methodology, the page's description for search engines, `llms.txt`, and the switch at the top, which no longer gives numbers: the river headline counts only compared gauges, so the two totals looked like a contradiction. Addresses of today's gauges do not change.

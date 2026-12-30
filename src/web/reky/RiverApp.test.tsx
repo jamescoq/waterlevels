@@ -148,6 +148,8 @@ describe("river page (river-map spec, Headline and notes; data-transparency spec
       `${view.counts.usual} běžný průtok`,
       `${view.counts.low} nízký průtok`,
       `${view.counts["no-comparison"]} bez srovnání`,
+      // Orlice – Hradec Králové, out of order when the data were saved.
+      "1 bez aktuálních dat",
     ]);
     const legend = screen.getByRole("list", { name: "Legenda" });
     expect(
@@ -166,11 +168,10 @@ describe("river page (river-map spec, Headline and notes; data-transparency spec
   });
 
   it("counts flood stages and old data above the map only when there are some", () => {
-    show(
-      withGauge("sazava-kacov", (g) => {
-        g.floodStage = 1;
-      }),
-    );
+    const flooded = withGauge("sazava-kacov", (g) => {
+      g.floodStage = 1;
+    });
+    show({ ...flooded, gauges: flooded.gauges.filter((g) => g.reading !== null) });
     expect(
       plain(screen.getByRole("list", { name: "Počty stanic podle stavu" }).textContent),
     ).toMatch(/bez srovnání1 povodňový stupeň$/);
@@ -182,7 +183,7 @@ describe("river page (river-map spec, Headline and notes; data-transparency spec
     );
     expect(
       plain(screen.getByRole("list", { name: "Počty stanic podle stavu" }).textContent),
-    ).toMatch(/bez srovnání1 bez aktuálních dat$/);
+    ).toMatch(/bez srovnání2 bez aktuálních dat$/);
   });
 
   it("credits ČHMÚ with the licence and the map's sources", () => {
@@ -286,7 +287,7 @@ describe("list, search and filter (river-map spec)", () => {
     const high = screen.getByRole("button", { name: /vysoký průtok$/ });
     expect(high.getAttribute("aria-pressed")).toBe("false");
     expect(countLine(container)).toMatch(
-      /^Zobrazeno \d+ z 658 stanic ve výřezu, přibližte pro další$/,
+      /^Zobrazeno \d+ z 660 stanic ve výřezu, přibližte pro další$/,
     );
 
     fireEvent.click(high);
@@ -459,6 +460,15 @@ describe("gauge card (river-map and river-status specs)", () => {
     expect(text).toContain("Změna za 3 hodiny");
     // One time is enough for both.
     expect(text).toMatch(/Měřeno29\. 12\. 2026, 11:05/);
+  });
+
+  it("shows both gauges in Hradec Králové: a level alone, and one out of order", () => {
+    show(rivers, "labe-hradec-kralove");
+    expect(plain(screen.getByRole("article").textContent)).toContain("88 cm");
+    screen.getByText("Povodí Labe teď pro tuto stanici průtok neuvádí.");
+    cleanup();
+    show(rivers, "orlice-hradec-kralove");
+    within(screen.getByRole("article")).getByText("Bez aktuálních dat");
   });
 
   it("does not say that a Povodí gauge measures no flow when today's is missing", () => {
@@ -645,7 +655,7 @@ describe("map (river-map spec, Zoom and pan; Which gauges are shown)", () => {
     }
     expect(closest).toBeGreaterThanOrEqual(28 - 0.01);
     expect(countLine(container)).toBe(
-      `Zobrazeno ${marks.length} z 658 stanic ve výřezu, přibližte pro další`,
+      `Zobrazeno ${marks.length} z 660 stanic ve výřezu, přibližte pro další`,
     );
   });
 
@@ -658,7 +668,7 @@ describe("map (river-map spec, Zoom and pan; Which gauges are shown)", () => {
     expect(whole.disabled).toBe(true);
     const inView = () => Number(/(?:z |výřezu: )(\d+)/.exec(countLine(container))![1]);
     fireEvent.click(zoomIn);
-    expect(inView()).toBeLessThan(658);
+    expect(inView()).toBeLessThan(660);
     expect(zoomOut.disabled).toBe(false);
     for (let i = 0; i < 6; i++) fireEvent.click(zoomIn);
     expect(zoomIn.disabled).toBe(true);
@@ -667,7 +677,7 @@ describe("map (river-map spec, Zoom and pan; Which gauges are shown)", () => {
       /^(Stanic ve výřezu: \d+|Zobrazeno \d+ z \d+ stanic ve výřezu, ostatní jsou v seznamu)$/,
     );
     fireEvent.click(whole);
-    expect(inView()).toBe(658);
+    expect(inView()).toBe(660);
     expect(zoomIn.disabled).toBe(false);
   });
 
@@ -756,7 +766,7 @@ describe("map (river-map spec, Zoom and pan; Which gauges are shown)", () => {
   it("moves to a gauge chosen in the list, also one that never fits among its neighbours", () => {
     const { container } = show();
     openFromList(container, "sazava-kacov");
-    expect(countLine(container)).not.toMatch(/z 658/);
+    expect(countLine(container)).not.toMatch(/z 660/);
     expect(container.querySelector('.gauge-mark[aria-pressed="true"]')).not.toBeNull();
     expect((screen.getByRole("button", { name: "Oddálit" }) as HTMLButtonElement).disabled).toBe(
       false,
@@ -775,7 +785,7 @@ describe("map (river-map spec, Zoom and pan; Which gauges are shown)", () => {
     expect(narrow).toBeLessThan(40);
     expect(narrow).toBeGreaterThan(15);
     expect(countLine(container)).toBe(
-      `Zobrazeno ${narrow} z 658 stanic ve výřezu, přibližte pro další`,
+      `Zobrazeno ${narrow} z 660 stanic ve výřezu, přibližte pro další`,
     );
     expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("Sázava");
     const selected = container.querySelector<HTMLElement>('.gauge-mark[aria-pressed="true"]')!;

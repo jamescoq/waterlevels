@@ -1,7 +1,13 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { MARK_BOX, placeLabels, type LabelMark, type MapLabel } from "./labels.ts";
+import {
+  MARK_BOX,
+  placeLabels,
+  type LabelMark,
+  type MapLabel,
+  type PlaceLabelsInput,
+} from "./labels.ts";
 import { minimumZooms } from "./placement.ts";
 import type { MapGeometry } from "../../shared/geometry.ts";
 import { RiverRegistrySchema } from "../../shared/rivers.ts";
@@ -13,6 +19,8 @@ const registry = RiverRegistrySchema.parse(
 const geometry = JSON.parse(
   readFileSync(join(root, "public/map/geometry.json"), "utf8"),
 ) as MapGeometry;
+
+const labelsOf = (input: PlaceLabelsInput) => placeLabels(input).labels;
 
 /** The marks and cities a 1000 px wide map shows at `zoom`, centred on the frame point (cx, cy). */
 function scene(zoom: number, cx = 440, cy = 252.7, selected: string | null = null) {
@@ -54,7 +62,7 @@ describe("placeLabels", () => {
       selected: false,
       unnamed,
     });
-    const labels = placeLabels({
+    const labels = labelsOf({
       width: 400,
       height: 200,
       zoom: 1,
@@ -71,7 +79,7 @@ describe("placeLabels", () => {
     ["the Šumava at 4×", scene(4, 200, 380)],
     ["the Jeseníky at 8×", scene(8, 640, 150)],
   ])("draws no name over a mark, another name or the map's edge: %s", (_, input) => {
-    const labels = placeLabels(input);
+    const labels = labelsOf(input);
     expect(labels.length).toBeGreaterThan(5);
     for (const [i, label] of labels.entries()) {
       expect(label.x).toBeGreaterThanOrEqual(0);
@@ -84,22 +92,34 @@ describe("placeLabels", () => {
   });
 
   it("names each river once at wide views", () => {
-    const labels = placeLabels(scene(1)).filter((l) => l.kind === "river");
+    const labels = labelsOf(scene(1)).filter((l) => l.kind === "river");
     const names = labels.map((l) => l.text);
     expect(names.length).toBeGreaterThan(10);
     expect(new Set(names).size).toBe(names.length);
     expect(names).toContain("Vltava");
-    expect(placeLabels(scene(1)).some((l) => l.kind === "gauge")).toBe(false);
+    expect(labelsOf(scene(1)).some((l) => l.kind === "gauge")).toBe(false);
   });
 
   it("names the gauges from 3×", () => {
     const input = scene(4, 200, 380);
-    const labels = placeLabels(input);
+    const labels = labelsOf(input);
     const gauges = labels.filter((l) => l.kind === "gauge").map((l) => l.text);
     expect(labels.some((l) => l.kind === "river")).toBe(false);
     expect(gauges.length).toBeGreaterThan(5);
     for (const name of gauges) expect(input.marks.some((m) => m.name === name)).toBe(true);
-    expect(placeLabels({ ...input, zoom: 2.9 }).some((l) => l.kind === "gauge")).toBe(false);
+    expect(labelsOf({ ...input, zoom: 2.9 }).some((l) => l.kind === "gauge")).toBe(false);
+  });
+
+  it("asks for the rivers' names only from 3×, and keeps the gauges' names off them", () => {
+    const input = scene(4, 200, 380);
+    const [first] = labelsOf(input).filter((l) => l.kind === "gauge");
+    const nameRivers = () => [
+      { text: "Otava", weight: "tributary" as const, path: null, boxes: [first!] },
+    ];
+    const { labels, rivers } = placeLabels({ ...input, nameRivers });
+    expect(rivers.map((r) => r.text)).toEqual(["Otava"]);
+    for (const label of labels) expect(overlap(label, first!), label.text).toBe(false);
+    expect(placeLabels({ ...input, zoom: 2.9, nameRivers }).rivers).toEqual([]);
   });
 
   it("always names the selected gauge, as river and gauge, first", () => {
@@ -107,7 +127,7 @@ describe("placeLabels", () => {
       scene(1, 440, 252.7, "sazava-kacov"),
       scene(8, 404, 262, "sazava-kacov"),
     ]) {
-      const labels = placeLabels(input);
+      const labels = labelsOf(input);
       expect(labels[0]).toMatchObject({ kind: "selected", text: "Sázava · Kácov" });
       expect(labels.filter((l) => l.kind === "selected")).toHaveLength(1);
       // Its own river or gauge name is not repeated next to it.
@@ -121,7 +141,7 @@ describe("placeLabels", () => {
       { x: 960, y: 300, river: "Morava", name: "Kroměříž", selected: false },
       { x: 990, y: 272, river: "Dyje", name: "Ladná", selected: false },
     ];
-    const labels = placeLabels({ width: 1000, height: 574, zoom: 1, marks: crowd, cities: [] });
+    const labels = labelsOf({ width: 1000, height: 574, zoom: 1, marks: crowd, cities: [] });
     const label = labels.find((l) => l.kind === "selected")!;
     expect(label.text).toBe("Morava · Strážnice");
     expect(label.x).toBeGreaterThanOrEqual(0);
@@ -132,8 +152,8 @@ describe("placeLabels", () => {
     const marks: LabelMark[] = [
       { x: 500, y: 300, river: "Tok neuveden", name: "Šumperk náhon", selected: false },
     ];
-    expect(placeLabels({ width: 1000, height: 574, zoom: 1, marks, cities: [] })).toEqual([]);
-    const selected = placeLabels({
+    expect(labelsOf({ width: 1000, height: 574, zoom: 1, marks, cities: [] })).toEqual([]);
+    const selected = labelsOf({
       width: 1000,
       height: 574,
       zoom: 1,
@@ -144,10 +164,10 @@ describe("placeLabels", () => {
   });
 
   it("names six cities at wide views and more when zoomed in, giving way to marks", () => {
-    const wide = placeLabels({ ...scene(1), marks: [] }).filter((l) => l.kind === "city");
+    const wide = labelsOf({ ...scene(1), marks: [] }).filter((l) => l.kind === "city");
     expect(wide.map((l) => l.text)).toEqual(geometry.cities.slice(0, 6).map((c) => c.name));
     const praha = scene(1).cities.find((c) => c.name === "Praha")!;
-    const blocked = placeLabels({
+    const blocked = labelsOf({
       ...scene(1),
       marks: [
         { x: praha.x + 20, y: praha.y - 8, river: "Vltava", name: "A", selected: false },
@@ -156,11 +176,11 @@ describe("placeLabels", () => {
     });
     expect(blocked.some((l) => l.text === "Praha")).toBe(false);
     // The same positions, as if the whole country were still in view at 2×.
-    const close = placeLabels({ ...scene(1), zoom: 2, marks: [] }).filter((l) => l.kind === "city");
+    const close = labelsOf({ ...scene(1), zoom: 2, marks: [] }).filter((l) => l.kind === "city");
     expect(close.length).toBeGreaterThan(6);
   });
 
   it("returns nothing for an empty map", () => {
-    expect(placeLabels({ width: 1000, height: 574, zoom: 1, marks: [], cities: [] })).toEqual([]);
+    expect(labelsOf({ width: 1000, height: 574, zoom: 1, marks: [], cities: [] })).toEqual([]);
   });
 });

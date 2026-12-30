@@ -5,9 +5,10 @@
  */
 import type { ComponentChildren } from "preact";
 import { useEffect, useMemo, useRef } from "preact/hooks";
-import { placeLabels } from "./labels.ts";
+import { GAUGE_NAMES_FROM_ZOOM, placeLabels } from "./labels.ts";
 import { Mark } from "./Mark.tsx";
 import { minimumZooms } from "./placement.ts";
+import { outlineTest, riverLines, riverNamer } from "./riverNames.ts";
 import { gaugeAria, matchesFilter, type RiverFilter, type ViewGauge } from "./view.ts";
 import { NBSP } from "../format.ts";
 import { ZoomMap, useMapShapes } from "../map/MapLayers.tsx";
@@ -157,7 +158,16 @@ export function RiverMap({
   /** Outside the chosen basin: drawn faintly and without a name. */
   const isOutside = (g: ViewGauge) => area !== null && g.area !== area && g.slug !== selected;
 
-  const labels =
+  const lines = useMemo(
+    () => (shapes.detail ? riverLines(shapes.detail.rivers) : null),
+    [shapes.detail],
+  );
+  const within = useMemo(
+    () => (shapes.basin === null ? undefined : outlineTest(shapes.basin)),
+    [shapes.basin],
+  );
+  const nameRivers = useMemo(riverNamer, [lines]);
+  const { labels, rivers } =
     width > 0 && shapes.geometry
       ? placeLabels({
           width,
@@ -172,13 +182,51 @@ export function RiverMap({
             unnamed: isOutside(m.gauge),
           })),
           cities: shapes.geometry.cities.map((c) => ({ name: c.name, ...onScreen(c) })),
+          nameRivers:
+            lines === null
+              ? undefined
+              : (free) =>
+                  nameRivers({
+                    rivers: lines,
+                    width,
+                    height,
+                    scale: k * unit,
+                    corner: onScreen({ x: 0, y: 0 }),
+                    free,
+                    within,
+                  }),
         })
-      : [];
+      : { labels: [], rivers: [] };
 
   return (
     <section class="map-panel river-map-panel" aria-label="Mapa řek">
       <MapTools zoom={zoom} area={area} onArea={toArea} />
       <ZoomMap zoom={zoom} shapes={shapes} phone={phone} frames={FRAMES}>
+        {k >= GAUGE_NAMES_FROM_ZOOM && (
+          <svg
+            class="river-names"
+            viewBox={`0 0 ${width} ${height}`}
+            aria-hidden="true"
+            focusable="false"
+          >
+            {rivers.map(({ text, weight, path, boxes }, i) =>
+              path === null ? (
+                <text key={i} class={weight} x={boxes[0]!.x + 2} y={boxes[0]!.y + 11}>
+                  {text}
+                </text>
+              ) : (
+                <g key={i}>
+                  <path id={`river-name-${i}`} d={path} />
+                  <text class={weight}>
+                    <textPath href={`#river-name-${i}`} startOffset="50%" text-anchor="middle">
+                      {text}
+                    </textPath>
+                  </text>
+                </g>
+              ),
+            )}
+          </svg>
+        )}
         {labels.map((label) => (
           <span
             key={`${label.kind} ${label.text}`}

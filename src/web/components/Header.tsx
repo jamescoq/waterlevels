@@ -1,6 +1,6 @@
 import { formatDateTime } from "../format.ts";
 import { DamIcon, Logo, MoonIcon, RiverIcon, SunIcon } from "../icons.tsx";
-import { MAP_COUNTS, RIVERS_PATH } from "../../shared/pages.ts";
+import { RIVERS_PATH } from "../../shared/pages.ts";
 
 /** The site's two maps; each has its own wordmark. */
 export type SitePage = "nadrze" | "reky";
@@ -14,14 +14,14 @@ const SWITCH = [
     page: "nadrze",
     href: "/",
     label: "Nádrže",
-    about: `naplnění ${MAP_COUNTS.nadrze} přehrad`,
+    about: "naplnění přehrad",
     icon: <DamIcon />,
   },
   {
     page: "reky",
     href: RIVERS_PATH,
     label: "Řeky",
-    about: `průtoky na ${MAP_COUNTS.reky} stanicích`,
+    about: "průtoky a hladiny",
     icon: <RiverIcon />,
   },
 ];

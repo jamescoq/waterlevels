@@ -8,13 +8,14 @@ import type { Feature, OsmWay } from "../scripts/map/sources.ts";
 import {
   MAIN_RIVER_KM,
   components,
+  joinLines,
   riverName,
   selectGauged,
   selectRivers,
 } from "../scripts/map/vectors.ts";
 import type { BasinShapes } from "../src/shared/basins.ts";
 import type { MapGeometry } from "../src/shared/geometry.ts";
-import type { RiverDetail } from "../src/shared/river-detail.ts";
+import { pathOf, type RiverDetail } from "../src/shared/river-detail.ts";
 import { DESKTOP_MAP_WIDTH, mapFrame } from "../src/shared/projection.ts";
 import type { Station } from "../src/shared/registry.ts";
 import { RIVER_AREAS, RiverRegistrySchema } from "../src/shared/rivers.ts";
@@ -84,7 +85,7 @@ describe("river detail for the zoomed river map (river-map spec, Detail on zoom)
   const points = (d: string) => d.match(/[ML]/g)!.length;
 
   it("uses the frame of geometry.json", () => {
-    expect(detail.schemaVersion).toBe(1);
+    expect(detail.schemaVersion).toBe(2);
     expect(detail.width).toBe(geometry.width);
     expect(detail.height).toBe(geometry.height);
   });
@@ -95,21 +96,37 @@ describe("river detail for the zoomed river map (river-map spec, Detail on zoom)
 
   it("draws the three weights with finer lines than geometry.json", () => {
     for (const weight of ["main", "tributary", "feeder"] as const) {
-      expect(points(detail.rivers[weight]), weight).toBeGreaterThan(
+      expect(points(pathOf(detail.rivers[weight])), weight).toBeGreaterThan(
         points(geometry.rivers[weight]) * 1.5,
       );
     }
   });
 
   it("adds the smaller rivers that have a gauge, inside the frame", () => {
-    expect(points(detail.rivers.gauged)).toBeGreaterThan(1000);
-    for (const d of Object.values(detail.rivers)) {
+    expect(points(pathOf(detail.rivers.gauged))).toBeGreaterThan(1000);
+    for (const d of Object.values(detail.rivers).map(pathOf)) {
       const numbers = d.match(/[\d.]+/g)!.map(Number);
       for (const [i, n] of numbers.entries()) {
         expect(n).toBeGreaterThanOrEqual(0);
         expect(n).toBeLessThanOrEqual((i % 2 === 0 ? detail.width : detail.height) + 0.1);
       }
     }
+  });
+});
+
+describe("joining a river's stretches", () => {
+  const line = (...at: number[]) => at.map((n): [number, number] => [n, n]);
+
+  it("joins stretches that meet, whatever their order, and keeps the others apart", () => {
+    const joined = joinLines([line(5, 9), line(2, 5), line(20, 21), line(1, 2)]);
+    expect(joined.map((l) => l.map(([x]) => x)).sort((a, b) => a[0]! - b[0]!)).toEqual([
+      [1, 2, 5, 9],
+      [20, 21],
+    ]);
+  });
+
+  it("ends on a river that closes into a ring", () => {
+    expect(joinLines([line(1, 2), line(2, 1)])).toHaveLength(1);
   });
 });
 

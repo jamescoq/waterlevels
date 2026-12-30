@@ -101,6 +101,34 @@
   color: var(--water-name);
   font-style: italic;
 }
+/* Along the rivers from 3×; the sizes are also in riverNames.ts (NAME_SIZE). */
+.river-names {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.river-names path {
+  fill: none;
+}
+.river-names text {
+  font-size: 11px;
+  font-style: italic;
+  fill: var(--water-name);
+  stroke: var(--map-halo);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.river-names .tributary {
+  font-size: 12px;
+}
+.river-names .main {
+  font-size: 13px;
+  font-weight: 600;
+}
 .map-name.gauge {
   color: var(--text-2);
 }

@@ -8,7 +8,7 @@ import type { Feature, OsmWay } from "./sources.ts";
 import type { Station } from "../../src/shared/registry.ts";
 import type { MapGeometry, RiverWeight } from "../../src/shared/geometry.ts";
 import type { MapFrame } from "../../src/shared/projection.ts";
-import type { RiverDetail } from "../../src/shared/river-detail.ts";
+import type { NamedLine, RiverDetail } from "../../src/shared/river-detail.ts";
 import { NO_RIVER_NAME } from "../../src/shared/rivers.ts";
 
 export const MAIN_RIVER_KM = 150;
@@ -315,16 +315,41 @@ const DETAIL_INTERVAL = 0.1;
 /** Weight of the gauges' smaller rivers in rivers-detail.json. */
 const GAUGED = 4;
 
+/**
+ * Joins stretches that end where another begins. OpenStreetMap cuts a river at every bridge and
+ * weir; a name along the river needs it in one piece, and the file gets smaller.
+ */
+export function joinLines(lines: Point[][]): Point[][] {
+  const key = ([x, y]: Point) => `${fmt(x)} ${fmt(y)}`;
+  const joined = lines.filter((line) => line.length > 1).map((line) => [...line]);
+  for (let i = 0; i < joined.length; i++) {
+    for (;;) {
+      const line = joined[i]!;
+      const next = joined.findIndex((o, j) => j !== i && key(o[0]!) === key(line.at(-1)!));
+      if (next < 0) break;
+      line.push(...joined[next]!.slice(1));
+      joined.splice(next, 1);
+      if (next < i) i -= 1;
+    }
+  }
+  return joined;
+}
+
 /** Planar coordinates (px): clips the rivers to the border and simplifies both. */
 async function drawLines(
   border: unknown,
   project: (lonLat: number[]) => Point,
-  rivers: { way: OsmWay; w: number }[],
+  rivers: { way: OsmWay; w: number; river: number }[],
   interval: number,
-): Promise<{ borderRings: Point[][][]; byWeight: Record<number, Point[][]> }> {
-  const riverFeatures = rivers.map(({ way, w }) => ({
+): Promise<{
+  borderRings: Point[][][];
+  byWeight: Record<number, Point[][]>;
+  /** The same lines by `river`. */
+  byRiver: Map<number, Point[][]>;
+}> {
+  const riverFeatures = rivers.map(({ way, w, river }) => ({
     type: "Feature",
-    properties: { w },
+    properties: { w, river },
     geometry: {
       type: "LineString",
       coordinates: way.geometry.map((p) => project([p.lon, p.lat])),
@@ -346,7 +371,7 @@ async function drawLines(
   const read = (name: string) =>
     JSON.parse(String(out[name])) as {
       features: {
-        properties: { w?: number };
+        properties: { w?: number; river?: number };
         geometry: { type: string; coordinates: unknown } | null;
       }[];
     };
@@ -357,6 +382,7 @@ async function drawLines(
   ) as Point[][][];
 
   const byWeight: Record<number, Point[][]> = { 1: [], 2: [], 3: [], [GAUGED]: [] };
+  const byRiver = new Map<number, Point[][]>();
   for (const f of read("rivers.json").features) {
     if (!f.geometry || !f.properties.w) continue;
     const lines =
@@ -364,8 +390,10 @@ async function drawLines(
         ? [f.geometry.coordinates as Point[]]
         : (f.geometry.coordinates as Point[][]);
     byWeight[f.properties.w]!.push(...lines);
+    const river = f.properties.river!;
+    byRiver.set(river, [...(byRiver.get(river) ?? []), ...lines]);
   }
-  return { borderRings, byWeight };
+  return { borderRings, byWeight, byRiver };
 }
 
 export async function buildGeometry(input: BuildGeometryInput): Promise<{
@@ -391,7 +419,12 @@ export async function buildGeometry(input: BuildGeometryInput): Promise<{
 
   const all = components([...input.rivers, ...input.namedWaterways]);
   const { chosen, report } = selectRivers(all, input.stations);
-  const weighted = [...chosen].flatMap(([c, w]) => c.ways.map((way) => ({ way, w })));
+  const named: { name: string; w: number }[] = [];
+  const linesOf = (c: Component, w: number) => {
+    const river = named.push({ name: c.name, w }) - 1;
+    return c.ways.map((way) => ({ way, w, river }));
+  };
+  const weighted = [...chosen].flatMap(([c, w]) => linesOf(c, w));
   const { borderRings, byWeight } = await drawLines(border, project, weighted, GEOMETRY_INTERVAL);
 
   const cities = input.places.features
@@ -418,20 +451,25 @@ export async function buildGeometry(input: BuildGeometryInput): Promise<{
   const fine = await drawLines(
     border,
     project,
-    [...weighted, ...gauged.ways.map((way) => ({ way, w: GAUGED }))],
+    [...weighted, ...components(gauged.ways).flatMap((c) => linesOf(c, GAUGED))],
     DETAIL_INTERVAL,
   );
+  const fineLines = (w: number): NamedLine[] =>
+    named.flatMap((river, i) => {
+      const d = river.w === w ? toPath(joinLines(fine.byRiver.get(i) ?? [])) : "";
+      return d === "" ? [] : [{ name: river.name, d }];
+    });
 
   return {
     detail: {
-      schemaVersion: 1,
+      schemaVersion: 2,
       width: frame.width,
       height: frame.height,
       rivers: {
-        main: toPath(fine.byWeight[1]!),
-        tributary: toPath(fine.byWeight[2]!),
-        feeder: toPath(fine.byWeight[3]!),
-        gauged: toPath(fine.byWeight[GAUGED]!),
+        main: fineLines(1),
+        tributary: fineLines(2),
+        feeder: fineLines(3),
+        gauged: fineLines(GAUGED),
       },
     },
     gaugesNotFound: gauged.notFound,

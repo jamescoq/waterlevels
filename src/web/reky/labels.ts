@@ -1,8 +1,10 @@
 /**
  * Which names the river map draws, and where (river-map spec, "Detail on zoom"): the selected
- * gauge, then cities, then rivers at wide views or gauges from 3×. A name is left out when its
+ * gauge, then cities, then rivers at wide views; from 3× the rivers along their lines
+ * (riverNames.ts) and then the gauges. A name is left out when its
  * box would touch a mark, another name or the map's edge. Pure: positions are screen pixels.
  */
+import { touches, type Box, type RiverName } from "./riverNames.ts";
 import { NO_RIVER_NAME } from "../../shared/pages.ts";
 
 export interface LabelMark {
@@ -34,6 +36,8 @@ export interface PlaceLabelsInput {
   marks: readonly LabelMark[];
   /** All cities, the largest first, with their place on screen. */
   cities: readonly { name: string; x: number; y: number }[];
+  /** Names the rivers from 3×, where `free` says there is room. */
+  nameRivers?: ((free: (box: Box) => boolean) => RiverName[]) | undefined;
 }
 
 /** Space a mark keeps free of names: its 16 px circle and a little air. */
@@ -42,22 +46,13 @@ const LABEL_HEIGHT = 14;
 /** Width of a name in px; a little generous, so two names never touch on a real screen. */
 const textWidth = (text: string, selected: boolean) =>
   Math.ceil(text.length * (selected ? 7.2 : 6.4)) + 4;
-/** Gauge names replace river names from this zoom. */
-const GAUGE_NAMES_FROM_ZOOM = 3;
+/** From this zoom marks carry the gauges' names, and rivers are named along their lines. */
+export const GAUGE_NAMES_FROM_ZOOM = 3;
 const CITIES_WIDE = 6;
 const CITIES_CLOSE = 12;
 const CLOSE_FROM_ZOOM = 2;
 
-interface Box {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-const touches = (a: Box, b: Box) =>
-  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
-
-export function placeLabels(input: PlaceLabelsInput): MapLabel[] {
+export function placeLabels(input: PlaceLabelsInput): { labels: MapLabel[]; rivers: RiverName[] } {
   const { width, height, zoom, marks, cities } = input;
   const markBoxes: Box[] = marks.map((m) => ({
     x: m.x - MARK_BOX / 2,
@@ -66,10 +61,14 @@ export function placeLabels(input: PlaceLabelsInput): MapLabel[] {
     height: MARK_BOX,
   }));
   const labels: MapLabel[] = [];
+  let riverBoxes: Box[] = [];
   const inMap = (box: Box) =>
     box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= height;
   const free = (box: Box) =>
-    inMap(box) && !markBoxes.some((m) => touches(box, m)) && !labels.some((l) => touches(box, l));
+    inMap(box) &&
+    !markBoxes.some((m) => touches(box, m)) &&
+    !labels.some((l) => touches(box, l)) &&
+    !riverBoxes.some((r) => touches(box, r));
 
   /** Boxes beside a point, in order of preference: right, left, above, below. */
   const around = (x: number, y: number, w: number, reach: number): Box[] => [
@@ -105,6 +104,10 @@ export function placeLabels(input: PlaceLabelsInput): MapLabel[] {
     if (box) labels.push({ kind: "city", text: city.name, ...box });
   }
 
+  // Before the gauges: a river has few places for its name, and a gauge's name is also in the list.
+  const rivers = zoom < GAUGE_NAMES_FROM_ZOOM ? [] : (input.nameRivers?.(free) ?? []);
+  riverBoxes = rivers.flatMap((r) => r.boxes);
+
   const named = new Set<string>(chosen ? [chosen.river] : []);
   for (const mark of marks) {
     if (mark.selected || mark.unnamed) continue;
@@ -117,5 +120,5 @@ export function placeLabels(input: PlaceLabelsInput): MapLabel[] {
     named.add(mark.river);
     labels.push({ kind, text, ...box });
   }
-  return labels;
+  return { labels, rivers };
 }

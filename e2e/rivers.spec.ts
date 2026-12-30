@@ -49,9 +49,9 @@ test.describe("river page (river-map spec)", () => {
     );
     await expect(page.getByText("Neříká, jestli je řeka sjízdná.")).toBeVisible();
     await expect(page.getByText("Stav se načítá jednou denně,")).toBeVisible();
-    await expect(page.locator(".gauge-row")).toHaveCount(658);
+    await expect(page.locator(".gauge-row")).toHaveCount(660);
     // Every row can be read, and the controls that need the script are not offered.
-    await expect(page.locator(".gauge-row:visible")).toHaveCount(658);
+    await expect(page.locator(".gauge-row:visible")).toHaveCount(660);
     await expect(page.getByRole("button", { name: "Zobrazit další" })).toBeHidden();
     await expect(page.getByRole("searchbox")).toBeHidden();
     await expect(page.getByRole("button", { name: "Přiblížit" })).toBeHidden();
@@ -268,6 +268,39 @@ test.describe("zooming (river-map spec, Zoom and pan)", () => {
     await closer.click();
     await closer.click();
     await expect.poll(() => detail.length).toBe(1);
+  });
+
+  test("from 3× rivers are named along their lines, whole and clear of the marks", async ({
+    page,
+  }) => {
+    await openRivers(page);
+    const names = page.locator(".river-names text");
+    await expect(names).toHaveCount(0);
+    await openFromList(page, "Němčice");
+    await expect(names.filter({ hasText: /^Labe$/ }).first()).toBeAttached();
+    const { cut, over } = await page.evaluate(() => {
+      const boxes = [...document.querySelectorAll(".gauge-mark .mark")].map((m) =>
+        m.getBoundingClientRect(),
+      );
+      const cut: string[] = [];
+      const over: string[] = [];
+      for (const text of document.querySelectorAll<SVGTextElement>(".river-names text")) {
+        const path = text.closest("g")?.querySelector("path");
+        if (path && text.getComputedTextLength() > path.getTotalLength()) {
+          cut.push(
+            `${text.textContent}: ${text.getComputedTextLength()} px on ${path.getTotalLength()}`,
+          );
+        }
+        for (let i = 0; i < text.getNumberOfChars(); i++) {
+          const at = text.getStartPositionOfChar(i).matrixTransform(text.getScreenCTM()!);
+          if (boxes.some((b) => at.x > b.left && at.x < b.right && at.y > b.top && at.y < b.bottom))
+            over.push(text.textContent!);
+        }
+      }
+      return { cut, over };
+    });
+    expect(cut).toEqual([]);
+    expect(over).toEqual([]);
   });
 
   test("on a phone one finger scrolls the page at 1× and pans the map once zoomed", async ({
