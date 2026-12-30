@@ -264,7 +264,7 @@ export function riverMeta(view: RiverView): PageMeta {
     title: "Stav vody na řekách – průtoky a hladiny v ČR na mapě",
     description:
       `${view.headline}. Mapa ${view.gauges.length} měřicích stanic na českých řekách: kde je průtok vysoký, běžný nebo nízký ` +
-      `oproti tomu, co je tam během roku obvyklé. Data se načítají jednou denně z otevřených dat ČHMÚ. Neříká, jestli je řeka sjízdná.`,
+      `oproti tomu, co je tam během roku obvyklé. Data se načítají jednou denně z otevřených dat ČHMÚ a z webů Povodí. Neříká, jestli je řeka sjízdná.`,
     image: OG_IMAGE_RIVERS,
     jsonLd: [
       {
@@ -274,21 +274,34 @@ export function riverMeta(view: RiverView): PageMeta {
         description:
           `Průtoky a výšky hladiny z ${view.gauges.length} měřicích stanic na českých řekách, načítané jednou denně, a porovnání, ` +
           `jestli je průtok vysoký, běžný nebo nízký oproti tomu, co je tam během roku obvyklé. ` +
-          `Neoficiální přehled otevřených dat ČHMÚ. Neříká, jestli je řeka sjízdná.`,
+          `Neoficiální přehled dat ČHMÚ a státních podniků Povodí. Neříká, jestli je řeka sjízdná.`,
         url,
         inLanguage: "cs",
-        keywords: ["stav vody na řekách", "průtok", "hladina", "řeky", "vodočty", "ČHMÚ", "Česko"],
+        keywords: [
+          "stav vody na řekách",
+          "průtok",
+          "hladina",
+          "řeky",
+          "vodočty",
+          "ČHMÚ",
+          "Povodí",
+          "Česko",
+        ],
         isAccessibleForFree: true,
         ...(view.collectedAt !== null && { dateModified: view.collectedAt }),
         spatialCoverage: CZECHIA,
         creator: CREATOR,
-        // The licence is ČHMÚ's, for its data; none is claimed for this site's own summary.
-        isBasedOn: {
-          "@type": "CreativeWork",
-          name: "Otevřená data ČHMÚ: hydrologie",
-          url: "https://opendata.chmi.cz/hydrology/",
-          license: "https://creativecommons.org/licenses/by/4.0/",
-        },
+        // The licence is ČHMÚ's, for its data; none is claimed for the Povodí's data or for this
+        // site's own summary.
+        isBasedOn: [
+          {
+            "@type": "CreativeWork",
+            name: "Otevřená data ČHMÚ: hydrologie",
+            url: "https://opendata.chmi.cz/hydrology/",
+            license: "https://creativecommons.org/licenses/by/4.0/",
+          },
+          { "@type": "CreativeWork", name: "Stavy a průtoky státních podniků Povodí" },
+        ],
         variableMeasured: ["Průtok (m³/s)", "Výška hladiny (cm)", "Povodňový stupeň"],
         distribution: [
           {

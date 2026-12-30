@@ -52,19 +52,27 @@ export function gaugesOf<G extends { river: string; name: string }>(
   return entry.gauges ? onRiver.filter((g) => entry.gauges!.includes(g.name)) : onRiver;
 }
 
+type Rankable = Pick<RiverGauge, "id" | "river" | "name" | "meanFlow">;
+
 /** Larger mean flow first, gauges without one last, then by station number. */
-const byFlow = (a: Unranked, b: Unranked) =>
+const byFlow = (a: Rankable, b: Rankable) =>
   (b.meanFlow ?? -1) - (a.meanFlow ?? -1) || a.id.localeCompare(b.id);
 
 /**
  * Order of importance on the map: one gauge of every paddling river, then the other gauges of
- * those rivers, then all the rest; within each step by mean flow.
+ * those rivers, then all the rest; within each step by mean flow. Only a gauge that passes
+ * `canBeFirst` stands for its river in the first step.
  */
-function ranked(gauges: Unranked[], paddling: PaddlingList): Unranked[] {
-  const firsts: Unranked[] = [];
-  const others = new Set<Unranked>();
+export function ranked<G extends Rankable>(
+  gauges: readonly G[],
+  paddling: PaddlingList,
+  canBeFirst: (gauge: G) => boolean = () => true,
+): G[] {
+  const firsts: G[] = [];
+  const others = new Set<G>();
   for (const entry of paddling.rivers) {
-    const matched = gaugesOf(entry, gauges);
+    const all = gaugesOf(entry, gauges);
+    const matched = all.filter(canBeFirst);
     const label = `paddling river "${entry.river}"`;
     if (matched.length === 0) {
       throw new Error(
@@ -84,10 +92,10 @@ function ranked(gauges: Unranked[], paddling: PaddlingList): Unranked[] {
       );
     }
     firsts.push(first);
-    for (const g of sorted) others.add(g);
+    for (const g of all) others.add(g);
   }
   for (const g of firsts) others.delete(g);
-  const taken = new Set<Unranked>([...firsts, ...others]);
+  const taken = new Set<G>([...firsts, ...others]);
   // A gauge listed under two entries keeps its first place.
   return [
     ...[...new Set(firsts)].sort(byFlow),

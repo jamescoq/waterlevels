@@ -51,6 +51,7 @@ const run = (over: Partial<LocalScrapeOptions> = {}) => {
       return { ok: true, message: "data: local snapshot" };
     },
     rivers: async () => ({ status: "already-collected" }),
+    povodi: async () => ({ status: "already-collected" }),
     ...over,
   });
 };
@@ -154,6 +155,7 @@ describe("localScrape (river-data-collection spec, Collected with the reservoir 
         steps.push(`rivers start: ${published()[0]}`);
         return collectRivers(dataDir);
       },
+      povodi: async () => ({ status: "already-collected" }),
       deploy: () => steps.push(`deploy: ${published()[0]}`),
     });
     expect(steps).toEqual([
@@ -164,6 +166,7 @@ describe("localScrape (river-data-collection spec, Collected with the reservoir 
       "Pushed the river data.",
       "deploy: data: local rivers",
       "Started the deploy for the river data.",
+      "Povodí river gauges: already collected today.",
     ]);
     expect(published()).toEqual(["data: local rivers", "data: local snapshot", "start"]);
     expect(dataStatus()).toBe("");
@@ -255,5 +258,67 @@ describe("localScrape (river-data-collection spec, Collected with the reservoir 
       /river data is on the data branch.*gh workflow run deploy\.yml --ref main/s,
     );
     expect(published()[0]).toBe("data: local rivers");
+  });
+});
+
+/** Writes the file of the Povodí's gauges. */
+const collectPovodi = async (dataDir: string) => {
+  mkdirSync(join(dataDir, "rivers"), { recursive: true });
+  writeFileSync(join(dataDir, "rivers/povodi.json"), `${Math.random()}\n`);
+  return {
+    status: "collected" as const,
+    message: "data: local Povodí rivers",
+    problem: null as string | null,
+  };
+};
+
+describe("localScrape (river-data-collection spec, Daily collection from the Povodí)", () => {
+  it("publishes the Povodí's gauges last, with a deploy of their own", async () => {
+    await run({ rivers: collectRivers, povodi: collectPovodi });
+    expect(published()).toEqual([
+      "data: local Povodí rivers",
+      "data: local rivers",
+      "data: local snapshot",
+      "start",
+    ]);
+    expect(deploy).toHaveBeenCalledTimes(3);
+  });
+
+  it("publishes the Povodí that answered and then names the one that did not", async () => {
+    const povodi = async (dataDir: string) => ({
+      ...(await collectPovodi(dataDir)),
+      problem: "Povodí Ohře: HTTP 503",
+    });
+    await expect(run({ povodi })).rejects.toThrow(/Povodí Ohře: HTTP 503/);
+    expect(published()[0]).toBe("data: local Povodí rivers");
+    expect(deploy).toHaveBeenCalledTimes(2);
+  });
+
+  it("names the Povodí that failed also when the deploy does not start", async () => {
+    const povodi = async (dataDir: string) => ({
+      ...(await collectPovodi(dataDir)),
+      problem: "Povodí Ohře: HTTP 503",
+    });
+    const error = await run({
+      povodi,
+      deploy: () => {
+        throw new Error("gh is not signed in");
+      },
+    }).catch(String);
+    expect(error).toMatch(/Povodí river data is on the data branch, but the deploy did not start/);
+    expect(error).toMatch(/Povodí Ohře: HTTP 503/);
+  });
+
+  it("collects from the Povodí also when ČHMÚ fails, and the other way round", async () => {
+    const failed = async () => ({ status: "failed" as const, reason: "no answer" });
+    await expect(run({ rivers: failed, povodi: collectPovodi })).rejects.toThrow(
+      /The river collection failed: no answer/,
+    );
+    expect(published()[0]).toBe("data: local Povodí rivers");
+    await expect(run({ rivers: collectRivers, povodi: failed })).rejects.toThrow(
+      /The collection from the Povodí failed: no answer/,
+    );
+    expect(published()[0]).toBe("data: local rivers");
+    expect(dataStatus()).toBe("");
   });
 });

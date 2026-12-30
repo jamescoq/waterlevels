@@ -23,6 +23,7 @@
     "registry:coordinates": "tsx scripts/registry/coordinates.ts",
     "rivers": "NODE_EXTRA_CA_CERTS=certs/intermediates.pem tsx src/rivers/run.ts",
     "rivers:registry": "NODE_EXTRA_CA_CERTS=certs/intermediates.pem tsx scripts/rivers/registry.ts",
+    "rivers:povodi": "NODE_EXTRA_CA_CERTS=certs/intermediates.pem tsx scripts/rivers/povodi.ts",
     "derive": "tsx src/derive/run.ts",
     "map:build": "tsx scripts/map/build.ts",
     "map:basins": "tsx scripts/map/build-basins.ts",

@@ -1,7 +1,8 @@
 /**
  * Files of ČHMÚ kept on disk between rebuilds of the gauge registry (`pnpm rivers:registry`).
  * The flow-duration curves change once in years and are cached; the gauge lists are asked for
- * every time, or a rebuild would never see a gauge ČHMÚ added.
+ * every time, or a rebuild would never see a gauge ČHMÚ added. The gauge pages of the Povodí are
+ * kept the same way (`pnpm rivers:povodi`), each Povodí in a folder of its own.
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -32,7 +33,8 @@ export function cachedFetcher(options: {
       return fromCache;
     },
     async get(url, { cache }) {
-      const cached = join(options.dir, new URL(url).pathname.replaceAll("/", "_"));
+      const { pathname, search } = new URL(url);
+      const cached = join(options.dir, `${pathname}${search}`.replaceAll("/", "_"));
       if (cache) {
         const text = await readFile(cached, "utf8").catch(() => null);
         if (text !== null) {

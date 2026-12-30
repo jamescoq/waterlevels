@@ -33,6 +33,7 @@ const gauge = (state: Gauge["state"], over: Partial<Gauge> = {}): Gauge => {
     area: "labe",
     x: 100,
     y: 100,
+    source: "chmi",
     url: null,
     meanFlow: 2,
     curve: state === "no-comparison" ? null : curve,

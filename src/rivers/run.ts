@@ -16,14 +16,17 @@ import type { PageFetcher } from "../scraper/collect.ts";
 import { CHMI_MIN_GAP_MS } from "../scraper/config.ts";
 import { PoliteClient } from "../scraper/http.ts";
 import {
+  PaddlingListSchema,
   RiverReadingsSchema,
   RiverRegistrySchema,
+  type PaddlingList,
   type RiverReadings,
   type RiverRegistry,
 } from "../shared/rivers.ts";
 import { pragueDate } from "../shared/snapshot.ts";
 
 export const RIVER_REGISTRY_FILE = "registry/rivers.json";
+export const PADDLING_FILE = "registry/paddling-rivers.json";
 /** Relative to the data-branch checkout. */
 export const READINGS_FILE = "rivers/latest.json";
 
@@ -48,6 +51,10 @@ export interface RunRiversOptions {
 
 export async function loadRiverRegistry(): Promise<RiverRegistry> {
   return RiverRegistrySchema.parse(JSON.parse(await readFile(RIVER_REGISTRY_FILE, "utf8")));
+}
+
+export async function loadPaddling(): Promise<PaddlingList> {
+  return PaddlingListSchema.parse(JSON.parse(await readFile(PADDLING_FILE, "utf8")));
 }
 
 /**

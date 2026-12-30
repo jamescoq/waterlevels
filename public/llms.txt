@@ -1,6 +1,6 @@
 # Stav nádrží
 
-> Neoficiální denně aktualizovaná mapa naplnění českých přehrad a vodních nádrží (stavvody.cz) a druhá mapa, Stav řek, která ukazuje, kolik vody teče v českých řekách. Data o nádržích přebírá jednou denně z veřejných webů státních podniků Povodí Vltavy, Labe, Ohře, Moravy a Odry, data o řekách z otevřených dat ČHMÚ; nejde o službu Povodí, ČHMÚ ani státu.
+> Neoficiální denně aktualizovaná mapa naplnění českých přehrad a vodních nádrží (stavvody.cz) a druhá mapa, Stav řek, která ukazuje, kolik vody teče v českých řekách. Data o nádržích přebírá jednou denně z veřejných webů státních podniků Povodí Vltavy, Labe, Ohře, Moravy a Odry, data o řekách z otevřených dat ČHMÚ a u části stanic z webů Povodí; nejde o službu Povodí, ČHMÚ ani státu.
 
 Naplnění je procento zásobního prostoru nádrže, tedy vody pro odběry a nadlepšování průtoků. Každá hodnota má u sebe čas měření; měření starší než 36 hodin se zobrazuje jako „Bez dat“. Pro rozhodování se řiďte daty Povodí.
 
@@ -13,9 +13,9 @@ Naplnění je procento zásobního prostoru nádrže, tedy vody pro odběry a na
 ## Řeky
 
 - [Stav řek (mapa a seznam stanic)](https://stavvody.cz/reky/): u každé měřicí stanice, jestli je průtok vysoký, běžný nebo nízký oproti tomu, co je tam během roku obvyklé, s naměřeným průtokem, výškou hladiny a časem měření
-- [Data pro mapu řek (JSON)](https://stavvody.cz/data/rivers.json): stejná data strojově, včetně běžných průtoků a povodňových stupňů podle ČHMÚ
+- [Data pro mapu řek (JSON)](https://stavvody.cz/data/rivers.json): stejná data strojově, včetně běžných průtoků a povodňových stupňů; pole source říká, čí stanice to je
 
-Hodnoty řek se načítají jednou denně z otevřených dat ČHMÚ (licence CC BY 4.0), jsou neověřené a bez záruky. Řeky se mění rychle; aktuální hodnotu má ČHMÚ. Mapa porovnává průtok s běžnými hodnotami stanice a neříká, jestli je řeka sjízdná. Odkaz na jednu stanici má tvar /reky/?vodocet={řeka-stanice}.
+Hodnoty řek se načítají jednou denně z otevřených dat ČHMÚ (licence CC BY 4.0) a u části stanic z webů státních podniků Povodí; jsou neověřené a bez záruky. Kde ČHMÚ běžné průtoky neuvádí, je srovnání odhad z průměrného průtoku a hranice sucha. Řeky se mění rychle; aktuální hodnotu má ČHMÚ nebo Povodí, odkaz je u každé stanice. Mapa porovnává průtok s běžnými hodnotami stanice a neříká, jestli je řeka sjízdná. Odkaz na jednu stanici má tvar /reky/?vodocet={řeka-stanice}.
 
 ## Jak data vznikají
 

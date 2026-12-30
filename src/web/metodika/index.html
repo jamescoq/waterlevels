@@ -101,7 +101,7 @@
             >
               <path d="M8 3c-4 5 6 7 1 12-1.8 2-3 3.5-3 6" />
               <path d="M15 3c-3.5 5 6 7.5 1.5 12.5C15 17.2 14 19 14 21" /></svg
-            ><span class="label">Řeky</span> <span class="about">průtoky na 548 stanicích</span></a
+            ><span class="label">Řeky</span> <span class="about">průtoky na 658 stanicích</span></a
           >
         </nav>
       </header>
@@ -320,14 +320,20 @@
           <h2 id="reky">Řeky</h2>
           <p>
             Druhá mapa, <a href="/reky/">Stav řek</a>, ukazuje, kolik vody teče v českých řekách.
-            Čísla pocházejí z otevřených dat Českého hydrometeorologického ústavu (ČHMÚ), která
-            vycházejí pod licencí CC BY 4.0. Jsou to provozní, neověřená data bez záruky. Stav řek
-            není službou ČHMÚ ani státních podniků Povodí.
+            Většina čísel pochází z otevřených dat Českého hydrometeorologického ústavu (ČHMÚ),
+            která vycházejí pod licencí CC BY 4.0. Zbytek přebíráme z veřejných webů státních
+            podniků Povodí. Jsou to provozní, neověřená data bez záruky. Stav řek není službou ČHMÚ
+            ani státních podniků Povodí.
+          </p>
+          <p>
+            Od Povodí máme stanice, které ČHMÚ ve svých datech nemá, a průtok tam, kde ho ČHMÚ
+            neuvádí. Přednost má vždy ČHMÚ. Karta stanice říká, od koho údaj je, a odkazuje na jeho
+            web.
           </p>
           <p>
             Data načítáme jednou denně: u každé stanice poslední naměřený průtok a výšku hladiny s
             časem měření. Řeky se mění rychle, hodnota na mapě proto může být i den stará. Aktuální
-            stav má vždy ČHMÚ; na jeho stránku stanice vede odkaz z každé karty.
+            stav má vždy zdroj, tedy ČHMÚ nebo Povodí; odkaz na jeho web je v kartě stanice.
           </p>
           <p>
             Průtok stanice porovnáváme s tím, co na ní běžně teče. ČHMÚ u stanic uvádí průtoky,
@@ -353,8 +359,8 @@
               <tr>
                 <th scope="row">Bez srovnání</th>
                 <td>
-                  Stanice měří jen výšku hladiny, nebo pro ni ČHMÚ běžné průtoky neuvádí. Ukážeme
-                  naměřenou hodnotu bez hodnocení.
+                  Stanice měří jen výšku hladiny, nebo pro ni ČHMÚ ani Povodí běžné průtoky neuvádí.
+                  Ukážeme naměřenou hodnotu bez hodnocení.
                 </td>
               </tr>
               <tr>
@@ -378,15 +384,24 @@
             </tbody>
           </table>
           <p>
+            Pro stanice Povodí a několik desítek stanic ČHMÚ takové podrobné hodnoty nejsou. Hranice
+            tam odhadujeme z průměrného průtoku a z průtoku překročeného 355 dní v roce (hranice
+            sucha), které uvádějí Povodí. Nízký průtok je pod součtem 0,201násobku průměrného
+            průtoku a 1,02násobku hranice sucha, vysoký nad součtem 1,085násobku průměrného průtoku
+            a 0,172násobku hranice sucha. Na stanicích, kde známe i podrobné hodnoty, vychází odhad
+            stejně asi na 93 % dní v roce. Karta odhad vždy přizná. Když jedno z obou čísel chybí,
+            stanice je bez srovnání.
+          </p>
+          <p>
             Srovnáváme s celým rokem, ne s ročním obdobím. „Vysoký průtok“ při jarním tání nebo
             „Nízký průtok“ v srpnu proto může být pro tu dobu obvyklé. Věta „Aspoň tolik vody tu
             teče asi 120 dní v roce“ v kartě stanice vzniká dopočtem mezi průtoky, které ČHMÚ uvádí.
           </p>
           <p>
             Fialový kroužek kolem značky znamená, že hladina nebo průtok v čase měření dosáhly
-            hranice 1., 2. nebo 3. stupně povodňové aktivity, kterou pro stanici uvádí ČHMÚ. Platí
-            pro čas měření uvedený v kartě. Když ČHMÚ označí měření jako ovlivněné, například ledem
-            nebo prací v korytě, karta to uvede.
+            hranice 1., 2. nebo 3. stupně povodňové aktivity, kterou pro stanici uvádí ČHMÚ, u
+            stanic Povodí příslušné Povodí. Platí pro čas měření uvedený v kartě. Když ČHMÚ označí
+            měření jako ovlivněné, například ledem nebo prací v korytě, karta to uvede.
           </p>
           <p>
             Značky na mapě se nepřekrývají. Při pohledu na celou republiku ukážeme jen ty stanice,
@@ -394,6 +409,12 @@
             mají stanice na řekách, na které se jezdí na lodích, a mezi ostatními ty s větším
             průměrným průtokem. Seznam těchto řek jsme sestavili ručně, určuje jen pořadí na mapě a
             neobsahuje žádné limity sjízdnosti.
+          </p>
+          <p>
+            Na mapě chybí odtok z přehrad Orlík, Kamýk, Slapy, Štěchovice, Hněvkovice a Kořensko.
+            Jejich elektrárny pouštějí vodu jen část dne, jedna hodnota denně by proto byla náhodná:
+            jednou nula, jindy vysoký průtok. Od Povodí nepřebíráme ani umělé kanály, rakouské
+            stanice a stanice, jejichž polohu se nepodařilo ověřit.
           </p>
           <p>
             Mapa neříká, jestli je řeka sjízdná. To záleží na konkrétním úseku, lodi a zkušenostech
@@ -443,14 +464,15 @@
               OpenStreetMap.
             </li>
             <li>
-              Data o řekách a hranice povodí (upravené a zjednodušené): Český hydrometeorologický
-              ústav, <a href="https://opendata.chmi.cz/">otevřená data</a> a
+              Data ČHMÚ o řekách a hranice povodí (upravené a zjednodušené): Český
+              hydrometeorologický ústav, <a href="https://opendata.chmi.cz/">otevřená data</a> a
               <a href="https://open-data-chmi.hub.arcgis.com/">rozvodnice</a>, licence
               <a href="https://creativecommons.org/licenses/by/4.0/deed.cs">CC BY 4.0</a>.
             </li>
             <li>Písma Inter a Outfit: SIL Open Font License.</li>
             <li>
-              Data o nádržích patří státním podnikům Povodí Vltavy, Labe, Ohře, Moravy a Odry.
+              Data o nádržích a u části stanic i o řekách patří státním podnikům Povodí Vltavy,
+              Labe, Ohře, Moravy a Odry. Zveřejňují je bez licence a bez záruky.
             </li>
           </ul>
           <p>Kontakt: <a href="mailto:stavvodycz@gmail.com">stavvodycz@gmail.com</a>.</p>

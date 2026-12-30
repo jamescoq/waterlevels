@@ -17,6 +17,7 @@ import { PALETTES, renderHillshade } from "./hillshade.ts";
 import { demMosaic, naturalEarth, osmRivers, osmWaterwaysNamed } from "./sources.ts";
 import { buildGeometry, gaugeRiverNames, riverName } from "./vectors.ts";
 import { DESKTOP_MAP_WIDTH, mapFrame } from "../../src/shared/projection.ts";
+import { PovodiRegistrySchema } from "../../src/shared/povodi.ts";
 import { StationsFileSchema } from "../../src/shared/registry.ts";
 import { NO_RIVER_NAME, RiverRegistrySchema } from "../../src/shared/rivers.ts";
 
@@ -25,9 +26,11 @@ const OUT = "public/map";
 const registry = StationsFileSchema.parse(
   JSON.parse(await readFile("registry/stations.json", "utf8")),
 );
-const gauges = RiverRegistrySchema.parse(
-  JSON.parse(await readFile("registry/rivers.json", "utf8")),
-).gauges;
+const gauges = [
+  ...RiverRegistrySchema.parse(JSON.parse(await readFile("registry/rivers.json", "utf8"))).gauges,
+  ...PovodiRegistrySchema.parse(JSON.parse(await readFile("registry/povodi-gauges.json", "utf8")))
+    .gauges,
+];
 const frame = mapFrame(DESKTOP_MAP_WIDTH);
 
 const feederNames = [...new Set(registry.stations.map((s) => riverName(s.river)))].sort();

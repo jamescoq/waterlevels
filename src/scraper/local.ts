@@ -6,13 +6,15 @@
  * Checks out the data branch into data/ (git-ignored), runs the scrape, pushes the snapshot to
  * the data branch and starts the deploy workflow. The raw pages stay in raw-pages/<time>/.
  * Then it collects the river gauges from ČHMÚ (about 5 minutes), pushes them and starts the
- * deploy again; a day's second run skips that half. Each half publishes on its own.
- * With --dry-run it runs both, shows what would change and discards it.
+ * deploy again, and does the same with the river gauges of the five Povodí (under a minute). A
+ * day's second run skips what is already collected. Each part publishes on its own.
+ * With --dry-run it runs all three, shows what would change and discards it.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { scrape } from "./scrape.ts";
+import { runPovodi, type RunPovodiResult } from "../rivers/povodi.ts";
 import { runRivers, type RunRiversResult } from "../rivers/run.ts";
 
 export interface LocalScrapeOptions {
@@ -23,6 +25,8 @@ export interface LocalScrapeOptions {
   scrape: (dataDir: string) => Promise<{ ok: boolean; message: string }>;
   /** Collects the river gauges into `dataDir`; runs after the reservoirs are published. */
   rivers: (dataDir: string) => Promise<RunRiversResult>;
+  /** Collects the river gauges of the Povodí into `dataDir`; runs last. */
+  povodi: (dataDir: string) => Promise<RunPovodiResult>;
   /** Starts the deploy workflow; throws when it cannot. */
   deploy: () => void;
   log?: (line: string) => void;
@@ -51,12 +55,12 @@ export async function localScrape(options: LocalScrapeOptions): Promise<void> {
   const dataDir = join(root, "data");
   prepareDataCheckout(root, dataDir);
 
-  // The halves are independent: each publishes on its own, and one failing does not stop the
-  // other. The reservoirs go first, so they are public while the rivers are still collected.
+  // The parts are independent: each publishes on its own, and one failing does not stop the
+  // others. The reservoirs go first, so they are public while the rivers are still collected.
   const failures: unknown[] = [];
-  for (const half of [reservoirHalf, riverHalf]) {
+  for (const part of [reservoirPart, riverPart, povodiPart]) {
     try {
-      await half(options, dataDir, log);
+      await part(options, dataDir, log);
     } catch (err) {
       failures.push(err);
     }
@@ -78,7 +82,7 @@ function discardTo(dataDir: string, start: string) {
   git(dataDir, "clean", "-fd");
 }
 
-async function reservoirHalf(options: LocalScrapeOptions, dataDir: string, log: Log) {
+async function reservoirPart(options: LocalScrapeOptions, dataDir: string, log: Log) {
   const start = git(dataDir, "rev-parse", "HEAD");
   const discard = () => discardTo(dataDir, start);
 
@@ -123,8 +127,38 @@ async function reservoirHalf(options: LocalScrapeOptions, dataDir: string, log: 
 }
 
 /** The river gauges (river-data-collection spec, "Collected with the reservoir run"). */
-async function riverHalf(options: LocalScrapeOptions, dataDir: string, log: Log) {
-  // Another run may have pushed while the reservoirs were scraped; start from its commit.
+const riverPart = (options: LocalScrapeOptions, dataDir: string, log: Log) =>
+  publishRivers(options, dataDir, log, {
+    collect: options.rivers,
+    alreadyCollected: "Rivers: already collected today.",
+    failed: (reason) =>
+      `The river collection failed: ${reason}. The stored river data are unchanged.`,
+    data: "river data",
+  });
+
+/** The Povodí's gauges (river-data-collection spec, "Daily collection from the Povodí"). */
+const povodiPart = (options: LocalScrapeOptions, dataDir: string, log: Log) =>
+  publishRivers(options, dataDir, log, {
+    collect: options.povodi,
+    alreadyCollected: "Povodí river gauges: already collected today.",
+    failed: (reason) =>
+      `The collection from the Povodí failed: ${reason}. Their stored river data are unchanged.`,
+    data: "Povodí river data",
+  });
+
+async function publishRivers(
+  options: LocalScrapeOptions,
+  dataDir: string,
+  log: Log,
+  part: {
+    collect: (dataDir: string) => Promise<RunRiversResult | RunPovodiResult>;
+    alreadyCollected: string;
+    failed: (reason: string) => string;
+    /** What is published, for the messages. */
+    data: string;
+  },
+) {
+  // Another run may have pushed meanwhile; start from its commit.
   if (gitSucceeds(dataDir, "fetch", "origin", "data")) {
     gitSucceeds(dataDir, "merge", "--ff-only", "origin/data");
   }
@@ -133,48 +167,54 @@ async function riverHalf(options: LocalScrapeOptions, dataDir: string, log: Log)
 
   let result;
   try {
-    result = await options.rivers(dataDir);
+    result = await part.collect(dataDir);
   } catch (err) {
     discard();
     throw err;
   }
   if (result.status === "already-collected") {
-    log("Rivers: already collected today.");
+    log(part.alreadyCollected);
     return;
   }
   if (result.status === "failed") {
     discard();
-    throw new LocalScrapeError(
-      `The river collection failed: ${result.reason}. The stored river data are unchanged.`,
-    );
+    throw new LocalScrapeError(part.failed(result.reason));
   }
 
+  // What was collected is published; what was not is still an error of the run.
+  const problem = "problem" in result ? result.problem : null;
+  const withProblem = (message: string) => (problem === null ? message : `${message}\n${problem}`);
   git(dataDir, "add", "-A");
   if (options.dryRun) {
     log(git(dataDir, "diff", "--cached", "--stat"));
     discard();
-    return;
-  }
-  try {
-    git(dataDir, "commit", "-m", result.message);
-    git(dataDir, "push", "origin", "HEAD:data");
-  } catch (err) {
-    discard();
-    const detail = (err as { stderr?: string }).stderr?.trim() || String(err);
-    throw new LocalScrapeError(
-      `The river data could not be pushed, so they were not published. If the data branch changed meanwhile, run the command again.\n${detail}`,
-    );
-  }
-  log("Pushed the river data.");
+  } else {
+    try {
+      git(dataDir, "commit", "-m", result.message);
+      git(dataDir, "push", "origin", "HEAD:data");
+    } catch (err) {
+      discard();
+      const detail = (err as { stderr?: string }).stderr?.trim() || String(err);
+      throw new LocalScrapeError(
+        withProblem(
+          `The ${part.data} could not be pushed, so they were not published. If the data branch changed meanwhile, run the command again.\n${detail}`,
+        ),
+      );
+    }
+    log(`Pushed the ${part.data}.`);
 
-  try {
-    options.deploy();
-  } catch (err) {
-    throw new LocalScrapeError(
-      `The river data is on the data branch, but the deploy did not start. Start it with: gh workflow run deploy.yml --ref main\n${String(err)}`,
-    );
+    try {
+      options.deploy();
+    } catch (err) {
+      throw new LocalScrapeError(
+        withProblem(
+          `The ${part.data} is on the data branch, but the deploy did not start. Start it with: gh workflow run deploy.yml --ref main\n${String(err)}`,
+        ),
+      );
+    }
+    log(`Started the deploy for the ${part.data}.`);
   }
-  log("Started the deploy for the river data.");
+  if (problem !== null) throw new LocalScrapeError(problem);
 }
 
 /** Makes data/ a clean checkout of the newest data branch, creating it on the first run. */
@@ -218,6 +258,7 @@ async function main() {
       dryRun: process.argv.includes("--dry-run"),
       scrape: (dataDir) => scrape({ dataDir, rawDir: join("raw-pages", time), local: true }),
       rivers: (dataDir) => runRivers({ dataDir, local: true }),
+      povodi: (dataDir) => runPovodi({ dataDir, local: true }),
       deploy: () =>
         execFileSync("gh", ["workflow", "run", "deploy.yml", "--ref", "main"], {
           stdio: "inherit",

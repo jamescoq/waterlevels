@@ -41,6 +41,15 @@ describe("cachedFetcher (pnpm rivers:registry)", () => {
     expect(second.fromCache).toBe(0);
   });
 
+  it("keeps pages that differ only in the query apart", async () => {
+    const files = cachedFetcher({ get: server().get, dir });
+    await files.get("https://x.test/Mereni.aspx?id=1&oid=1", { cache: true });
+    expect(await files.get("https://x.test/Mereni.aspx?id=2&oid=1", { cache: true })).toContain(
+      "id=2",
+    );
+    expect(files.fromCache).toBe(0);
+  });
+
   it("reads a cached file without a request, across runs", async () => {
     const chmi = server();
     const first = cachedFetcher({ get: chmi.get, dir });

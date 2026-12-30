@@ -6,8 +6,8 @@ export function Footer({ page = "nadrze" }: { page?: SitePage }) {
     <footer class="site-footer">
       {page === "reky" ? (
         <p>
-          Data: Český hydrometeorologický ústav, otevřená data (CC BY 4.0) · aktualizace jednou
-          denně · data bez záruky, neověřená.{" "}
+          Data: Český hydrometeorologický ústav, otevřená data (CC BY 4.0), u části stanic státní
+          podniky Povodí · aktualizace jednou denně · data bez záruky, neověřená.{" "}
           <a href="/metodika/#reky">Jak data vznikají a co znamenají stavy</a>
         </p>
       ) : (

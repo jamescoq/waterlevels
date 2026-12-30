@@ -1,8 +1,8 @@
 /**
- * Rules of the river-status spec that need no clock: the state from ČHMÚ's usual flows, the
- * flood stage, and the gauge's place in the year. "Bez aktuálních dat" is added in the browser.
+ * Rules of the river-status spec that need no clock: the state from ČHMÚ's usual flows or from
+ * estimated limits, the flood stage, and the gauge's place in the year. "Bez aktuálních dat" is added in the browser.
  */
-import type { BuiltState, RiverGauge, RiverReading } from "./rivers.ts";
+import type { BuiltState, RatedState, RiverGauge, RiverReading } from "./rivers.ts";
 
 /** Days of the flow-duration curve that bound "Běžný průtok". */
 export const HIGH_FLOW_DAYS = 90;
@@ -17,8 +17,32 @@ export function ratedState(flow: number | null, curve: RiverGauge["curve"]): Bui
   const high = flowAt(curve, HIGH_FLOW_DAYS);
   const low = flowAt(curve, LOW_FLOW_DAYS);
   if (high === null || low === null) return "no-comparison";
-  if (flow < low) return "low";
-  return flow > high ? "high" : "usual";
+  return stateWithin(flow, { low, high });
+}
+
+/** The limits of "Běžný průtok", m³/s. */
+export interface UsualLimits {
+  low: number;
+  high: number;
+}
+
+export function stateWithin(flow: number, limits: UsualLimits): RatedState {
+  if (flow < limits.low) return "low";
+  return flow > limits.high ? "high" : "usual";
+}
+
+/**
+ * The limits estimated from the mean flow Qa and the flow Q355 exceeded on 355 days a year,
+ * where ČHMÚ gives no flow-duration curve. Fitted on ČHMÚ's gauges that have one; the state then
+ * agrees on 93 % of the days of a year (add-povodi-gauges, Decision 2). Null without both numbers.
+ */
+export function estimatedLimits(meanFlow: number | null, q355: number | null): UsualLimits | null {
+  if (meanFlow === null || q355 === null || q355 >= meanFlow) return null;
+  const round = (flow: number) => Number(flow.toPrecision(4));
+  return {
+    low: round(0.201 * meanFlow + 1.02 * q355),
+    high: round(1.085 * meanFlow + 0.172 * q355),
+  };
 }
 
 /** The highest of ČHMÚ's flood stages that the reading reaches, by level or flow as ČHMÚ says. */

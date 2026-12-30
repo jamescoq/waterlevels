@@ -4,6 +4,7 @@
  */
 import { z } from "zod";
 import { AREAS, MAP_FRAME, type Area } from "./areas.ts";
+import { PovodiCodeSchema } from "./povodi.ts";
 
 export { GAUGE_PARAM, NO_RIVER_NAME, RIVERS_PATH, gaugeSlug } from "./pages.ts";
 
@@ -121,7 +122,26 @@ export const RiversGaugeSchema = RiverGaugeSchema.omit({
   rank: true,
 })
   .extend({
+    /** Who runs the gauge; url is its page there. */
+    source: z.enum(["chmi", ...PovodiCodeSchema.options]),
     reading: RiverReadingSchema.nullable(),
+    /** Set when ČHMÚ gives no flow and the reading's flow comes from the Povodí instead. */
+    flowFrom: z
+      .object({
+        source: PovodiCodeSchema,
+        url: z.url().nullable(),
+        /** Time of the flow; the reading's own time then belongs to the level. */
+        measuredAt: z.iso.datetime(),
+        /** Whether the level is from there too, that is the whole reading. */
+        level: z.boolean(),
+      })
+      .strict()
+      .optional(),
+    /** Limits of the usual flow estimated from the Povodí's numbers, for a gauge without a curve. */
+    estimate: z
+      .object({ low: z.number(), high: z.number(), source: PovodiCodeSchema })
+      .strict()
+      .optional(),
     state: z.enum([...RATED_STATES, "no-comparison"]),
     floodStage: z.union([z.literal(1), z.literal(2), z.literal(3)]).nullable(),
   })
