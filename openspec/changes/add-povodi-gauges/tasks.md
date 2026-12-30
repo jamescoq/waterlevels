@@ -17,7 +17,7 @@ Test first in every task that changes behaviour.
 ## 3. Page
 
 - [ ] 3.1 Card: source, link, estimate, no 3-hour line. Verify `src/web/reky/RiverApp.test.tsx`.
-- [ ] 3.2 Credits, methodology, `llms.txt`, description for search engines, the count in the switch. Verify `src/site/site.test.ts` and by reading the pages.
+- [ ] 3.2 Credits, methodology, `llms.txt`, description for search engines, no counts in the switch. Verify `src/site/site.test.ts` and by reading the pages.
 - [ ] 3.3 Test data for local builds holds Povodí gauges. Verify `pnpm dev:data` and `e2e/rivers.spec.ts`.
 
 ## 4. Checks

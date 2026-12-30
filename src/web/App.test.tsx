@@ -251,8 +251,8 @@ describe("App", () => {
     ]);
     expect(links.map((a) => a.getAttribute("aria-current"))).toEqual(["page", null]);
     expect(links.map((a) => a.querySelector(".about")!.textContent)).toEqual([
-      "naplnění 117 přehrad",
-      "průtoky na 658 stanicích",
+      "naplnění přehrad",
+      "průtoky a hladiny",
     ]);
   });
 

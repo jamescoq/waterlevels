@@ -199,9 +199,13 @@ export function parseFloodStages(html: string): FloodLevels | null {
     const stage = STAGE.exec(cells[0] ?? "");
     if (!stage) return;
     const [, number = "", unit = ""] = STAGE_VALUE.exec(cells[1] ?? "") ?? [];
-    if (unit !== "[cm]") throw new LayoutError(`flood stage in ${unit || "no unit"}, not [cm]`);
     const value = parseZoneCell(number);
-    stages[Number(stage[1]) - 1] = value === NOT_DEFINED ? null : value;
+    const level = value === NOT_DEFINED ? null : value;
+    // A gauge read in metres above sea level has that unit even where no stage is set.
+    if (unit !== "[cm]" && (level !== null || unit !== "[m n.m.]")) {
+      throw new LayoutError(`flood stage in ${unit || "no unit"}, not [cm]`);
+    }
+    stages[Number(stage[1]) - 1] = level;
     found += 1;
   });
   if (found !== 3) throw new LayoutError(`gauge page: ${found} flood stages instead of 3`);

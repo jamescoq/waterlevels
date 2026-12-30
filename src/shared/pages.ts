@@ -13,8 +13,6 @@ export const HOME_TITLE = "Stav vody v přehradách – hladiny a naplnění ná
 
 /** The river map (river-map spec). */
 export const RIVERS_PATH = "/reky/";
-/** Places on each map, for the switch between them: a page has only its own map's data. */
-export const MAP_COUNTS = { nadrze: 117, reky: 658 };
 /** Query parameter of a selected gauge. `stanice` belongs to the reservoirs (web/data.ts). */
 export const GAUGE_PARAM = "vodocet";
 /** Shown where ČHMÚ gives a gauge no river. */

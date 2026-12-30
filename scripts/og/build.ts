@@ -12,6 +12,7 @@ import { chromium } from "@playwright/test";
 import sharp from "sharp";
 import type { MapGeometry } from "../../src/shared/geometry.ts";
 import { LatestSchema } from "../../src/shared/latest.ts";
+import { pathOf, type RiverDetail } from "../../src/shared/river-detail.ts";
 import { RiversSchema } from "../../src/shared/rivers.ts";
 import { OG_IMAGE, OG_IMAGE_RIVERS, OG_SIZE } from "../../src/site/meta.ts";
 
@@ -21,9 +22,7 @@ const dataUrl = async (path: string, type: string) =>
 const geometry = JSON.parse(await readFile("public/map/geometry.json", "utf8")) as MapGeometry;
 const latest = LatestSchema.parse(JSON.parse(await readFile("public/data/latest.json", "utf8")));
 const rivers = RiversSchema.parse(JSON.parse(await readFile("public/data/rivers.json", "utf8")));
-const detail = JSON.parse(await readFile("public/map/rivers-detail.json", "utf8")) as {
-  rivers: { gauged: string };
-};
+const detail = JSON.parse(await readFile("public/map/rivers-detail.json", "utf8")) as RiverDetail;
 const { width: W, height: H } = geometry;
 
 const font = async (family: string, weight: number, name: string) => `
@@ -62,7 +61,7 @@ const IMAGES = [
     file: OG_IMAGE_RIVERS.path,
     title: "Stav řek",
     text: "Kolik vody teče v českých řekách",
-    rivers: `<path d="${detail.rivers.gauged}" stroke="#4FB3F0" stroke-opacity="0.5" stroke-width="0.8"/>${strokes(1, 1.6, 2.8, 1.25)}`,
+    rivers: `<path d="${pathOf(detail.rivers.gauged)}" stroke="#4FB3F0" stroke-opacity="0.5" stroke-width="0.8"/>${strokes(1, 1.6, 2.8, 1.25)}`,
     circles: rivers.gauges.map(
       (g) =>
         `<circle cx="${g.x}" cy="${g.y}" r="2.6" fill="#0B1828" stroke="#BDEBFF" stroke-width="1.1"/>`,

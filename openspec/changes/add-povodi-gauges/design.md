@@ -48,7 +48,7 @@ Added: gauges with a flow and a verified place. Left out:
 | Inflows to reservoirs with a gauge right below | Two marks on one spot |
 | Mill races and artificial channels | Not a river |
 | Austrian gauges | Given to Povodí Vltavy as a courtesy by the Austrian office |
-| Gauges without a flow, or with no verifiable place | Nothing to show, or nowhere to show it |
+| Gauges without a flow, or with no verifiable place | Nothing to show, or nowhere to show it. Two exceptions at the owner's request, both with a place from the ministry's layer: Labe – Hradec Králové gives only a level, Orlice – Hradec Králové was out of order when the registry was made |
 
 Outflows of other dams stay, about 25, with names in plain words ("pod VD Vír").
 

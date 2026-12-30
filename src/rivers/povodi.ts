@@ -40,8 +40,7 @@ export interface PovodiPortal {
 
 /**
  * Taking a line out stops the collection from that Povodí and removes its gauges and flows from
- * the site. The number of gauges in the switch between the maps (MAP_COUNTS and the methodology)
- * is then to be changed by hand; the tests say to what.
+ * the site.
  */
 export const POVODI_PORTALS: readonly PovodiPortal[] = [
   { code: "pla", name: RIVER_SOURCE_NAME.pla, baseUrl: "https://www.pla.cz/portal/sap/cz/pc/" },

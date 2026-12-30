@@ -4,12 +4,12 @@
  */
 import type { ComponentChildren } from "preact";
 import { useTheme } from "../useTheme.ts";
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useMemo, useState } from "preact/hooks";
 import type { MapZoom } from "./useMapZoom.ts";
 import { MAP_FRAME, type Area } from "../../shared/areas.ts";
 import type { BasinShapes } from "../../shared/basins.ts";
 import type { MapGeometry } from "../../shared/geometry.ts";
-import type { RiverDetail } from "../../shared/river-detail.ts";
+import { pathOf, type RiverDetail } from "../../shared/river-detail.ts";
 
 /** The finer river lines are loaded and drawn from this zoom. */
 export const DETAIL_FROM_ZOOM = 2;
@@ -100,7 +100,17 @@ function Layers({
   const relief = useTheme() === "light" ? "/map/hillshade-light" : "/map/hillshade";
   // Lines keep a steady weight: they grow much less than the map does.
   const line = (base: number) => base / k ** 0.7;
-  const rivers = detail?.rivers ?? geometry?.rivers;
+  const fine = useMemo(
+    () =>
+      detail && {
+        main: pathOf(detail.rivers.main),
+        tributary: pathOf(detail.rivers.tributary),
+        feeder: pathOf(detail.rivers.feeder),
+        gauged: pathOf(detail.rivers.gauged),
+      },
+    [detail],
+  );
+  const rivers = fine ?? geometry?.rivers;
   // A blur over the whole map is slow to draw anew at every step of a zoom.
   const blurred = glow && k === 1 ? geometry : null;
   return (
@@ -156,9 +166,7 @@ function Layers({
         )}
         {rivers && (
           <g fill="none" class="rivers" stroke-linecap="round" stroke-linejoin="round">
-            {detail && (
-              <path d={detail.rivers.gauged} stroke-opacity="0.45" stroke-width={line(0.6)} />
-            )}
+            {fine && <path d={fine.gauged} stroke-opacity="0.45" stroke-width={line(0.6)} />}
             <path d={rivers.feeder} stroke-opacity="0.45" stroke-width={line(0.66)} />
             <path d={rivers.tributary} stroke-opacity="0.62" stroke-width={line(0.96)} />
             <path d={rivers.main} stroke-opacity="0.8" stroke-width={line(1.45)} />

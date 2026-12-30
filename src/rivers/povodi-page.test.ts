@@ -114,6 +114,13 @@ describe("parseFloodStages", () => {
     expect(parseFloodStages(detail.replace(">210<", ">&mdash;<"))).toEqual([null, 240, 260]);
   });
 
+  it("takes a gauge in metres above sea level without stages as one that has none", () => {
+    // Orlice – Hradec Králové, 2026-12-30.
+    const none = detail.replace(/>(210|240|260|345)</g, ">&mdash;<");
+    expect(parseFloodStages(none.replaceAll("[cm]", "[m n.m.]"))).toBeNull();
+    expect(() => parseFloodStages(detail.replaceAll("[cm]", "[m n.m.]"))).toThrow(/m n\.m\./);
+  });
+
   it("rejects another unit and a page without the stages", () => {
     expect(() => parseFloodStages(detail.replaceAll("[cm]", "[m]"))).toThrow(/\[m\]/);
     expect(() => parseFloodStages("<html></html>")).toThrow(LayoutError);
