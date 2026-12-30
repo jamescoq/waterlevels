@@ -25,9 +25,13 @@ export interface RiverLine {
 }
 
 export interface RiverName {
+  /** Stays with a name for as long as it is drawn, also when it is placed anew close by. */
+  id: number;
   text: string;
   weight: Weight;
-  /** SVG path the name is written on, on screen; null for a name written level in `boxes[0]`. */
+  /** The place on the river the name belongs to, on screen. */
+  at: Point;
+  /** SVG path the name is written on, from `at`; null for a name written level in `boxes[0]`. */
   path: string | null;
   /** What the name covers, on screen. */
   boxes: Box[];
@@ -66,6 +70,8 @@ const LEVEL_HEIGHT = 14;
  * or this close to it, nor this close to the place on its own river the name stands at, px.
  */
 const CLEAR_OF_OTHERS = { name: 3, place: 14 };
+/** A name placed anew goes to the free place nearest to its old one, when one is this close, px. */
+const STAYS_WITHIN = 80;
 /** A shorter piece of river in view is not named, px. */
 const SHORTEST = 40;
 
@@ -237,17 +243,50 @@ export interface PlaceNamesInput {
   free: (box: Box) => boolean;
   /** A river is named only where this holds, in the frame: inside the chosen basin. */
   within?: ((at: Point) => boolean) | undefined;
+  /** The map is being zoomed or panned: the names only go along with it. */
+  moving?: boolean;
 }
 
+const moved = (box: Box, by: Point): Box => ({ ...box, x: box.x + by.x, y: box.y + by.y });
+
 /**
- * Remembers the places found along each stretch for the last scale, so panning does not look for
- * them again.
+ * Remembers the names drawn, so they do not jump about: while the map moves they go along with
+ * it, and only those that run into something are taken away. New places are looked for once the
+ * map stands. Also remembers the places along each stretch for the last scale.
  */
 export function riverNamer() {
   let scaleKept = NaN;
   let kept = new Map<string, Place[]>();
+  let lastId = 0;
+  /** The names drawn last; `at` in the frame and boxes from there, so they hold at any zoom. */
+  let drawn: RiverName[] = [];
 
-  return ({ rivers, width, height, scale, corner, free, within }: PlaceNamesInput): RiverName[] => {
+  return ({
+    rivers,
+    width,
+    height,
+    scale,
+    corner,
+    free,
+    within,
+    moving = false,
+  }: PlaceNamesInput): RiverName[] => {
+    const before = drawn.map((name): RiverName => {
+      const at = { x: name.at.x * scale + corner.x, y: name.at.y * scale + corner.y };
+      return { ...name, at, boxes: name.boxes.map((box) => moved(box, at)) };
+    });
+    if (moving && before.length > 0) {
+      const held: RiverName[] = [];
+      const covered: Box[] = [];
+      before.forEach(({ boxes }, i) => {
+        if (!boxes.every((b) => free(b) && !covered.some((other) => touches(b, other)))) return;
+        held.push(before[i]!);
+        covered.push(...boxes);
+      });
+      drawn = drawn.filter(({ id }) => held.some((name) => name.id === id));
+      return held;
+    }
+
     if (scale !== scaleKept) {
       scaleKept = scale;
       kept = new Map();
@@ -260,10 +299,35 @@ export function riverNamer() {
     const allowed = (text: string, at: Point) =>
       !(middles.get(text) ?? []).some((p) => Math.hypot(p.x - at.x, p.y - at.y) < REPEAT_AFTER) &&
       (!within || within({ x: (at.x - corner.x) / scale, y: (at.y - corner.y) / scale }));
-    const add = (name: RiverName, at: Point) => {
-      names.push(name);
+    const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
+    /** How far a place is from where the river was named before; Infinity when that is too far. */
+    const fromBefore = (text: string, at: Point) => {
+      const least = Math.min(
+        ...before.filter((name) => name.text === text).map((name) => distance(name.at, at)),
+      );
+      return least <= STAYS_WITHIN ? least : Infinity;
+    };
+    /** Puts the places nearest to the old names first and leaves the others in their order. */
+    const oldFirst = <T>(places: readonly T[], text: string, atOf: (place: T) => Point): T[] => {
+      const near: { place: T; from: number }[] = [];
+      const others: T[] = [];
+      for (const place of places) {
+        const from = fromBefore(text, atOf(place));
+        if (from === Infinity) others.push(place);
+        else near.push({ place, from });
+      }
+      return [...near.sort((a, b) => a.from - b.from).map(({ place }) => place), ...others];
+    };
+    const ids = new Set<number>();
+    const add = (name: Omit<RiverName, "id">) => {
+      const old = before
+        .filter((o) => o.text === name.text && !ids.has(o.id))
+        .sort((a, b) => distance(a.at, name.at) - distance(b.at, name.at))[0];
+      const id = old && distance(old.at, name.at) <= STAYS_WITHIN ? old.id : ++lastId;
+      ids.add(id);
+      names.push({ ...name, id });
       taken.push(...name.boxes);
-      middles.set(name.text, [...(middles.get(name.text) ?? []), at]);
+      middles.set(name.text, [...(middles.get(name.text) ?? []), name.at]);
     };
 
     /** Points of the rivers in view by squares of CELL px, made when a name first needs them. */
@@ -295,10 +359,10 @@ export function riverNamer() {
         return seen ? [{ ...stretch, key: `${river} ${i}` }] : [];
       });
       if (inView.length === 0) return;
-      const before = names.length;
+      const count = names.length;
 
       for (const [pass, limit] of [CALM, LEGIBLE].entries()) {
-        if (names.length > before) break;
+        if (names.length > count) break;
         for (const { points, key } of inView) {
           const id = `${key} ${pass}`;
           let places = kept.get(id);
@@ -307,24 +371,28 @@ export function riverNamer() {
             places = placesAlong(scaled, length, limit);
             kept.set(id, places);
           }
-          for (const { middle, under } of places) {
-            const at = { x: middle.x + corner.x, y: middle.y + corner.y };
+          const onScreen = ({ middle }: Place) => ({
+            x: middle.x + corner.x,
+            y: middle.y + corner.y,
+          });
+          for (const place of oldFirst(places, text, onScreen)) {
+            const at = onScreen(place);
             if (at.x < 0 || at.y < 0 || at.x > width || at.y > height || !allowed(text, at)) {
               continue;
             }
-            const {
-              path,
-              length: room,
-              boxes,
-            } = lettered(
-              under.map((p) => ({ x: p.x + corner.x, y: p.y + corner.y })),
+            const { middle, under } = place;
+            const letteredAt = lettered(
+              under.map((p) => ({ x: p.x - middle.x, y: p.y - middle.y })),
               size,
             );
-            if (room >= letters && boxes.every(fits)) add({ text, weight, path, boxes }, at);
+            const boxes = letteredAt.boxes.map((box) => moved(box, at));
+            if (letteredAt.length >= letters && boxes.every(fits)) {
+              add({ text, weight, at, path: letteredAt.path, boxes });
+            }
           }
         }
       }
-      if (names.length > before) return;
+      if (names.length > count) return;
 
       // Nowhere along the river: level beside it, once, as near the middle of the view as it goes.
       const w = letters + 4;
@@ -341,7 +409,7 @@ export function riverNamer() {
             Math.hypot(a.x - width / 2, a.y - height / 2) -
             Math.hypot(b.x - width / 2, b.y - height / 2),
         );
-      for (const at of tried) {
+      for (const at of oldFirst(tried, text, (p) => p)) {
         if (!allowed(text, at)) continue;
         const { name: aside, place } = CLEAR_OF_OTHERS;
         if (
@@ -366,10 +434,15 @@ export function riverNamer() {
             ),
         );
         if (!box) continue;
-        add({ text, weight, path: null, boxes: [box] }, at);
+        add({ text, weight, at, path: null, boxes: [box] });
         return;
       }
     });
+    drawn = names.map((name) => ({
+      ...name,
+      at: { x: (name.at.x - corner.x) / scale, y: (name.at.y - corner.y) / scale },
+      boxes: name.boxes.map((box) => moved(box, { x: -name.at.x, y: -name.at.y })),
+    }));
     return names;
   };
 }

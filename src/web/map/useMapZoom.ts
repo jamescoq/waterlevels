@@ -123,18 +123,26 @@ export function useMapZoom(frameHeight: number, chosen: Point | null) {
     else map.call(z.transform, transform);
   };
   // A second press while the map still moves steps on from where the first one is heading.
-  const heading = useRef<{ k: number; until: number } | null>(null);
+  // Its end is the movement's own, not a time: a slow device draws the last frame late.
+  const heading = useRef<{ k: number } | null>(null);
   const zoomBy = (factor: number) => {
     const map = select(element.current!);
     const z = behavior.current!;
-    const now = performance.now();
-    const from = heading.current && now < heading.current.until ? heading.current.k : k;
+    const from = heading.current?.k ?? zoomTransform(element.current!).k;
     const to = Math.min(MAX_ZOOM, Math.max(1, from * factor));
     if (reducedMotion()) {
       map.call(z.scaleTo, to);
     } else {
-      heading.current = { k: to, until: now + ZOOM_STEP_MS };
-      map.transition().duration(ZOOM_STEP_MS).call(z.scaleTo, to);
+      const step = { k: to };
+      heading.current = step;
+      map
+        .transition()
+        .duration(ZOOM_STEP_MS)
+        // Also when a drag, the wheel or another movement takes over; a later press has its own.
+        .on("end.heading interrupt.heading cancel.heading", () => {
+          if (heading.current === step) heading.current = null;
+        })
+        .call(z.scaleTo, to);
     }
   };
 

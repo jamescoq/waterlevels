@@ -114,7 +114,14 @@ describe("placeLabels", () => {
     const input = scene(4, 200, 380);
     const [first] = labelsOf(input).filter((l) => l.kind === "gauge");
     const nameRivers = () => [
-      { text: "Otava", weight: "tributary" as const, path: null, boxes: [first!] },
+      {
+        id: 1,
+        text: "Otava",
+        weight: "tributary" as const,
+        at: first!,
+        path: null,
+        boxes: [first!],
+      },
     ];
     const { labels, rivers } = placeLabels({ ...input, nameRivers });
     expect(rivers.map((r) => r.text)).toEqual(["Otava"]);

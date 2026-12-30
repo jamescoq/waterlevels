@@ -71,6 +71,60 @@ describe("names along the rivers", () => {
     expect(after.some((x) => before.includes(x))).toBe(true);
   });
 
+  /** Where a name stands on its river, in the frame. */
+  const onRiver = (at: { x: number; y: number; zoom: number }, names: ReturnType<typeof named>) => {
+    const scale = (SIZE.width / 880) * at.zoom;
+    return new Map(
+      names.map((n) => [
+        n.id,
+        [(n.at.x - SIZE.width / 2) / scale + at.x, (n.at.y - SIZE.height / 2) / scale + at.y],
+      ]),
+    );
+  };
+
+  it("only takes the names along while the map is zoomed, and drops those that collide", () => {
+    for (const to of [3.2, 7]) {
+      const namer = riverNamer();
+      const from = { ...HRADEC, zoom: 5 };
+      let last = named(from, {}, namer);
+      const start = onRiver(from, last);
+      for (let step = 1; step <= 10; step++) {
+        const view = { ...HRADEC, zoom: 5 + ((to - 5) * step) / 10 };
+        const names = named(view, { moving: true }, namer);
+        const ids = last.map((n) => n.id);
+        // No name appears, and each stays at its place on the river with its shape.
+        for (const name of names) {
+          expect(ids).toContain(name.id);
+          expect(name.path).toBe(last.find((n) => n.id === name.id)!.path);
+        }
+        for (const [id, [x, y]] of onRiver(view, names)) {
+          expect(x).toBeCloseTo(start.get(id)![0]!, 6);
+          expect(y).toBeCloseTo(start.get(id)![1]!, 6);
+        }
+        names.forEach((name, i) =>
+          names
+            .slice(0, i)
+            .forEach((other) =>
+              expect(name.boxes.some((a) => other.boxes.some((b) => touches(a, b)))).toBe(false),
+            ),
+        );
+        last = names;
+      }
+      expect(last.length).toBeGreaterThan(3);
+    }
+  });
+
+  it("keeps names where they were when the map stops after a small movement", () => {
+    const namer = riverNamer();
+    const from = { ...HRADEC, zoom: 5 };
+    const to = { x: HRADEC.x + 3, y: HRADEC.y + 2, zoom: 5.2 };
+    const before = onRiver(from, named(from, {}, namer));
+    named(to, { moving: true }, namer);
+    const after = onRiver(to, named(to, {}, namer));
+    const stayed = [...before].filter(([id]) => after.has(id));
+    expect(stayed.length).toBeGreaterThan(before.size * 0.7);
+  });
+
   it("names a long straight river more than once, apart from each other", () => {
     const names = named(plain, { rivers: one("M0 253L880 253") });
     expect(names.length).toBeGreaterThan(1);
@@ -80,7 +134,7 @@ describe("names along the rivers", () => {
 
   it("writes a name from left to right on a river that flows to the left", () => {
     const [name] = named(plain, { rivers: one("M880 253L0 253") });
-    const xs = [...name!.path!.matchAll(/[ML]([\d.]+)/g)].map((m) => Number(m[1]));
+    const xs = [...name!.path!.matchAll(/[ML](-?[\d.]+)/g)].map((m) => Number(m[1]));
     expect(xs.at(-1)!).toBeGreaterThan(xs[0]!);
   });
 
