@@ -116,7 +116,12 @@ function readingOf(row: RiverOverviewRow): PovodiReading | null {
 }
 
 type PortalOutcome =
-  | { ok: true; gauges: Record<string, PovodiReading>; unregistered: string[] }
+  | {
+      ok: true;
+      gauges: Record<string, PovodiReading>;
+      unregistered: string[];
+      unreadable: string[];
+    }
   | { ok: false; reason: string };
 
 async function collectPortal(
@@ -141,6 +146,7 @@ async function collectPortal(
 
   const gauges: Record<string, PovodiReading> = {};
   const unregistered: string[] = [];
+  const unreadable: string[] = [];
   let found = 0;
   for (const row of rows) {
     const key = povodiKey({ source: portal.code, id: row.id });
@@ -148,14 +154,22 @@ async function collectPortal(
       if (!ignored.has(key)) unregistered.push(`${row.river} – ${row.name} (${key})`);
       continue;
     }
+    if (row.unreadable !== null) {
+      unreadable.push(row.unreadable);
+      continue;
+    }
     found += 1;
     const reading = readingOf(row);
     if (reading) gauges[key] = reading;
   }
   if (found < MIN_SHARE_OF_STATIONS * registered.size) {
-    return { ok: false, reason: `only ${found} of ${registered.size} registered gauges found` };
+    const example = unreadable.length > 0 ? `; not readable: ${unreadable[0]}` : "";
+    return {
+      ok: false,
+      reason: `only ${found} of ${registered.size} registered gauges found${example}`,
+    };
   }
-  return { ok: true, gauges, unregistered };
+  return { ok: true, gauges, unregistered, unreadable };
 }
 
 /** One gauge per line, in the order of their keys. */
@@ -213,6 +227,9 @@ export async function runPovodi(options: RunPovodiOptions): Promise<RunPovodiRes
     Object.assign(gauges, outcome.gauges);
     if (outcome.unregistered.length > 0) {
       log(`  ${portal.name}, not in the registry: ${outcome.unregistered.join(", ")}`);
+    }
+    if (outcome.unreadable.length > 0) {
+      log(`  ${portal.name}, not readable, last values kept: ${outcome.unreadable.join("; ")}`);
     }
   }
   if (problems.length === due.length) return { status: "failed", reason: problems.join("; ") };

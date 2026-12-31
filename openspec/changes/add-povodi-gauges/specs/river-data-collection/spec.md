@@ -21,6 +21,18 @@ After the reservoirs and ČHMÚ's gauges, the local collection SHALL read the ri
 - **WHEN** the overview page lacks an expected heading
 - **THEN** that Povodí counts as failed and none of its values are stored
 
+#### Scenario: One unreadable gauge
+- **WHEN** a cell of one gauge holds a text the collection does not understand and the other gauges can be read
+- **THEN** that gauge keeps its last value and is named in the run's log, and the portal's other gauges are stored
+
+#### Scenario: Most gauges unreadable
+- **WHEN** fewer than 70 % of a Povodí's registered gauges can be read
+- **THEN** that Povodí counts as failed and none of its values are stored
+
+#### Scenario: Value from an earlier day
+- **WHEN** a page created on 31. 12. gives a value as "9 ( 14:30 )30.12.2026"
+- **THEN** its time is 30. 12. 14:30
+
 #### Scenario: Hour after the page's clock
 - **WHEN** a page created on 30. 12. at 0:05 gives a value from 23:50
 - **THEN** the value is stored with 29. 12. 23:50

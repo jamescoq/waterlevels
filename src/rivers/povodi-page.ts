@@ -3,7 +3,8 @@
  * row per gauge with the newest level and flow, the mean flow and the drought limit Q355.
  *
  * The same software as the reservoir portals, with another table. As there, columns are found by
- * their headings and anything unknown throws a LayoutError.
+ * their headings and an unknown table throws a LayoutError. A cell that cannot be read costs only
+ * its own gauge.
  */
 import * as cheerio from "cheerio";
 import { LayoutError } from "../scraper/portals/mge.ts";
@@ -29,6 +30,8 @@ export interface RiverOverviewRow {
   /** The flow exceeded on 355 days a year, m³/s. */
   q355: number | null;
   note: string;
+  /** The first cell that could not be read and why; the row then has no reading. */
+  unreadable: string | null;
 }
 
 const HEADINGS = {
@@ -53,8 +56,12 @@ const DAY_MS = 24 * 3600_000;
 
 const clean = (text: string) => text.replace(/[\s\u00a0]+/g, " ").trim();
 
-/** The page gives only "11:10"; `clock` is the time the page was made. */
-export function measuredAt(hour: string, clock: string): string {
+/**
+ * The page gives only "11:10" for a value of its own day, and adds the date, "30.12.2026", to an
+ * older one; `clock` is the time the page was made.
+ */
+export function measuredAt(hour: string, clock: string, date: string | null = null): string {
+  if (date !== null) return parsePragueDateTime(`${date} ${hour}`)!;
   const now = Date.parse(clock);
   const onDay = (day: string) => {
     const [y, m, d] = day.split("-").map(Number);
@@ -66,14 +73,25 @@ export function measuredAt(hour: string, clock: string): string {
   return onDay(new Date(Date.parse(`${today}T12:00:00Z`) - DAY_MS).toISOString().slice(0, 10));
 }
 
-const READING = /^(.*?)(?:\s*(\*))?(?:\s*\(\s*(\d{1,2}:\d{2})\s*\))?$/;
+const READING =
+  /^(.*?)(?:\s*(\*))?(?:\s*\(\s*(\d{1,2}:\d{2})\s*\)(?:\s*(\d{1,2}\.\d{1,2}\.\d{4}))?)?$/;
 
-/** "52,90 ( 11:00 )", "—", "" or, in metres above sea level, "225,40 * ( 11:00 )". */
-function readingOf(text: string): { value: number | null; hour: string | null } {
-  const [, number = "", metres, hour = null] = READING.exec(text) ?? [];
+interface Reading {
+  value: number | null;
+  hour: string | null;
+  date: string | null;
+}
+const NO_READING: Reading = { value: null, hour: null, date: null };
+
+/**
+ * "52,90 ( 11:00 )", "9 ( 14:30 )30.12.2026", "—", "" or, in metres above sea level,
+ * "225,40 * ( 11:00 )".
+ */
+function readingOf(text: string): Reading {
+  const [, number = "", metres, hour = null, date = null] = READING.exec(text) ?? [];
   const value = parseZoneCell(number);
-  if (value === null || value === NOT_DEFINED || metres) return { value: null, hour: null };
-  return { value, hour };
+  if (value === null || value === NOT_DEFINED || metres) return NO_READING;
+  return { value, hour, date };
 }
 
 /** A mean flow or a drought limit of 0,000 stands for "not known" on these pages. */
@@ -137,20 +155,22 @@ export function parseRiverOverview(html: string): RiverOverviewRow[] {
     const oid = params.get("oid");
     if (!id || !oid) throw new LayoutError(`${name}: detail link without id and oid`);
 
-    const read = <T>(column: Column, parse: (text: string) => T): T => {
+    let unreadable: string | null = null;
+    const read = <T>(column: Column, parse: (text: string) => T, otherwise: T): T => {
       try {
         return parse(cells[columns.indexOf(column)]!);
       } catch (err) {
-        throw new LayoutError(`${name}, ${column}: ${(err as Error).message}`);
+        unreadable ??= `${name}, ${column}: ${(err as Error).message}`;
+        return otherwise;
       }
     };
-    const level = read("level", readingOf);
-    const flow = read("flow", readingOf);
+    const level = read("level", readingOf, NO_READING);
+    const flow = read("flow", readingOf, NO_READING);
     // A value without an hour, or with one that does not exist, is no reading.
     const timeOf = (reading: typeof flow) => {
       if (reading.value === null || reading.hour === null) return null;
       try {
-        return measuredAt(reading.hour, clock);
+        return measuredAt(reading.hour, clock, reading.date);
       } catch {
         return null;
       }
@@ -162,17 +182,22 @@ export function parseRiverOverview(html: string): RiverOverviewRow[] {
       levelTime !== null &&
       (flowTime === null ||
         Math.abs(Date.parse(levelTime) - Date.parse(flowTime)) <= MAX_LEVEL_GAP_MS);
+    const meanFlow = read("meanFlow", usualFlow, null);
+    const q355 = read("q355", usualFlow, null);
+    const note = cells[columns.indexOf("note")]!;
+    const readable = unreadable === null;
     rows.push({
       id,
       oid,
       name,
-      river: read("river", (text) => text),
-      level: together ? level.value : null,
-      flow: flowTime === null ? null : flow.value,
-      measuredAt: flowTime ?? levelTime,
-      meanFlow: read("meanFlow", usualFlow),
-      q355: read("q355", usualFlow),
-      note: read("note", (text) => (text === name ? "" : text)),
+      river: cells[columns.indexOf("river")]!,
+      level: readable && together ? level.value : null,
+      flow: readable && flowTime !== null ? flow.value : null,
+      measuredAt: readable ? (flowTime ?? levelTime) : null,
+      meanFlow,
+      q355,
+      note: note === name ? "" : note,
+      unreadable,
     });
   });
   return rows;

@@ -228,6 +228,30 @@ describe("runPovodi (river-data-collection spec, Daily collection from the Povod
     expect((await stored()).gauges["pvl-REAL"]).toEqual(before);
   });
 
+  it("keeps the last reading of a gauge it cannot read and stores the portal's others", async () => {
+    await run();
+    const before = (await stored()).gauges["pvl-REAL"];
+    const body = page("pvl").replace(">1,760<", ">porucha<").replaceAll("30.12.2026", "31.12.2026");
+    const result = await run({
+      now: new Date("2026-12-31T10:30:00Z"),
+      fetcher: portals({ pvl: [{ body }] }),
+    });
+    expect(result).toMatchObject({ status: "collected", problem: null });
+    const { sources, gauges } = await stored();
+    expect(sources.pvl).toBe("2026-12-31T10:30:00.000Z");
+    expect(gauges["pvl-REAL"]).toEqual(before);
+    expect(gauges["pvl-VLOL"]!.measuredAt).toMatch(/^2026-12-31/);
+    expect(lines.filter((line) => line.includes("LG Alžbětín, flow"))).toHaveLength(1);
+  });
+
+  it("takes a page where most gauges cannot be read as a failure", async () => {
+    const body = page("pvl").replace(/\( \d{1,2}:\d{2} \)/g, "[ 11:00 ]");
+    expect(await run({ fetcher: portals({ pvl: [{ body }] }) })).toMatchObject({
+      problem: expect.stringMatching(/^Povodí Vltavy: only \d of 8 .*LG /),
+    });
+    expect((await stored()).sources).not.toHaveProperty("pvl");
+  });
+
   it("names a gauge the registry lacks, and publishes neither it nor an ignored one", async () => {
     const [first, second, ...rest] = registry.gauges;
     const smaller = {
