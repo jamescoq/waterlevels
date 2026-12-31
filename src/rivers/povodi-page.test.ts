@@ -28,6 +28,7 @@ describe("parseRiverOverview (river-data-collection spec, Daily collection from 
       meanFlow: 0.786,
       q355: 0.237,
       note: "",
+      unreadable: null,
     });
   });
 
@@ -75,10 +76,34 @@ describe("parseRiverOverview (river-data-collection spec, Daily collection from 
     expect(() => parseRiverOverview("<html></html>")).toThrow(LayoutError);
   });
 
-  it("fails on a cell it does not understand", () => {
-    expect(() => parseRiverOverview(page("pvl").replace(">1,760<", ">porucha<"))).toThrow(
-      /LG Alžbětín, flow/,
-    );
+  it("reads the date the page adds to a value that is not from its own day", () => {
+    // Smikovský rybník, 2026-12-31.
+    const html = page("pvl").replace(/(>42<[\s\S]*?\( )11:00 \)/, "$114:30 )<br/>28.12.2026");
+    const only = html.replace(/>1,760<([\s\S]*?)\( 11:00 \)/, ">&mdash;<$1");
+    expect(parseRiverOverview(only).find((r) => r.id === "REAL")).toMatchObject({
+      level: 42,
+      flow: null,
+      measuredAt: "2026-12-28T14:30:00+01:00",
+      unreadable: null,
+    });
+    // Beside today's flow, the old level is not one reading with it.
+    expect(parseRiverOverview(html).find((r) => r.id === "REAL")).toMatchObject({
+      level: null,
+      flow: 1.76,
+      measuredAt: "2026-12-30T11:00:00+01:00",
+    });
+  });
+
+  it("gives no reading of a gauge with a cell it does not understand, and names the cell", () => {
+    const rows = parseRiverOverview(page("pvl").replace(">1,760<", ">porucha<"));
+    expect(rows).toHaveLength(8);
+    expect(rows.find((r) => r.id === "REAL")).toMatchObject({
+      level: null,
+      flow: null,
+      measuredAt: null,
+      unreadable: expect.stringMatching(/^LG Alžbětín, flow: .*porucha/),
+    });
+    expect(rows.filter((r) => r.unreadable !== null)).toHaveLength(1);
   });
 });
 

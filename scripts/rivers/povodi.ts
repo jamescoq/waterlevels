@@ -43,6 +43,7 @@ async function main() {
       for (const station of [...mine(registry.pairs), ...mine(registry.gauges)]) {
         const row = rows.get(station.id);
         if (!row) throw new Error(`${povodiKey(station)} is not on the overview page.`);
+        if (row.unreadable !== null) throw new Error(row.unreadable);
         station.meanFlow = row.meanFlow;
         station.q355 = row.q355;
       }
