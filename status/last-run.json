@@ -1,23 +1,23 @@
 {
-  "at": "2026-12-31T11:28:14.633Z",
+  "at": "2027-01-01T08:30:33.283Z",
   "outcome": "stored",
   "reason": null,
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "sources": {
     "pmo": "ok",
     "pod": "ok",
-    "poh": "paused",
+    "poh": "ok",
     "pvl": "ok",
     "pla": "ok"
   },
   "sourceReasons": {
     "pmo": null,
     "pod": null,
-    "poh": "already collected today",
+    "poh": null,
     "pvl": null,
     "pla": null
   },
-  "stations": 93,
+  "stations": 117,
   "unmatched": [],
   "warnings": []
 }
