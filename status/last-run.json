@@ -1,23 +1,25 @@
 {
-  "at": "2027-01-01T08:30:33.283Z",
+  "at": "2027-01-02T11:29:13.212Z",
   "outcome": "stored",
   "reason": null,
-  "date": "2027-01-01",
+  "date": "2027-01-02",
   "sources": {
     "pmo": "ok",
     "pod": "ok",
     "poh": "ok",
     "pvl": "ok",
-    "pla": "ok"
+    "pla": "partial"
   },
   "sourceReasons": {
     "pmo": null,
     "pod": null,
     "poh": null,
     "pvl": null,
-    "pla": null
+    "pla": "only 0 of 16 registered stations found"
   },
-  "stations": 117,
+  "stations": 101,
   "unmatched": [],
-  "warnings": []
+  "warnings": [
+    "pmo-ludkovice: level 0 m is more than 20 m below the permanent pool (277.05 m)"
+  ]
 }
